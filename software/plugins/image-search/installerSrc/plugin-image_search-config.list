@@ -7,8 +7,7 @@
 quarkus.http.insecure-requests=enabled
 quarkus.log.level=INFO
 
-#quarkus.rest-csrf.token-signature-key={core.baseStation.csrfSigKey}
-quarkus.rest-csrf.cookie-path=/core/base-station/
+quarkus.rest-csrf.cookie-path=/plugin/image-search/
 
 # SSL Config
 quarkus.tls.key-store.pem.0.cert=/etc/oqm/serviceConfig/plugin/image-search/files/serviceCert.crt
@@ -43,6 +42,14 @@ runningInfo.hostname={system.hostname}
 
 # Characteristics config
 oqm.core.characteristics.baseUri={core.characteristics.internalBaseUri}
+
+
+# Mongo Config:
+quarkus.mongodb.connection-string=mongodb://{plugin.imageSearch.mongodb.user}:{plugin.imageSearch.mongodb.pass}@{infra.mongodb.host}:{infra.mongodb.port}
+quarkus.mongodb.database={plugin.imageSearch.mongodb.database}
+
+# Kafka config
+mp.messaging.outgoing.events-outgoing.bootstrap.servers=OUTSIDE://{infra.kafka.host}:{infra.kafka.port}
 
 {% if metrics is defined %}
 # Metrics Config:
