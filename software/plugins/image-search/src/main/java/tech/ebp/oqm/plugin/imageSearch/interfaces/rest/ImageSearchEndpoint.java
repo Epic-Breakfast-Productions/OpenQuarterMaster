@@ -16,6 +16,7 @@ import java.io.IOException;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
+
 @RequestScoped
 @Path("/api/v1/{oqmDbIdOrName}/imageSearch")
 public class ImageSearchEndpoint {

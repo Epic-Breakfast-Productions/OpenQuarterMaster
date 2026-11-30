@@ -15,27 +15,21 @@
  - [x] Scope each search to specific database Greg
  - [x] Process image changes as they happen, not just when DB is initialized Colten/Greg
  - [x] Redesign TreeMap (possibly different structure) to not store extra objects Colten
- - [ ] Testing...
+ - [x] Testing...
  - [ ] Integration tests
- - [ ] Integration into deployment methodology Greg
+ - [x] Integration into deployment methodology Greg
  - [x] Memory leaks (Mat objects)
  - [ ] OpenCV library optimization (System.loadLibrary())
  - [ ] Verify and ensure concurrent calls work in ImageSearchService
  - [x] Logging in ImageSearchService
  - [ ] Check if new Java TF
+ - [ ] proper auth scoping
  - [ ] Documentation
 
 ## LATER TODO
 
 - [ ] UI?
 - [ ] potential batch-processing / multi-threading (optional)
-
-
-
-
-
-
-
 
 
 

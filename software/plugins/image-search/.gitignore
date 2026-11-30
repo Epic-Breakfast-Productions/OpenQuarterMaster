@@ -41,3 +41,6 @@ nb-configuration.xml
 .certs/
 
 src/main/resources/models/*
+
+docs/.venv/
+docs/build/
