@@ -48,6 +48,7 @@ mkdir -p "$buildDir/$debDir/usr/share/applications"
 #install -m 755 -D "$srcDir/uiEntry.json" "$buildDir/$debDir/etc/oqm/static/plugin/image-search/"
 install -m 755 -D "$srcDir/plugin-image_search-config.list" "$buildDir/$debDir/etc/oqm/serviceConfig/plugin/image-search/"
 install -m 755 -D "$srcDir/30-plugin-image_search.json" "$buildDir/$debDir/etc/oqm/config/configs/"
+install -m 755 -D "$srcDir/kcClient.json" "$buildDir/$debDir/etc/oqm/kcClients/plugin-image_search.json"
 
 serviceFile="oqm-plugin-image_search.service"
 serviceFileEscaped="$serviceFile" # "$(systemd-escape "$serviceFile")"

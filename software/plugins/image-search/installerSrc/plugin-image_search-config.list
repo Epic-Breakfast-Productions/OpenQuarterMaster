@@ -49,7 +49,7 @@ quarkus.mongodb.connection-string=mongodb://{plugin.imageSearch.mongodb.user}:{p
 quarkus.mongodb.database={plugin.imageSearch.mongodb.database}
 
 # Kafka config
-mp.messaging.outgoing.events-outgoing.bootstrap.servers=OUTSIDE://{infra.kafka.host}:{infra.kafka.port}
+mp.messaging.incoming.oqm-events.bootstrap.servers=OUTSIDE://{infra.kafka.host}:{infra.kafka.port}
 
 {% if metrics is defined %}
 # Metrics Config:
