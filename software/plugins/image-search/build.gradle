@@ -82,13 +82,17 @@ class DownloadModelsTask extends DefaultTask {
 	private final models = [
 		resnetV2: new URI("https://www.kaggle.com/api/v1/models/google/resnet-v2/tensorFlow2/152-feature-vector/2/download")
 	]
-	private final java.nio.file.Path destinationDir = java.nio.file.Path.of(project.projectDir.toString(), "/src/main/resources/models/");
+	private final java.nio.file.Path destinationDir = java.nio.file.Path.of(project.projectDir.toString(), "/models/");
 
 	@TaskAction
 	void action() {
 		getLogger().debug("Ensuring models are downloaded.")
 		for (modelName in this.models.keySet()) {
 			getLogger().debug("Ensuring model {} is downloaded.", modelName)
+
+			if(!Files.exists(this.destinationDir)) {
+				Files.createDirectory(this.destinationDir);
+			}
 
 			def modelDir = this.destinationDir.resolve(modelName);
 			def modelSuccessFlag = modelDir.resolve("success");
@@ -104,7 +108,7 @@ class DownloadModelsTask extends DefaultTask {
 			def unpacked = modelDir.resolve("unpacked")
 			try{
 				if(!Files.exists(modelDir)) {
-					Files.createDirectory(modelDir)
+					Files.createDirectory(modelDir);
 				}
 
 				modelUrl.toURL().withInputStream{ i -> modelTar.toFile().withOutputStream{ it << i }}

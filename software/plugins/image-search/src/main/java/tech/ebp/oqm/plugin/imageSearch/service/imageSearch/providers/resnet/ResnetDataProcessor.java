@@ -5,13 +5,17 @@ import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import nu.pattern.OpenCV;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.opencv.core.*;
 import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
 import org.tensorflow.Result;
 import org.tensorflow.SavedModelBundle;
+import org.tensorflow.Session;
 import org.tensorflow.Tensor;
 import org.tensorflow.ndarray.FloatNdArray;
 import org.tensorflow.ndarray.StdArrays;
@@ -20,6 +24,7 @@ import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.ImageSearchService;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URL;
 
 /**
@@ -28,41 +33,48 @@ import java.net.URL;
 @Slf4j
 @ApplicationScoped
 public class ResnetDataProcessor {
-	/**
-	 * Location of the resnet models in the resources dir.
-	 */
-	private static final String RESNET_V2_MODEL_PATH = "models/resnetV2";
 	public static final String inputTensorName = "serving_default_inputs";
 	public static final String outputTensorName = "StatefulPartitionedCall";
-	private static final URL dir = ImageSearchService.class.getClassLoader().getResource(RESNET_V2_MODEL_PATH);
 	public static final Size modelImageSize = new Size(500, 500);
 
 	static {
 		log.info("Loading OpenCV");
 		OpenCV.loadLocally();
 		log.info("OpenCV loaded");
-		//model = SavedModelBundle.load(dir.getFile().substring(1)); //Don't commit
 	}
 
-	@Inject
-	MeterRegistry registry;
+	@ConfigProperty(name = "models.location.resnetv2")
+	URI modelLocation;
 
+	@Getter(AccessLevel.PRIVATE)
 	private SavedModelBundle model;
 
 	@PostConstruct
 	public void setUp() {
-		log.info("Loading ResNet Model: {}", dir);
-		log.debug("Passing in: {}", dir.getFile());
-		this.model = SavedModelBundle.load(dir.getFile());
+		log.info("Loading ResNet Model at location: {}", modelLocation);
+		try {
+			this.model = SavedModelBundle.load(modelLocation.toString());
+		} catch (Exception e) {
+			//TODO:: custom exception
+			this.model = null;
+			throw new IllegalStateException("FAILED to load model: " + e.getMessage(), e);
+		}
+		log.info("Loaded ResNet Model successfully.");
+	}
+
+	/**
+	 * Hook for healthcheck
+	 * @return If the model has been loaded.
+	 */
+	public boolean modelLoaded(){
+		return this.getModel() != null;
 	}
 
 	/**
 	 * Method for generating a feature vector from image data.
-	 * <p>
-	 * TODO:: validate/ integrate with rest
 	 *
 	 * @param imageBytes The bytes of image data
-	 * @return The processes image feature vector
+	 * @return The processed image feature vector
 	 */
 	@WithSpan
 	public float[] generateImageFeatureVector(byte[] imageBytes) {

@@ -3,6 +3,12 @@ image-search:
         models:
             - RESNET_V2
 
+models:
+    location:
+        rootDir: ./models
+        resnetv2: ${models.location.rootDir}/resnetV2
+
+
 mp:
     messaging:
         incoming:

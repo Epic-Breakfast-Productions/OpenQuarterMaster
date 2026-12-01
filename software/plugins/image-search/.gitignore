@@ -40,7 +40,7 @@ nb-configuration.xml
 # TLS Certificates
 .certs/
 
-src/main/resources/models/*
+models/
 
 docs/.venv/
 docs/build/

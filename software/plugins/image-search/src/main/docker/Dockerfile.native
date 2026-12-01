@@ -17,6 +17,10 @@
 # To use UBI 8, switch to `quay.io/ubi8/ubi-minimal:8.10`.
 ###
 FROM registry.access.redhat.com/ubi8/ubi-minimal:8.10
+
+# Copy models. This layer should very rarely change.
+COPY --chown=1001:root models/ /deployments/lib/models/
+
 WORKDIR /work/
 RUN chown 1001 /work \
     && chmod "g+rwX" /work \
@@ -26,6 +30,7 @@ COPY --chown=1001:root --chmod=0755 build/*-runner /work/application
 EXPOSE 8080/tcp
 EXPOSE 8443/tcp
 USER 1001
+ENV MODELS_LOCATION_ROOTDIR="/deployments/lib/models"
 
 ENTRYPOINT ["./application", "-Dquarkus.http.host=0.0.0.0"]
 
