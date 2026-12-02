@@ -16,6 +16,7 @@
  - [x] Process image changes as they happen, not just when DB is initialized Colten/Greg
  - [x] Redesign TreeMap (possibly different structure) to not store extra objects Colten
  - [x] Testing...
+ - [x] Startup sync
  - [ ] Integration tests
  - [x] Integration into deployment methodology Greg
  - [x] Memory leaks (Mat objects)
@@ -23,7 +24,7 @@
  - [ ] Verify and ensure concurrent calls work in ImageSearchService
  - [x] Logging in ImageSearchService
  - [ ] Check if new Java TF
- - [ ] proper auth scoping
+ - [x] proper auth scoping
  - [ ] Documentation
 
 ## LATER TODO
