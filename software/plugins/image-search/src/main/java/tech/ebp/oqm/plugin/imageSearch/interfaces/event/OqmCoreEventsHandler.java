@@ -10,7 +10,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventType;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.HistoryEventFilter;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.ObjectType;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetProvider;
-import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetVectorService;
+import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetVectorRepository;
 
 import java.util.List;
 
@@ -25,7 +25,7 @@ public class OqmCoreEventsHandler {
 	@Inject
 	ResnetProvider resnetProvider;
 	@Inject
-	ResnetVectorService resnetVectorService;
+	ResnetVectorRepository resnetVectorRepository;
 
 	/**
 	 * Consume the message from the OQM Core api Events Channel.
@@ -41,7 +41,7 @@ public class OqmCoreEventsHandler {
 				this.resnetProvider.processImage(message.getDatabase(), message.getEvent().get("objectId").asText());
 			} else if(HistoryEventFilter.filter(message, DELETED_IMAGE_FILTER)) {
 				log.info("Received DELETE event for image: {} / {}", message.getEvent().get("objectId").asText(), message);
-				this.resnetVectorService.deleteImage(message.getDatabase(), message.getEvent().get("objectId").asText());
+				this.resnetVectorRepository.deleteImage(message.getDatabase(), message.getEvent().get("objectId").asText());
 			}
 		}
 

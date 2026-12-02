@@ -28,7 +28,7 @@ import java.net.URI;
 import java.net.URL;
 
 /**
- * Class to handle the math behind usage of the resnet model.
+ * Class to handle the usage and math of the resnet model.
  */
 @Slf4j
 @ApplicationScoped
@@ -49,6 +49,9 @@ public class ResnetDataProcessor {
 	@Getter(AccessLevel.PRIVATE)
 	private SavedModelBundle model;
 
+	/**
+	 * Loads the resnet model to prepare for usage.
+	 */
 	@PostConstruct
 	public void setUp() {
 		log.info("Loading ResNet Model at location: {}", modelLocation);
@@ -63,10 +66,11 @@ public class ResnetDataProcessor {
 	}
 
 	/**
-	 * Hook for healthcheck
-	 * @return If the model has been loaded.
+	 * Hook for healthcheck.
+	 *
+	 * @return If the resnet model has been loaded.
 	 */
-	public boolean modelLoaded(){
+	public boolean modelLoaded() {
 		return this.getModel() != null;
 	}
 
@@ -90,6 +94,14 @@ public class ResnetDataProcessor {
 		}
 	}
 
+	/**
+	 * Method for generating a feature vector from image data stream.
+	 * <p>
+	 * Wrapper for {@link #generateImageFeatureVector(byte[])}
+	 *
+	 * @param imageStream the inputstream of the image to generate the vector for.
+	 * @return The processed image feature vector
+	 */
 	public float[] generateImageFeatureVector(InputStream imageStream) throws IOException {
 		return this.generateImageFeatureVector(imageStream.readAllBytes());
 	}
@@ -136,7 +148,9 @@ public class ResnetDataProcessor {
 	}
 
 	/**
-	 * Converts the two feature vector arrays to Mat, performs cosine similarity
+	 * Gets the similarity between two feature vectors.
+	 * <p>
+	 * Converts the two feature vector arrays to Mat, performs cosine similarity.
 	 * Returns a similarity score between 0 and 1
 	 */
 	public double cosineSimilarity(float[] img1, float[] img2) {

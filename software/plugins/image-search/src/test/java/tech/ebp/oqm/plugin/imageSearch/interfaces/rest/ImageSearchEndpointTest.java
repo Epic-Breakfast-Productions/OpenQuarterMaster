@@ -42,7 +42,7 @@ class ImageSearchEndpointTest extends RunningServerTest {
 	@BeforeAll
 	public static void setUp() throws InterruptedException {
 		log.info("Setting up for image search endpoints test.");
-		setupOqmDb(TEST_DB);
+		setupOqmDb(getTestDb());
 		Thread.sleep(5_000);
 		awaitProcessing();
 	}
@@ -61,7 +61,7 @@ class ImageSearchEndpointTest extends RunningServerTest {
 			.when()
 			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
 			.formParam("fileName", testImage.getFileName().toString())
-			.pathParam("oqmDbIdOrName", TEST_DB)
+			.pathParam("oqmDbIdOrName", getTestDb())
 			.post()
 			.then()
 			.statusCode(200)

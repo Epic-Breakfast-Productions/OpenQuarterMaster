@@ -1,5 +1,6 @@
 package tech.ebp.oqm.plugin.imageSearch.interfaces.rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BeanParam;
@@ -16,7 +17,7 @@ import java.io.IOException;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
-
+@RolesAllowed("inventoryView")
 @RequestScoped
 @Path("/api/v1/{oqmDbIdOrName}/imageSearch")
 public class ImageSearchEndpoint {

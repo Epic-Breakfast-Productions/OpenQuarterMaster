@@ -32,8 +32,17 @@ import static org.junit.jupiter.api.Assertions.fail;
 @NoArgsConstructor
 public abstract class RunningServerTest extends WebServerTest {
 
-	public static final String TEST_DB = "default"; //TODO:: instead of using this, get actual id from db
+	private static final String TEST_DB_NAME = "default";
+	private static String TEST_DB_ID = null;
+
 	public static final String TEST_IMG_DIR = "./dev/testImages/";
+
+	public static String getTestDb(){
+		if(TEST_DB_ID == null) {
+			TEST_DB_ID = CoreApiLibTestDbManager.getOqmDbId(TEST_DB_NAME, TestAuthHelper.getAuthString());
+		}
+		return TEST_DB_ID;
+	}
 
 	protected static List<Path> testImagesStream() {
 		try (Stream<Path> stream = Files.list(Paths.get(TEST_IMG_DIR))) {
@@ -66,7 +75,7 @@ public abstract class RunningServerTest extends WebServerTest {
 		log.info("Running after method for test {}", testInfo.getDisplayName());
 
 		if (this.clearCoreApiAfterEach) {
-			this.cleanUp();
+			cleanUp();
 		}
 
 		log.info("Completed after step.");
@@ -74,6 +83,7 @@ public abstract class RunningServerTest extends WebServerTest {
 
 	protected static void cleanUp() {
 		CoreApiLibTestDbManager.clearAllDbs(TestAuthHelper.getAuthString());
+		TEST_DB_ID = null;
 	}
 
 

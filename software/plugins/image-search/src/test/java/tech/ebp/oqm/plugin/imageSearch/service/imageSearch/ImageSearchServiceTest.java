@@ -13,6 +13,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.testSupport.TestAuthHelper;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
 import tech.ebp.oqm.plugin.imageSearch.model.search.SearchResults;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetProvider;
+import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetVectorRepository;
 import tech.ebp.oqm.plugin.imageSearch.testResources.testClasses.RunningServerTest;
 
 
@@ -20,9 +21,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
 @QuarkusTest
@@ -34,20 +37,29 @@ class ImageSearchServiceTest extends RunningServerTest {
 	@Inject
 	ResnetProvider resnetProvider;
 
+	@Inject
+	ResnetVectorRepository resnetVectorRepository;
+
 	@Getter
 	@RestClient
 	OqmCoreApiClientService oqmCoreApiClientService;
 
 	@Test
 	public void testBasicSearch() throws IOException {
-		setupOqmDb(TEST_DB);
+		setupOqmDb(getTestDb());
+		awaitProcessing(Duration.ofMinutes(5));
 		log.info("Testing initVectors");
 
 		StopWatch sw = StopWatch.createStarted();
-		this.resnetProvider.initVectors();
+		this.resnetProvider.synchronizeVectors();
 		sw.stop();
 
 		log.info("Finished initVectors in: {}", sw.getDuration());
+
+		assertEquals(
+			testImagesStream().size(),
+			this.resnetVectorRepository.getNumVectors(getTestDb())
+		);
 
 		List<Path> images = testImagesStream();
 		Path image = images.getFirst();
@@ -57,7 +69,7 @@ class ImageSearchServiceTest extends RunningServerTest {
 			) {
 			results = this.imageSearchService.search(
 				ImageSearch.builder()
-					.oqmDbIdOrName(TEST_DB)
+					.oqmDbIdOrName(getTestDb())
 					.file(is)
 					.fileName("foo.png")
 					.maxResults(10)
@@ -67,12 +79,14 @@ class ImageSearchServiceTest extends RunningServerTest {
 		}
 		log.info("Found results: {}", results);
 
+		assertTrue(results.getNumResultsTotal() > 0, "Did not find any images/items that matched search.");
+
 		ObjectNode item = this.getOqmCoreApiClientService()
-			.invItemGet(TestAuthHelper.getAuthString(), TEST_DB, results.getResults().first().getItem()).await().indefinitely();
+			.invItemGet(TestAuthHelper.getAuthString(), getTestDb(), results.getResults().first().getItem()).await().indefinitely();
 		log.info("Item matched most: {}", item);
 
 		ObjectNode imageFromItem = this.getOqmCoreApiClientService()
-			.imageGet(TestAuthHelper.getAuthString(), TEST_DB, item.get("imageIds").get(0).asText()).await().indefinitely();
+			.imageGet(TestAuthHelper.getAuthString(), getTestDb(), item.get("imageIds").get(0).asText()).await().indefinitely();
 		log.info("Image from matched item: {}", imageFromItem);
 
 		assertEquals(

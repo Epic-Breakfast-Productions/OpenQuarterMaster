@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ResnetProviderTest extends RunningServerTest {
 
 	@Inject
-	ResnetVectorService resnetVectorService;
+	ResnetVectorRepository resnetVectorRepository;
 
 	@Inject
 	ResnetProvider resnetProvider;
@@ -49,31 +49,41 @@ class ResnetProviderTest extends RunningServerTest {
 
 	@Test
 	public void testInitDb() throws InterruptedException {
-		setupOqmDb(TEST_DB);
+		setupOqmDb(getTestDb());
 		awaitProcessing(Duration.ofMinutes(5));
 
-		this.resnetVectorService.deleteAll();
+		assertEquals(
+			testImagesStream().size(),
+			this.resnetVectorRepository.getNumVectors(getTestDb())
+		);
+
+		this.resnetVectorRepository.deleteAll();
 
 		log.info("Testing initDb");
 
-		this.resnetProvider.initVectors();
+		this.resnetProvider.synchronizeVectors();
 
 		log.info("Finished initDb");
+
+		assertEquals(
+			testImagesStream().stream().count(),
+			this.resnetVectorRepository.getNumVectors(getTestDb())
+		);
 
 
 		ObjectNode imageSearch = this.getOqmCoreApiClientService().imageSearch(
 			this.getServiceAccountService().getAuthString(),
-			TEST_DB,
+			getTestDb(),
 			ImageSearch.builder().build()
 		).await().indefinitely();
 
 		assertEquals(
 			imageSearch.get("numResultsForEntireQuery").asInt(),
-			this.resnetVectorService.getNumVectors(TEST_DB)
+			this.resnetVectorRepository.getNumVectors(getTestDb())
 		);
 
 
-		for (Iterator<ImageVector> it = this.resnetVectorService.getAllVectors(TEST_DB); it.hasNext(); ) {
+		for (Iterator<ImageVector> it = this.resnetVectorRepository.getAllVectors(getTestDb()); it.hasNext(); ) {
 			ImageVector imageVector = it.next();
 
 			assertNotNull(imageVector.getImageId());
@@ -81,7 +91,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 			this.getOqmCoreApiClientService().imageGet(//if no exception, then it exists
 				this.getServiceAccountService().getAuthString(),
-				TEST_DB,
+				getTestDb(),
 				imageVector.getImageId()
 			).await().indefinitely();
 		}
@@ -89,7 +99,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 	@Test
 	public void testInitDBRemoveDeletedVector() throws IOException {
-		setupOqmDb(TEST_DB);
+		setupOqmDb(getTestDb());
 		awaitProcessing(Duration.ofMinutes(5));
 
 		ObjectNode image;
@@ -97,19 +107,19 @@ class ResnetProviderTest extends RunningServerTest {
 //			List<Path> files = stream
 //					.filter(Files::isRegularFile)
 //					.collect(Collectors.toList());
-		ObjectId id = this.resnetVectorService.getTypedCollection().insertOne(
+		ObjectId id = this.resnetVectorRepository.getTypedCollection().insertOne(
 				ImageVector.builder()
-				.oqmDb(TEST_DB)
+				.oqmDbId(getTestDb())
 						.imageId("foo")
 						.vector(new float[0])
 						.imageRevision(1)
 				.build()).getInsertedId().asObjectId().getValue();
 		//log.debug("Added image: {}", image);
 		//log.info("Testing initDb");
-		this.resnetProvider.initVectors();
+		this.resnetProvider.synchronizeVectors();
 
 		//TODO:: Check if id is present or not after initVectors allegedly deletes
-		assertEquals(0, this.resnetVectorService.getTypedCollection().countDocuments(Filters.eq("_id", id)));
+		assertEquals(0, this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("_id", id)));
 		//log.info("Finished initDb");
 	}
 
@@ -119,9 +129,9 @@ class ResnetProviderTest extends RunningServerTest {
 	) {
 		log.info("Running after method for test {}", testInfo.getDisplayName());
 
-		this.resnetVectorService.deleteAll();
+		this.resnetVectorRepository.deleteAll();
 
-		assertEquals(0, this.resnetVectorService.getTypedCollection().countDocuments());
+		assertEquals(0, this.resnetVectorRepository.getTypedCollection().countDocuments());
 
 		log.info("Completed after step.");
 	}
@@ -129,7 +139,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 	@Test
 	public void testInitDBCreateFromCreateMessage() throws IOException, InterruptedException {
-		setupOqmDb(TEST_DB);
+		setupOqmDb(getTestDb());
 		awaitProcessing(Duration.ofMinutes(5));
 
 		String newImageId;
@@ -143,7 +153,7 @@ class ResnetProviderTest extends RunningServerTest {
 			) {
 				ObjectNode image = this.getOqmCoreApiClientService().imageAdd(
 					this.getServiceAccountService().getAuthString(),
-					TEST_DB,
+					getTestDb(),
 					FileUploadBody.builder()
 						.fileName(path.getFileName().toString())
 						.file(is)
@@ -159,7 +169,7 @@ class ResnetProviderTest extends RunningServerTest {
 		assertTimeout(
 			Duration.ofSeconds(30),
 			() -> {
-				while(1 != this.resnetVectorService.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
+				while(1 != this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
 					Thread.sleep(250);
 				}
 			}
@@ -168,7 +178,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 	@Test
 	public void testInitDBCreateFromUpdateMessage() throws IOException, InterruptedException {
-		setupOqmDb(TEST_DB);
+		setupOqmDb(getTestDb());
 		awaitProcessing(Duration.ofMinutes(5));
 
 		String newImageId;
@@ -182,7 +192,7 @@ class ResnetProviderTest extends RunningServerTest {
 			) {
 				ObjectNode image = this.getOqmCoreApiClientService().imageAdd(
 					this.getServiceAccountService().getAuthString(),
-					TEST_DB,
+					getTestDb(),
 					FileUploadBody.builder()
 						.fileName(path.getFileName().toString())
 						.file(is)
@@ -198,7 +208,7 @@ class ResnetProviderTest extends RunningServerTest {
 		assertTimeout(
 			Duration.ofSeconds(30),
 			() -> {
-				while(1 != this.resnetVectorService.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
+				while(1 != this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
 					Thread.sleep(250);
 				}
 			}
@@ -214,7 +224,7 @@ class ResnetProviderTest extends RunningServerTest {
 			) {
 				this.getOqmCoreApiClientService().imageUpdateFile(
 					this.getServiceAccountService().getAuthString(),
-					TEST_DB,
+					getTestDb(),
 					newImageId,
 					FileUploadBody.builder()
 						.fileName(path.getFileName().toString())
@@ -230,7 +240,7 @@ class ResnetProviderTest extends RunningServerTest {
 		assertTimeout(
 			Duration.ofSeconds(30),
 			() -> {
-				while(2 != this.resnetVectorService.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
+				while(2 != this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
 					Thread.sleep(250);
 				}
 			}
@@ -239,7 +249,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 //	@Test //TODO:: core api client missing image remove method
 //	public void testInitDBCreateFromDeleteMessage() throws IOException, InterruptedException {
-//		this.setupOqmDb(TEST_DB);
+//		this.setupOqmDb(getTestDb());
 //		Thread.sleep(20_000);//TODO:: better way to wait for db init
 //
 //		String newImageId;
@@ -253,7 +263,7 @@ class ResnetProviderTest extends RunningServerTest {
 //			) {
 //				ObjectNode image = this.getOqmCoreApiClientService().imageAdd(
 //					this.getServiceAccountService().getAuthString(),
-//					TEST_DB,
+//					getTestDb(),
 //					FileUploadBody.builder()
 //						.fileName(path.getFileName().toString())
 //						.file(is)
@@ -285,7 +295,7 @@ class ResnetProviderTest extends RunningServerTest {
 //			) {
 //				this.getOqmCoreApiClientService().a(
 //					this.getServiceAccountService().getAuthString(),
-//					TEST_DB,
+//					getTestDb(),
 //					newImageId,
 //					FileUploadBody.builder()
 //						.fileName(path.getFileName().toString())

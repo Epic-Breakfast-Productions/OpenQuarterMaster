@@ -1,13 +1,9 @@
 package tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
-import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import lombok.AccessLevel;
@@ -16,17 +12,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Iterator;
 
-import static com.mongodb.client.model.Filters.and;
-
+/**
+ * Class for handling DB operations for computed Resnet image vectors.
+ */
 @Slf4j
 @ApplicationScoped
-public class ResnetVectorService {
+public class ResnetVectorRepository {
+
+	private static final String OQM_DB_FIELD = "oqmDbId";
+	private static final String COLLECTION_NAME = "resnet-image-vectors";
+	private static final String IMAGE_ID_FIELD = "imageId";
+	private static final String IMAGE_REVISION_FIELD = "imageRevision";
 
 	@Inject
 	@Getter(AccessLevel.PROTECTED)
@@ -41,15 +39,15 @@ public class ResnetVectorService {
 	}
 
 	public MongoCollection<ImageVector> getTypedCollection() {
-		return this.getMongoDatabase().getCollection("resnet-image-vectors", ImageVector.class);
+		return this.getMongoDatabase().getCollection(COLLECTION_NAME, ImageVector.class);
 	}
 
 	public long getNumVectors(String database) {
-		return this.getTypedCollection().countDocuments(Filters.eq("oqmDb", database));
+		return this.getTypedCollection().countDocuments(Filters.eq(OQM_DB_FIELD, database));
 	}
 
 	public Iterator<ImageVector> getAllVectors(String database) {
-		return this.getTypedCollection().find(Filters.eq("oqmDb", database)).iterator();
+		return this.getTypedCollection().find(Filters.eq(OQM_DB_FIELD, database)).iterator();
 	}
 
 	public Iterator<ImageVector> getAllVectors(){
@@ -58,23 +56,33 @@ public class ResnetVectorService {
 
 
 	public void deleteImage(String database, String imageId) {
-		this.getTypedCollection().deleteMany(Filters.and(Filters.eq("imageId", imageId), Filters.eq("oqmDb", database)));
+		this.getTypedCollection().deleteMany(Filters.and(Filters.eq(IMAGE_ID_FIELD, imageId), Filters.eq(OQM_DB_FIELD, database)));
 	}
 
 	public void deleteAll(){
 		this.getTypedCollection().deleteMany(Filters.empty());
 	}
 
-	public boolean vectorExists(String imageId, int imageRevision){
+	public boolean vectorExists(String oqmDbId, String imageId, int imageRevision){
 		return this.getTypedCollection().find(
 			Filters.and(
-				Filters.eq("imageId", imageId),
-				Filters.eq("revision", imageRevision)
+				Filters.eq(OQM_DB_FIELD, oqmDbId),
+				Filters.eq(IMAGE_ID_FIELD, imageId),
+				Filters.eq(IMAGE_REVISION_FIELD, imageRevision)
 			)
 		).first() != null;
 	}
 
-	public void addVector(ImageVector vector){
+	public synchronized void addVector(ImageVector vector) {
+		if(vectorExists(
+			vector.getOqmDbId(),
+			vector.getImageId(),
+			vector.getImageRevision()
+		)){
+			log.info("Tried to add a duplicate vector; {}", vector);
+			return;
+		}
+
 		this.getTypedCollection().insertOne(vector);
 	}
 

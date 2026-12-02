@@ -25,7 +25,7 @@ public class ImageVector {
 	 * The database this image is in
 	 */
 	@NonNull
-	private String oqmDb;
+	private String oqmDbId;
 
 	/**
 	 * The id of the image

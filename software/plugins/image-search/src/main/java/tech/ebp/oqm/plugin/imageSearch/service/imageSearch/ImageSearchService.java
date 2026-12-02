@@ -10,6 +10,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import java.io.IOException;
 import java.util.*;
 
+import tech.ebp.oqm.lib.core.api.quarkus.runtime.dataHelpers.OqmDatabaseService;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
 import tech.ebp.oqm.plugin.imageSearch.model.search.SearchResults;
@@ -18,6 +19,9 @@ import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.Resn
 @Slf4j
 @ApplicationScoped
 public class ImageSearchService {
+
+	@Inject
+	OqmDatabaseService databaseService;
 
 	@Inject
 	ResnetProvider resnetProvider;
@@ -40,6 +44,8 @@ public class ImageSearchService {
 	@WithSpan
 	public SearchResults search(ImageSearch query) throws IOException {
 		log.info("Searching for query: {}", query);
+
+		query.oqmDbIdOrName = databaseService.getNormalizedOqmId(query.oqmDbIdOrName, true);
 
 		SearchResults output = new SearchResults(query.maxResults);
 
