@@ -165,7 +165,7 @@ public class ResnetProvider extends ImageSearchProvider {
 						}
 
 						imageSearch.setPageNum(imageSearch.getPageNum() + 1);
-					} while (!results.get("pagingCalculations").get("onLastPage").asBoolean());
+					} while (results.get("hasPages").asBoolean() && !results.get("pagingCalculations").get("onLastPage").asBoolean());
 
 				} catch (Exception e) {
 					log.error("Error processing images database: {}", curOqmDbId, e);

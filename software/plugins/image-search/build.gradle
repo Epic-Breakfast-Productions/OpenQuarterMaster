@@ -36,9 +36,9 @@ dependencies {
 	implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus:6.6.1-SNAPSHOT'
 	testImplementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus-test-support:6.6.1-SNAPSHOT'
 
-	implementation group: 'org.tensorflow', name: 'tensorflow-core-platform', version: '1.1.0'
+	implementation 'org.tensorflow:tensorflow-core-platform:1.1.0'
 	// TODO:: apparently opencv-platform is more user friendly (dont have to call `System.loadLibrary()` for instance. Try it out and see if still works with tensorflow
-	implementation group: 'org.openpnp', name: 'opencv', version: '4.9.0-0'
+	implementation 'org.openpnp:opencv:4.9.0-0'
 
 
 	testImplementation 'io.quarkus:quarkus-junit5'
