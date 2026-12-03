@@ -69,8 +69,8 @@ ExecStartPost=/bin/bash -c "running=\"false\"; \
                                     continue; \
                                 fi; \
                                 sleep 0.05s; \
-                                if [ $SECONDS -gt 30 ]; then \
-                                    echo \"Container not running after 30 seconds!\"; \
+                                if [ $SECONDS -gt 60 ]; then \
+                                    echo \"Container not running after 60 seconds!\"; \
                                     exit 1; \
                                 fi; \
                             done; \

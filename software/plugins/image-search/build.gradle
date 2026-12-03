@@ -46,6 +46,7 @@ dependencies {
 	testImplementation 'io.quarkus:quarkus-junit5'
 	testImplementation 'io.rest-assured:rest-assured'
 	testImplementation 'net.datafaker:datafaker:2.4.4'
+	testImplementation 'io.quarkus:quarkus-jacoco'
 }
 
 java {

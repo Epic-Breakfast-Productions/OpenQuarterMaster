@@ -166,7 +166,7 @@ class ResnetProviderTest extends RunningServerTest {
 			log.info("Added image: {}", newImageId);
 		}
 
-		assertTimeout(
+		assertTimeoutPreemptively(
 			Duration.ofSeconds(30),
 			() -> {
 				while(1 != this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
@@ -205,7 +205,7 @@ class ResnetProviderTest extends RunningServerTest {
 			log.info("Added image: {}", newImageId);
 		}
 
-		assertTimeout(
+		assertTimeoutPreemptively(
 			Duration.ofSeconds(30),
 			() -> {
 				while(1 != this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
@@ -237,7 +237,7 @@ class ResnetProviderTest extends RunningServerTest {
 			log.info("Updated image: {}", newImageId);
 		}
 
-		assertTimeout(
+		assertTimeoutPreemptively(
 			Duration.ofSeconds(30),
 			() -> {
 				while(2 != this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
