@@ -26,11 +26,13 @@
  - [x] proper auth scoping
  - [ ] Documentation
  - [x] swap query threshold from image to items. use both?
+ - [x] include / exclude images based on attribute/keyword
 
 ## LATER TODO
 
 - [ ] UI?
 - [ ] potential batch-processing / multi-threading (optional)
+- [ ] "only process / do latest revision" config flag
 
 This plugin is intended to provide image-based searches of items.
 

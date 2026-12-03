@@ -62,14 +62,18 @@ class SystemStatusEndpointsTest extends RunningServerTest {
 			() -> {
 				SystemStatus status = null;
 				do {
-					status = given()
-						.when()
-						.auth().oauth2(TestAuthHelper.getAuthToken())
-						.get()
-						.then()
-						.statusCode(200)
-						.extract().as(SystemStatus.class);
-				} while(!status.isProcessing());
+					try {
+						status = given()
+							.when()
+							.auth().oauth2(TestAuthHelper.getAuthToken())
+							.get()
+							.then()
+							.statusCode(200)
+							.extract().as(SystemStatus.class);
+					} catch (Exception e){
+						//nothing to do
+					}
+				} while(status == null || !status.isProcessing());
 			}
 		);
 

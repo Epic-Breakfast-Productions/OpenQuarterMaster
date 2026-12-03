@@ -14,14 +14,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import tech.ebp.oqm.lib.core.api.quarkus.testSupport.TestAuthHelper;
+import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
+import tech.ebp.oqm.plugin.imageSearch.testResources.TestImageRef;
 import tech.ebp.oqm.plugin.imageSearch.testResources.testClasses.RunningServerTest;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Disabled as initialization fails, unsure why
@@ -30,6 +34,8 @@ import static io.restassured.RestAssured.given;
 @QuarkusTest
 @TestHTTPEndpoint(ImageSearchEndpoint.class)
 class ImageSearchEndpointTest extends RunningServerTest {
+
+	private static Map<Path, TestImageRef> PATHS_TO_IDS = null;
 
 	public static Stream<Arguments> imageArgs(){
 		return testImagesStream()
@@ -44,7 +50,7 @@ class ImageSearchEndpointTest extends RunningServerTest {
 	@BeforeAll
 	public static void setUp() {
 		log.info("Setting up for image search endpoints test.");
-		setupOqmDbAndAwaitProcessing(getTestDb());
+		PATHS_TO_IDS = setupOqmDbAndAwaitProcessing(getTestDb());
 		log.info("DONE setting up for image search endpoints test.");
 	}
 
@@ -77,7 +83,11 @@ class ImageSearchEndpointTest extends RunningServerTest {
 			.extract().as(ObjectNode.class);
 		log.info("Got search result: {}", result);
 
-		//TODO:: find used image in db, verify the highest scoring result is that
+		TestImageRef expectedTopResultImageRef = PATHS_TO_IDS.get(testImage);
+
+		assertEquals(expectedTopResultImageRef.getItemId(), result.get("results").get(0).get("itemId").asText());
+		assertEquals(expectedTopResultImageRef.getImageId(), result.get("results").get(0).get("images").get(0).get("imageId").asText());
+		assertEquals(expectedTopResultImageRef.getRevision(), result.get("results").get(0).get("images").get(0).get("imageRevision").asInt());
 	}
 
 //	@Test

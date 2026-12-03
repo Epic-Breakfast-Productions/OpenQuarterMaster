@@ -12,6 +12,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.testSupport.CoreApiLibTestDbManager;
 import tech.ebp.oqm.lib.core.api.quarkus.testSupport.TestAuthHelper;
 import tech.ebp.oqm.lib.core.api.quarkus.testSupport.objectHelpers.ImageHelper;
 import tech.ebp.oqm.lib.core.api.quarkus.testSupport.objectHelpers.ItemHelper;
+import tech.ebp.oqm.plugin.imageSearch.testResources.TestImageRef;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,7 +21,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
@@ -91,11 +94,13 @@ public abstract class RunningServerTest extends WebServerTest {
 	 *
 	 * @param dbName
 	 */
-	protected static void setupOqmDb(String dbName) {
+	protected static Map<Path, TestImageRef> setupOqmDb(String dbName) {
 		log.info("Setting up OQM Core API database with test images.");
+		Map<Path, TestImageRef> output = new HashMap<>();
 		List<Path> files = testImagesStream();
 
 		for (Path path : files) {
+			TestImageRef.TestImageRefBuilder refBuilder = TestImageRef.builder().path(path);
 			log.info("Adding Item/ file: {}", path.getFileName());
 			String fileName = path.getFileName().toString();
 			String itemName = fileName.toLowerCase()
@@ -117,21 +122,26 @@ public abstract class RunningServerTest extends WebServerTest {
 
 			log.debug("Added image: {}", image);
 
+			String imageId = image.get("id").asText();
+			refBuilder.imageId(imageId);
+			refBuilder.revision(image.get("latestRevision").asInt());
 			ObjectNode curItem = ItemHelper.getItemTemplate("BULK");
 			curItem.put("name", itemName);
-			curItem.putArray("imageIds").add(image.get("id").asText());
+			curItem.putArray("imageIds").add(imageId);
 
 			curItem = ItemHelper.addItem(
 				TestAuthHelper.getAuthHeaderString(),
 				dbName,
 				curItem
 			);
+			refBuilder.itemId(curItem.get("id").asText());
 
 			log.debug("Added item: {}", curItem);
-
+			output.put(path, refBuilder.build());
 		}
 
 		log.info("Completed setting up OQM Core API database with test images.");
+		return output;
 	}
 
 	protected static boolean isProcessing() {
@@ -173,14 +183,15 @@ public abstract class RunningServerTest extends WebServerTest {
 		awaitProcessing(Duration.ofMinutes(5));
 	}
 
-	protected static void setupOqmDbAndAwaitProcessing(String oqmDb) {
-		setupOqmDb(oqmDb);
+	protected static Map<Path, TestImageRef> setupOqmDbAndAwaitProcessing(String oqmDb) {
+		Map<Path, TestImageRef> output = setupOqmDb(oqmDb);
 		try {
 			Thread.sleep(500);
 		} catch (InterruptedException e) {
 			throw new RuntimeException(e);
 		}
 		awaitProcessing();
+		return output;
 	}
 
 }

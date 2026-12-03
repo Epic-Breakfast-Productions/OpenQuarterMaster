@@ -113,9 +113,8 @@ public class ResnetDataProcessor {
 	private static Tensor imageToTensor(byte[] imageBytes) {
 		log.info("Generating tensor from image data.");
 		MatOfByte matOfBytes = new MatOfByte(imageBytes);
-		Mat mat = Imgcodecs.imdecode(matOfBytes, Imgcodecs.IMREAD_UNCHANGED);
+		Mat mat = Imgcodecs.imdecode(matOfBytes, Imgcodecs.IMREAD_COLOR); // or IMREAD_UNCHANGED ?
 
-		//TODO:: Mat handling and buffers empty and release
 		float[][][][] newImageData;
 		try {
 			if (mat.empty()) {//invalid image / unable to process image

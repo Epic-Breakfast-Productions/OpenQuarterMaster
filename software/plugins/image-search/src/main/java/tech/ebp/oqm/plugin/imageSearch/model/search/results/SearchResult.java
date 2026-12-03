@@ -1,11 +1,7 @@
 package tech.ebp.oqm.plugin.imageSearch.model.search.results;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NonNull;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.NoSuchElementException;
 import java.util.TreeSet;
@@ -22,7 +18,7 @@ import java.util.stream.DoubleStream;
 public class SearchResult implements Comparable<SearchResult> {
 
 	@Builder
-	public SearchResult(@NonNull String itemId){
+	public SearchResult(@NonNull String itemId) {
 		this.itemId = itemId;
 		this.recalc();
 	}
@@ -45,27 +41,28 @@ public class SearchResult implements Comparable<SearchResult> {
 
 	private DoubleStream getValueStream() {
 		return this.images
-				   .stream()
-				   .mapToDouble(ImageModelResult::getScore);
+			.stream()
+			.mapToDouble(ImageModelResult::getScore);
 	}
 
 	/**
 	 * Returns the number of image-model score entries for this item.
 	 */
-	public int getNumResults(){
+	public int getNumResults() {
 		return this.images.size();
 	}
 
 	/**
 	 * Returns {@code true} if this result has at least one image-model score.
 	 */
-	public boolean hasImages(){
+	public boolean hasImages() {
 		return !this.images.isEmpty();
 	}
 
 	private double maxScore() {
 		return this.getValueStream().max().orElse(0);
 	}
+
 	private double minScore() {
 		return this.getValueStream().min().orElse(0);
 	}
@@ -74,7 +71,7 @@ public class SearchResult implements Comparable<SearchResult> {
 		return this.getValueStream().average().orElse(0);
 	}
 
-	private void recalc(){
+	private void recalc() {
 		this.avgScore = this.avgScore();
 		this.maxScore = this.maxScore();
 		this.minScore = this.minScore();
@@ -87,14 +84,15 @@ public class SearchResult implements Comparable<SearchResult> {
 	 * @throws IllegalArgumentException if an entry with the same image ID and model already exists
 	 */
 	public synchronized void addScore(ImageModelResult image) {
-		if(
+		if (
 			this.getImages()
 				.stream()
-				.anyMatch((r)->{
+				.anyMatch((r) -> {
 					return r.getImageId().equals(image.getImageId()) &&
-					       r.getModel().equals(image.getModel());
+						r.getImageRevision().equals(image.getImageRevision()) &&
+						r.getModel().equals(image.getModel());
 				})
-		){
+		) {
 			throw new IllegalArgumentException("Cannot add another score with same image id and model.");
 		}
 
@@ -120,7 +118,7 @@ public class SearchResult implements Comparable<SearchResult> {
 			searchResult.getMaxScore()
 		);
 
-		if(r != 0){
+		if (r != 0) {
 			return r;
 		}
 

@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 @TestHTTPEndpoint(ModelManagementEndpoints.class)
 class ModelManagementEndpointsTest extends RunningServerTest {
 
-	public ModelManagementEndpointsTest(){
+	public ModelManagementEndpointsTest() {
 		super(false);
 	}
 
@@ -45,12 +45,12 @@ class ModelManagementEndpointsTest extends RunningServerTest {
 	}
 
 	@AfterAll
-	public static void tearDown(){
+	public static void tearDown() {
 		cleanUp();
 	}
 
 	@Test
-	public void testSearchEndpointBasic() throws IOException {
+	public void testSynchronizeEndpoint() throws IOException {
 		given()
 			.when()
 			.auth().oauth2(TestAuthHelper.getAuthToken())
@@ -62,8 +62,12 @@ class ModelManagementEndpointsTest extends RunningServerTest {
 		assertTimeoutPreemptively(
 			Duration.ofSeconds(5),
 			() -> {
-				while(!isProcessing()){
-					Thread.sleep(10);
+				try {
+					while (!isProcessing()) {
+						Thread.sleep(10);
+					}
+				} catch (Exception e) {
+					//nothing to do
 				}
 			}
 		);

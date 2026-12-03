@@ -14,6 +14,7 @@ import org.apache.commons.lang3.time.StopWatch;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.sso.KcClientAuthService;
+import tech.ebp.oqm.plugin.imageSearch.config.ImageProcessingConfig;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 import tech.ebp.oqm.plugin.imageSearch.model.SynchronizeEvent;
 import tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector;
@@ -28,6 +29,7 @@ import java.io.InputStream;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Slf4j
 @ApplicationScoped
@@ -50,52 +52,75 @@ public class ResnetProvider extends ImageSearchProvider {
 	KcClientAuthService serviceAccountService;
 
 	@Getter(AccessLevel.PROTECTED)
+	AtomicBoolean isProcessing = new AtomicBoolean(false);
+
+	@Getter(AccessLevel.PROTECTED)
 	Instant lastProcess;
 
 	@Getter(AccessLevel.PROTECTED)
 	boolean refreshingVectors = false;
 
+	@Inject
+	@Getter(AccessLevel.PRIVATE)
+	ImageProcessingConfig processingConfig;
+
 	@Override
 	public boolean isProcessing() {
-		boolean processing = this.getLastProcess() != null &&
-			Duration.between(this.getLastProcess(), Instant.now()).getSeconds() < 5;
+		boolean processing = this.getIsProcessing().get() ||
+			(
+				this.getLastProcess() != null &&
+					Duration.between(this.getLastProcess(), Instant.now()).getSeconds() < 5
+			);
 
 		return processing || this.isRefreshingVectors();
 	}
 
 
-	public void processImage(String oqmDbId, String imageId, int imageRevision) {
+	private void processImage(String oqmDbId, String imageId, int imageRevision) {
 		log.info("Processing revision {} of image {} from db {}", imageRevision, imageId, oqmDbId);
-		this.lastProcess = Instant.now();
+		this.getIsProcessing().set(true);
+		try {
+			this.lastProcess = Instant.now();
 
-		//check if already processed, skip if exists
-		if (this.resnetVectorRepository.vectorExists(oqmDbId, imageId, imageRevision)) {
-			log.info("Image {} already processed, skipping.", imageId);
-			return;
-		}
+			//check if already processed, skip if exists
+			if (this.resnetVectorRepository.vectorExists(oqmDbId, imageId, imageRevision)) {
+				log.info("Image {} already processed, skipping.", imageId);
+				return;
+			}
 
-		try (
-			InputStream is = (InputStream) this.oqmCoreApiClientService.imageGetRevisionData(this.serviceAccountService.getAuthString(), oqmDbId, imageId, imageRevision + "")
-				.await()
-				.indefinitely()
-				.getEntity()
-		) {
-			ImageVector.ImageVectorBuilder builder = ImageVector.builder();
+			try (
+				InputStream is = (InputStream) this.oqmCoreApiClientService.imageGetRevisionData(this.serviceAccountService.getAuthString(), oqmDbId, imageId, imageRevision + "")
+					.await()
+					.indefinitely()
+					.getEntity()
+			) {
+				ImageVector.ImageVectorBuilder builder = ImageVector.builder();
 
-			builder.oqmDbId(oqmDbId);
-			builder.imageId(imageId);
-			builder.imageRevision(imageRevision);
-			builder.vector(this.resnetDataProcessor.generateImageFeatureVector(is));
+				builder.oqmDbId(oqmDbId);
+				builder.imageId(imageId);
+				builder.imageRevision(imageRevision);
+				builder.vector(this.resnetDataProcessor.generateImageFeatureVector(is));
 
-			this.resnetVectorRepository.addVector(builder.build());
-		} catch (IOException e) {
-			throw new RuntimeException(e);
+				this.resnetVectorRepository.addVector(builder.build());
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+		} finally {
+			this.lastProcess = Instant.now();
+			this.getIsProcessing().set(false);
 		}
 	}
+
 
 	private void processImage(String oqmDbId, ObjectNode imageMetadata) {
 		String imageId = imageMetadata.get("id").asText();
 		int numRevisions = imageMetadata.get("numRevisions").asInt();
+		boolean flagValue = this.getProcessingConfig().getProcessFlagValue(imageMetadata);
+
+		if (!flagValue) {
+			log.info("Skipping processing image {}; processing flag resolved to false.", imageId);
+			return;
+		}
 
 		log.info("Processing image: {}, # revisions: {}", imageId, numRevisions);
 
@@ -111,27 +136,30 @@ public class ResnetProvider extends ImageSearchProvider {
 		);
 	}
 
-	public synchronized long cullDeleted() {
-		log.info("Culling images deleted in Core API.");
+	public synchronized long cull() {
+		log.info("Culling image vectors which are no longer needed.");
 		long output = 0;
 		Iterator<ImageVector> allVec = this.resnetVectorRepository.getAllVectors();
 		while (allVec.hasNext()) {
 			ImageVector imageVector = allVec.next();
 			String imageID = imageVector.getImageId();
 			String db = imageVector.getOqmDbId();
-			// TODO:: check which error is being thrown, ensure dbdeleted exception
+
 			ObjectNode imageData = this.oqmCoreApiClientService
 				.imageGet(
 					this.serviceAccountService.getAuthString(), db, imageID)
 				.onFailure()
-				.recoverWithNull()
+				.recoverWithItem((Throwable e) -> {
+					log.warn("Failed to get image data in deleted check: ", e);
+					return null;// TODO:: check which error is being thrown, ensure dbdeleted exception
+				})
 				.await().indefinitely();
-			if (imageData == null) {
+			if (imageData == null || !this.getProcessingConfig().getProcessFlagValue(imageData)) {
 				this.resnetVectorRepository.deleteVector(imageVector);
 				output++;
 			}
 		}
-		log.info("Done culling images deleted in Core API.");
+		log.info("Done culling image vectors which are no longer needed.");
 		return output;
 	}
 
@@ -143,13 +171,12 @@ public class ResnetProvider extends ImageSearchProvider {
 		this.refreshingVectors = true;
 		log.info("Processing images in all databases.");
 		try {
-			tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch imageSearch = tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch.builder()
-				.pageNum(1)
-				.pageSize(100)
-				.build();
-
 			ArrayNode dbList = this.oqmCoreApiClientService.manageDbList(this.serviceAccountService.getAuthString()).await().indefinitely();
 			for (JsonNode db : dbList) {
+				tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch imageSearch = tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch.builder()
+					.pageNum(1)
+					.pageSize(100)
+					.build();
 				String curOqmDbId = db.get("id").asText();
 				ObjectNode results;
 
@@ -175,7 +202,7 @@ public class ResnetProvider extends ImageSearchProvider {
 			}
 
 			//remove vectors not in oqm core db
-			this.cullDeleted();
+			this.cull();
 		} finally {
 			this.refreshingVectors = false;
 		}
@@ -228,6 +255,7 @@ public class ResnetProvider extends ImageSearchProvider {
 
 	/**
 	 * Handles an asynchronous call to synchronize resnet image vector data.
+	 *
 	 * @param ev the event to handle
 	 */
 	void handleAsyncSynchronizeRequest(@ObservesAsync SynchronizeEvent ev) {

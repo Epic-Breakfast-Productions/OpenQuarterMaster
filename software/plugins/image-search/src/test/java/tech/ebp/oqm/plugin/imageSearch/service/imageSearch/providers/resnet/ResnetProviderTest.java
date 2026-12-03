@@ -15,6 +15,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientServ
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.files.FileUploadBody;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.sso.KcClientAuthService;
+import tech.ebp.oqm.lib.core.api.quarkus.testSupport.objectHelpers.ImageHelper;
 import tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector;
 import tech.ebp.oqm.plugin.imageSearch.testResources.testClasses.RunningServerTest;
 
@@ -247,74 +248,11 @@ class ResnetProviderTest extends RunningServerTest {
 		);
 	}
 
-//	@Test //TODO:: core api client missing image remove method
-//	public void testInitDBCreateFromDeleteMessage() throws IOException, InterruptedException {
-//		this.setupOqmDb(getTestDb());
-//		Thread.sleep(20_000);//TODO:: better way to wait for db init
-//
-//		String newImageId;
-//
-//		try (Stream<Path> stream = Files.list(Paths.get(TEST_IMG_DIR))) {
-//			Path path = stream
-//							.filter(Files::isRegularFile)
-//							.findFirst().get();
-//			try (
-//				InputStream is = Files.newInputStream(path);
-//			) {
-//				ObjectNode image = this.getOqmCoreApiClientService().imageAdd(
-//					this.getServiceAccountService().getAuthString(),
-//					getTestDb(),
-//					FileUploadBody.builder()
-//						.fileName(path.getFileName().toString())
-//						.file(is)
-//						.description("Test Image")
-//						.source("testFiles")
-//						.build()
-//				).await().indefinitely();
-//				newImageId = image.get("id").asText();
-//			}
-//			log.info("Added image: {}", newImageId);
-//		}
-//
-//		assertTimeout(
-//			Duration.ofSeconds(10),
-//			() -> {
-//				while(1 != this.resnetVectorService.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
-//					Thread.sleep(250);
-//				}
-//			}
-//		);
-//
-//
-//		try (Stream<Path> stream = Files.list(Paths.get(TEST_IMG_DIR))) {
-//			Path path = stream
-//							.filter(Files::isRegularFile)
-//							.findFirst().get();
-//			try (
-//				InputStream is = Files.newInputStream(path);
-//			) {
-//				this.getOqmCoreApiClientService().a(
-//					this.getServiceAccountService().getAuthString(),
-//					getTestDb(),
-//					newImageId,
-//					FileUploadBody.builder()
-//						.fileName(path.getFileName().toString())
-//						.file(is)
-//						.description("Test Image")
-//						.source("testFiles")
-//						.build()
-//				).await().indefinitely();
-//			}
-//			log.info("Updated image: {}", newImageId);
-//		}
-//
-//		assertTimeout(
-//			Duration.ofSeconds(10),
-//			() -> {
-//				while(0 != this.resnetVectorService.getTypedCollection().countDocuments(Filters.eq("imageId", newImageId))){
-//					Thread.sleep(250);
-//				}
-//			}
-//		);
+	//TODO:: this
+//	@Test
+//	public void testSkipsFlag(){
+//		ObjectNode image = ImageHelper.newImage();
 //	}
+
+	//TODO:: cull test
 }

@@ -55,7 +55,7 @@ public class ImageSearch {
 	public Integer maxImagesPerItem = 5;
 
 	@Parameter(description = "The threshold of how similar the provided image should be to result images.")
-	@FormParam("maxResults")
+	@FormParam("matchScoreThreshold")
 	@DefaultValue("75.0")
 	@Min(50) @Max(100)
 	@PartType(MediaType.TEXT_PLAIN)
