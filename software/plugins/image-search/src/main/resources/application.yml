@@ -15,7 +15,7 @@ mp:
         incoming:
             oqm-events:
                 topic: "oqm-core-all-events"
-                failure-strategy: ignore
+                failure-strategy: fail
 #        auto:
 #          offset:
 #            reset: "earliest"

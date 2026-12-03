@@ -36,13 +36,16 @@ public class ImageModelResult implements Comparable<ImageModelResult>{
 	@Override
 	public int compareTo(ImageModelResult imageModelResult) {
 		int r =  Double.compare(imageModelResult.getScore(), this.getScore());
-
 		if(r != 0){
 			return r;
 		}
 
 		r = this.getImageId().compareTo(imageModelResult.getImageId());
+		if (r != 0){
+			return r;
+		}
 
+		r = this.getImageRevision().compareTo(imageModelResult.getImageRevision());
 		if (r != 0){
 			return r;
 		}

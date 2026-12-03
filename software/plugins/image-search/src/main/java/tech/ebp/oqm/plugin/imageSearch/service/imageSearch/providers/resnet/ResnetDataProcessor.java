@@ -20,6 +20,7 @@ import org.tensorflow.Tensor;
 import org.tensorflow.ndarray.FloatNdArray;
 import org.tensorflow.ndarray.StdArrays;
 import org.tensorflow.types.TFloat32;
+import tech.ebp.oqm.plugin.imageSearch.model.exception.ResnetFeatureVectorGenerationFailedException;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.ImageSearchService;
 
 import java.io.IOException;
@@ -81,7 +82,7 @@ public class ResnetDataProcessor {
 	 * @return The processed image feature vector
 	 */
 	@WithSpan
-	public float[] generateImageFeatureVector(byte[] imageBytes) {
+	public float[] generateImageFeatureVector(byte[] imageBytes) throws ResnetFeatureVectorGenerationFailedException {
 		log.info("Generating image feature vector.");
 		try (
 			Tensor inputTensor = imageToTensor(imageBytes);
@@ -90,7 +91,7 @@ public class ResnetDataProcessor {
 			return StdArrays.array2dCopyOf((FloatNdArray) outputTensor.get(0))[0];
 		} catch (Exception e) {
 			log.error("FAILED to build image feature vector: ", e);
-			throw e;
+			throw new ResnetFeatureVectorGenerationFailedException("FAILED to build image feature vector: " + e.getMessage(), e);
 		}
 	}
 

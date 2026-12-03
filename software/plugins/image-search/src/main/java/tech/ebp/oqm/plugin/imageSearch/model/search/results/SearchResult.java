@@ -93,7 +93,7 @@ public class SearchResult implements Comparable<SearchResult> {
 						r.getModel().equals(image.getModel());
 				})
 		) {
-			throw new IllegalArgumentException("Cannot add another score with same image id and model.");
+			throw new IllegalArgumentException("Cannot add another score with same image id, revision, and model.");
 		}
 
 		this.images.add(image);

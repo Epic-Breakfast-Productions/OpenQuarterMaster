@@ -171,6 +171,7 @@ class SearchResultTest {
 		);
 	}
 
+
 	@Disabled
 	@Test
 	public void testComparison(){

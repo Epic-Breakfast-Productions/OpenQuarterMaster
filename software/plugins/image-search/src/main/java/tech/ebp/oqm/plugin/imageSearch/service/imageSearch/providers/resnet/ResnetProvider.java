@@ -29,7 +29,7 @@ import java.io.InputStream;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Iterator;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.Phaser;
 
 @Slf4j
 @ApplicationScoped
@@ -52,7 +52,7 @@ public class ResnetProvider extends ImageSearchProvider {
 	KcClientAuthService serviceAccountService;
 
 	@Getter(AccessLevel.PROTECTED)
-	AtomicBoolean isProcessing = new AtomicBoolean(false);
+	Phaser isProcessingPhaser = new Phaser();
 
 	@Getter(AccessLevel.PROTECTED)
 	Instant lastProcess;
@@ -66,7 +66,7 @@ public class ResnetProvider extends ImageSearchProvider {
 
 	@Override
 	public boolean isProcessing() {
-		boolean processing = this.getIsProcessing().get() ||
+		boolean processing = this.getIsProcessingPhaser().getRegisteredParties() > 0 ||
 			(
 				this.getLastProcess() != null &&
 					Duration.between(this.getLastProcess(), Instant.now()).getSeconds() < 5
@@ -78,7 +78,7 @@ public class ResnetProvider extends ImageSearchProvider {
 
 	private void processImage(String oqmDbId, String imageId, int imageRevision) {
 		log.info("Processing revision {} of image {} from db {}", imageRevision, imageId, oqmDbId);
-		this.getIsProcessing().set(true);
+		this.getIsProcessingPhaser().register();
 		try {
 			this.lastProcess = Instant.now();
 
@@ -107,7 +107,7 @@ public class ResnetProvider extends ImageSearchProvider {
 			}
 		} finally {
 			this.lastProcess = Instant.now();
-			this.getIsProcessing().set(false);
+			this.getIsProcessingPhaser().arriveAndDeregister();
 		}
 	}
 
