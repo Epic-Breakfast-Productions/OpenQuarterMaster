@@ -1,19 +1,13 @@
-package tech.ebp.oqm.plugin.imageSearch.model.search;
-
+package tech.ebp.oqm.plugin.imageSearch.model.search.results;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
 
-import java.util.Comparator;
-import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.DoubleStream;
 
@@ -28,8 +22,8 @@ import java.util.stream.DoubleStream;
 public class SearchResult implements Comparable<SearchResult> {
 
 	@Builder
-	public SearchResult(@NonNull String item){
-		this.item = item;
+	public SearchResult(@NonNull String itemId){
+		this.itemId = itemId;
 		this.recalc();
 	}
 
@@ -38,14 +32,14 @@ public class SearchResult implements Comparable<SearchResult> {
 	 */
 	@NonNull
 	@NotNull
-	private String item;
+	private String itemId;
 
 	/**
 	 * Image id to score for the image.
 	 */
 	private TreeSet<ImageModelResult> images = new TreeSet<>();
 
-	private double averageScore;
+	private double avgScore;
 	private double maxScore;
 	private double minScore;
 
@@ -81,7 +75,7 @@ public class SearchResult implements Comparable<SearchResult> {
 	}
 
 	private void recalc(){
-		this.averageScore = this.avgScore();
+		this.avgScore = this.avgScore();
 		this.maxScore = this.maxScore();
 		this.minScore = this.minScore();
 	}
@@ -130,6 +124,6 @@ public class SearchResult implements Comparable<SearchResult> {
 			return r;
 		}
 
-		return this.item.compareTo(searchResult.getItem());
+		return this.itemId.compareTo(searchResult.getItemId());
 	}
 }

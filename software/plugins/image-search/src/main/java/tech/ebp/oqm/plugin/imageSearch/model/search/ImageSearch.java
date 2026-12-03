@@ -16,8 +16,6 @@ import org.jboss.resteasy.reactive.PartType;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
 @ToString
@@ -40,14 +38,23 @@ public class ImageSearch {
 	@PartType(MediaType.TEXT_PLAIN)
 	public String fileName;
 
-	@Parameter(description = "The max number of results to return.")
-	@FormParam("maxResults")
+	@Parameter(description = "The max number of item results to return.")
+	@FormParam("maxItemResults")
 	@DefaultValue("10")
 	@PartType(MediaType.TEXT_PLAIN)
 	@Builder.Default
-	public Integer maxResults = 10;
+	@Min(1)
+	public Integer maxItemResults = 10;
 
-	@Parameter(description = "The threshold of how similar to identify with.")
+	@Parameter(description = "The max number of images per item to return.")
+	@FormParam("maxImagesPerItem")
+	@DefaultValue("5")
+	@PartType(MediaType.TEXT_PLAIN)
+	@Builder.Default
+	@Min(1)
+	public Integer maxImagesPerItem = 5;
+
+	@Parameter(description = "The threshold of how similar the provided image should be to result images.")
 	@FormParam("maxResults")
 	@DefaultValue("75.0")
 	@Min(50) @Max(100)
@@ -55,7 +62,7 @@ public class ImageSearch {
 	@Builder.Default
 	public Double threshold = 75.0;
 
-	@Parameter(description = "The models to use to identify the given image.")
+	@Parameter(description = "The models to use to identify the given image. Will use a default set if not/none specified.")
 	@FormParam("models")
 	@Builder.Default
 	public Set<Model> models = Set.of();

@@ -1,17 +1,11 @@
-package tech.ebp.oqm.plugin.imageSearch.model.search;
+package tech.ebp.oqm.plugin.imageSearch.model.search.results;
 
-import jakarta.validation.constraints.NotNull;
-import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NonNull;
-import lombok.Setter;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.TreeSet;
-
 
 /**
  * Thread-safe accumulator for image-search results across multiple items.
@@ -41,22 +35,28 @@ public class SearchResults {
 	 */
 	private TreeSet<SearchResult> results = new TreeSet<>(Comparator.reverseOrder());
 
-	/**
-	 * Number of individual item-image score entries to retain before
-	 * evicting the lowest-scoring ones.
-	 */
-	private long numImageResultsThreshold = 0;
-	private long numResultsTotal = 0;
-	private long numResults = 0;
+	private final long numItemResultsMax;
+	private final long numImagesPerItemMax;
 
-	private double averageScore = 0;
+	private long numItemResultsTotal = 0;
+	private long numImageResultsTotal = 0;
+	private long numImageResults = 0;
+
+	private double avgScore = 0;
 	private double maxScore = 0;
 	private double minScore = 0;
 
-
 	@Builder
-	public SearchResults(long numImageResultsThreshold) {
-		this.setNumImageResultsThreshold(numImageResultsThreshold);
+	public SearchResults(long numItemResultsMax, long numImagesPerItemMax) {
+		if (numItemResultsMax <= 0) {
+			throw new IllegalArgumentException("Num Item Results Max must be at least 1.");
+		}
+		if (numImagesPerItemMax <= 0) {
+			throw new IllegalArgumentException("Num Images Per Item Max must be at least 1.");
+		}
+
+		this.numItemResultsMax = numItemResultsMax;
+		this.numImagesPerItemMax = numImagesPerItemMax;
 	}
 
 	public int getNumItems() {
@@ -68,15 +68,15 @@ public class SearchResults {
 	 * from the current set of results. Called automatically after each add.
 	 */
 	private void recalculate() {
-		this.averageScore = this.results.stream()
-								.mapToDouble(SearchResult::getAverageScore)
-								.average().orElse(0);
+		this.avgScore = this.results.stream()
+			.mapToDouble(SearchResult::getAvgScore)
+			.average().orElse(0);
 		this.maxScore = this.results.stream()
-							.mapToDouble(SearchResult::getMaxScore)
-							.max().orElse(0);
+			.mapToDouble(SearchResult::getMaxScore)
+			.max().orElse(0);
 		this.minScore = this.results.stream()
-							.mapToDouble(SearchResult::getMinScore)
-							.min().orElse(0);
+			.mapToDouble(SearchResult::getMinScore)
+			.min().orElse(0);
 	}
 
 	/**
@@ -88,38 +88,44 @@ public class SearchResults {
 	 *
 	 * @param f the finding to add; must not be null
 	 */
-	public synchronized void add(ImageFinding f) {
+	public synchronized void add(@NonNull ImageFinding f) {
 		Optional<SearchResult> resultOp = this.results.stream()
-											  .filter(r->r.getItem().equals(f.itemId))
-											  .findFirst();
+			.filter(r -> r.getItemId().equals(f.itemId))
+			.findFirst();
 
-		SearchResult result;
+		SearchResult curItemResult;
 		if (resultOp.isPresent()) {
-			result = resultOp.get();
-			this.results.remove(result);
+			curItemResult = resultOp.get();
+			this.results.remove(curItemResult);
 		} else {
-			result = SearchResult.builder()
-						 .item(f.getItemId())
-						 .build();
+			this.numItemResultsTotal++;
+			curItemResult = SearchResult.builder()
+				.itemId(f.getItemId())
+				.build();
 		}
 
-		this.results.remove(result);
+		this.results.remove(curItemResult);
 
 		try {
-			result.addScore(f.toImageModel());
+			curItemResult.addScore(f.toImageModel());
+
+			if (curItemResult.getImages().size() > this.numImagesPerItemMax) {
+				curItemResult.removeMin();
+			} else {
+				this.numImageResults++;
+			}
 		} finally {
-			this.results.add(result);
+			this.results.add(curItemResult);
 		}
 
-		this.numResultsTotal++;
-		this.numResults++;
+		this.numImageResultsTotal++;
 
-		this.cull();
+		this.cullItemResults();
 		this.recalculate();
 	}
 
-	private void cull() {
-		while (this.numResults > this.numImageResultsThreshold) {
+	private void cullItemResults() {
+		while (this.results.size() > this.numItemResultsMax) {
 			Optional<SearchResult> rOp = this.results.stream().min(Comparator.comparingDouble(SearchResult::getMinScore));
 
 			if (rOp.isEmpty()) {
@@ -132,15 +138,15 @@ public class SearchResults {
 				throw new IllegalStateException("Current item result chosen to cull from is empty. Should not happen.");
 			}
 
-			result.removeMin();
-
-			if (!result.hasImages()) {
+			if (result.getNumResults() == 1) {
 				if (!this.results.remove(result)) {
 					throw new IllegalStateException("Failed to remove empty item result. Should not happen.");
 				}
 			}
 
-			this.numResults--;
+			result.removeMin();
+
+			this.numImageResults -= result.getNumResults();
 		}
 	}
 }

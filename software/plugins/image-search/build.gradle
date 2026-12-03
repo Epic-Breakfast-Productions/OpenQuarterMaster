@@ -36,7 +36,9 @@ dependencies {
 	implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus:6.6.1-SNAPSHOT'
 	testImplementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus-test-support:6.6.1-SNAPSHOT'
 
-	implementation 'org.tensorflow:tensorflow-core-platform:1.1.0'
+	implementation 'org.apache.commons:commons-lang3:3.22.0'
+
+	implementation 'org.tensorflow:tensorflow-core-platform:1.2.0'
 	// TODO:: apparently opencv-platform is more user friendly (dont have to call `System.loadLibrary()` for instance. Try it out and see if still works with tensorflow
 	implementation 'org.openpnp:opencv:4.9.0-0'
 
@@ -70,6 +72,10 @@ compileJava {
 
 compileTestJava {
 	options.encoding = 'UTF-8'
+}
+
+check {
+	finalizedBy quarkusIntTest
 }
 
 /**

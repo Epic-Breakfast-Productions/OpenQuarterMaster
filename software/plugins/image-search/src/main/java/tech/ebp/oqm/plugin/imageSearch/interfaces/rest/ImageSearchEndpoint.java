@@ -10,7 +10,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
-import tech.ebp.oqm.plugin.imageSearch.model.search.SearchResults;
+import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.ImageSearchService;
 
 import java.io.IOException;

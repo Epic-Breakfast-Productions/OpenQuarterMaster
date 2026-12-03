@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.imageSearch.model.search;
+package tech.ebp.oqm.plugin.imageSearch.model.search.results;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
@@ -24,6 +24,10 @@ public class ImageModelResult implements Comparable<ImageModelResult>{
 	@NonNull
 	@NotNull
 	private String imageId;
+
+	@NonNull
+	@NotNull
+	private Integer imageRevision;
 
 	@NonNull
 	@NotNull

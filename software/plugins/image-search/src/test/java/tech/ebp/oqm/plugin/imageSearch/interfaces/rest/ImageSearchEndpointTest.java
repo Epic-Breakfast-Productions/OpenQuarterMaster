@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.microprofile.config.Config;
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import tech.ebp.oqm.lib.core.api.quarkus.testSupport.TestAuthHelper;
 import tech.ebp.oqm.plugin.imageSearch.testResources.testClasses.RunningServerTest;
 
 import java.io.IOException;
@@ -23,7 +26,6 @@ import static io.restassured.RestAssured.given;
 /**
  * Disabled as initialization fails, unsure why
  */
-@Disabled
 @Slf4j
 @QuarkusTest
 @TestHTTPEndpoint(ImageSearchEndpoint.class)
@@ -40,18 +42,24 @@ class ImageSearchEndpointTest extends RunningServerTest {
 	}
 
 	@BeforeAll
-	public static void setUp() throws InterruptedException {
+	public static void setUp() {
 		log.info("Setting up for image search endpoints test.");
-		setupOqmDb(getTestDb());
-		Thread.sleep(5_000);
-		awaitProcessing();
+		setupOqmDbAndAwaitProcessing(getTestDb());
+		log.info("DONE setting up for image search endpoints test.");
 	}
 
 	@AfterAll
 	public static void tearDown(){
+//		Config cfg = ConfigProvider.getConfig();
+//		Iterable<String> keys = cfg.getPropertyNames();
+//
+//		log.info("Tear down Config:");
+//		for(String curKey : keys){
+//			log.info("\t{} -> {}", curKey, cfg.getConfigValue(curKey).getValue());
+//		}
+
 		cleanUp();
 	}
-
 
 	@ParameterizedTest
 	@MethodSource("imageArgs")
@@ -59,6 +67,7 @@ class ImageSearchEndpointTest extends RunningServerTest {
 		log.info("Testing search of image: {}", testImage);
 		ObjectNode result = given()
 			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
 			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
 			.formParam("fileName", testImage.getFileName().toString())
 			.pathParam("oqmDbIdOrName", getTestDb())
@@ -67,11 +76,13 @@ class ImageSearchEndpointTest extends RunningServerTest {
 			.statusCode(200)
 			.extract().as(ObjectNode.class);
 		log.info("Got search result: {}", result);
+
+		//TODO:: find used image in db, verify the highest scoring result is that
 	}
 
-	@Test
-	public void testSearchEndpointMulti(){
-		//TODO:: multiple searches at once
-	}
+//	@Test
+//	public void testSearchEndpointMulti(){
+//		//TODO:: multiple searches at once
+//	}
 
 }

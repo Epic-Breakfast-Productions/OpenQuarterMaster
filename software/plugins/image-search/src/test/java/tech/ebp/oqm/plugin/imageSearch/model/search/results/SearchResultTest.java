@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.imageSearch.model.search;
+package tech.ebp.oqm.plugin.imageSearch.model.search.results;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -16,9 +16,9 @@ class SearchResultTest {
 	public void testConstructor(){
 		SearchResult result = new SearchResult("testItem");
 
-		assertEquals("testItem", result.getItem());
+		assertEquals("testItem", result.getItemId());
 		assertEquals(new TreeSet<>(), result.getImages());
-		assertEquals(0, result.getAverageScore());
+		assertEquals(0, result.getAvgScore());
 		assertEquals(0, result.getMinScore());
 		assertEquals(0, result.getMaxScore());
 
@@ -32,13 +32,14 @@ class SearchResultTest {
 		result.addScore(
 			ImageModelResult.builder()
 				.imageId("testImage")
+				.imageRevision(1)
 				.model(Model.RESNET_v2)
 				.score(0.5)
 				.build()
 		);
 
 		assertEquals(1, result.getNumResults());
-		assertEquals(0.5, result.getAverageScore());
+		assertEquals(0.5, result.getAvgScore());
 		assertEquals(0.5, result.getMinScore());
 		assertEquals(0.5, result.getMaxScore());
 	}
@@ -50,6 +51,7 @@ class SearchResultTest {
 		result.addScore(
 			ImageModelResult.builder()
 				.imageId("testImage")
+				.imageRevision(1)
 				.model(Model.RESNET_v2)
 				.score(0.75)
 				.build()
@@ -57,13 +59,14 @@ class SearchResultTest {
 		result.addScore(
 			ImageModelResult.builder()
 				.imageId("testImage2")
+				.imageRevision(1)
 				.model(Model.RESNET_v2)
 				.score(0.5)
 				.build()
 		);
 
 		assertEquals(2, result.getNumResults());
-		assertEquals(0.625, result.getAverageScore());
+		assertEquals(0.625, result.getAvgScore());
 		assertEquals(0.5, result.getMinScore());
 		assertEquals(0.75, result.getMaxScore());
 
@@ -85,7 +88,7 @@ class SearchResultTest {
 		);
 
 		assertEquals(0, result.getNumResults());
-		assertEquals(0, result.getAverageScore());
+		assertEquals(0, result.getAvgScore());
 		assertEquals(0, result.getMinScore());
 		assertEquals(0, result.getMaxScore());
 	}
@@ -97,6 +100,7 @@ class SearchResultTest {
 		result.addScore(
 			ImageModelResult.builder()
 				.imageId("testImage")
+				.imageRevision(1)
 				.model(Model.RESNET_v2)
 				.score(0.75)
 				.build()
@@ -105,7 +109,7 @@ class SearchResultTest {
 		result.removeMin();
 
 		assertEquals(0, result.getNumResults());
-		assertEquals(0, result.getAverageScore());
+		assertEquals(0, result.getAvgScore());
 		assertEquals(0, result.getMinScore());
 		assertEquals(0, result.getMaxScore());
 	}
@@ -117,6 +121,7 @@ class SearchResultTest {
 		result.addScore(
 			ImageModelResult.builder()
 				.imageId("testImage")
+				.imageRevision(1)
 				.model(Model.RESNET_v2)
 				.score(0.75)
 				.build()
@@ -124,6 +129,7 @@ class SearchResultTest {
 		result.addScore(
 			ImageModelResult.builder()
 				.imageId("testImage2")
+				.imageRevision(1)
 				.model(Model.RESNET_v2)
 				.score(0.5)
 				.build()
@@ -132,7 +138,7 @@ class SearchResultTest {
 		result.removeMin();
 
 		assertEquals(1, result.getNumResults());
-		assertEquals(0.75, result.getAverageScore());
+		assertEquals(0.75, result.getAvgScore());
 		assertEquals(0.75, result.getMinScore());
 		assertEquals(0.75, result.getMaxScore());
 	}
@@ -144,6 +150,7 @@ class SearchResultTest {
 		result.addScore(
 			ImageModelResult.builder()
 				.imageId("testImage")
+				.imageRevision(1)
 				.model(Model.RESNET_v2)
 				.score(0.75)
 				.build()
@@ -155,6 +162,7 @@ class SearchResultTest {
 				result.addScore(
 					ImageModelResult.builder()
 						.imageId("testImage")
+						.imageRevision(1)
 						.model(Model.RESNET_v2)
 						.score(0.5)
 						.build()

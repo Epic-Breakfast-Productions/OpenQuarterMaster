@@ -13,7 +13,7 @@ import java.util.*;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.dataHelpers.OqmDatabaseService;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
-import tech.ebp.oqm.plugin.imageSearch.model.search.SearchResults;
+import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetProvider;
 
 @Slf4j
@@ -47,7 +47,7 @@ public class ImageSearchService {
 
 		query.oqmDbIdOrName = databaseService.getNormalizedOqmId(query.oqmDbIdOrName, true);
 
-		SearchResults output = new SearchResults(query.maxResults);
+		SearchResults output = new SearchResults(query.maxItemResults, query.maxImagesPerItem);
 
 		Set<Model> modelsToRun = query.models;
 

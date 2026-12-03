@@ -17,22 +17,20 @@
  - [x] Redesign TreeMap (possibly different structure) to not store extra objects Colten
  - [x] Testing...
  - [x] Startup sync
- - [ ] Integration tests
+ - [x] Integration tests
  - [x] Integration into deployment methodology Greg
  - [x] Memory leaks (Mat objects)
- - [ ] OpenCV library optimization (System.loadLibrary())
  - [ ] Verify and ensure concurrent calls work in ImageSearchService
  - [x] Logging in ImageSearchService
  - [ ] Check if new Java TF
  - [x] proper auth scoping
  - [ ] Documentation
+ - [x] swap query threshold from image to items. use both?
 
 ## LATER TODO
 
 - [ ] UI?
 - [ ] potential batch-processing / multi-threading (optional)
-
-
 
 This plugin is intended to provide image-based searches of items.
 

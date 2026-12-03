@@ -10,15 +10,16 @@ import jakarta.inject.Inject;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.time.StopWatch;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.sso.KcClientAuthService;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 import tech.ebp.oqm.plugin.imageSearch.model.SynchronizeEvent;
 import tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector;
-import tech.ebp.oqm.plugin.imageSearch.model.search.ImageFinding;
+import tech.ebp.oqm.plugin.imageSearch.model.search.results.ImageFinding;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
-import tech.ebp.oqm.plugin.imageSearch.model.search.SearchResults;
+import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
 import tech.ebp.oqm.plugin.imageSearch.service.ImageToItemCache;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.ImageSearchProvider;
 
@@ -186,6 +187,7 @@ public class ResnetProvider extends ImageSearchProvider {
 	public void search(ImageSearch query, SearchResults output) {
 		log.info("Getting similarities for query");
 
+		double adjustedThreshold = query.threshold / 100;//threshold in query given as 0-100, need as 0-1
 		float[] queryFeatures;
 		try {
 			queryFeatures = this.getResnetDataProcessor().generateImageFeatureVector(query.file);
@@ -193,13 +195,15 @@ public class ResnetProvider extends ImageSearchProvider {
 			throw new RuntimeException("Failed to get features for input file.", e);
 		}
 
+		log.info("Searching for vectors that match input.");
+		StopWatch sw = StopWatch.createStarted();
 		for (Iterator<ImageVector> it = this.resnetVectorRepository.getAllVectors(query.oqmDbIdOrName); it.hasNext(); ) {
 			ImageVector curData = it.next();
 
 			log.trace("Processing image comparison with image: {}", curData.getImageId());
 			double simScore = this.getResnetDataProcessor().cosineSimilarity(queryFeatures, curData.getVector());
 
-			if (simScore < query.threshold) {
+			if (simScore < adjustedThreshold) {
 				continue;
 			}
 
@@ -209,6 +213,7 @@ public class ResnetProvider extends ImageSearchProvider {
 						.model(Model.RESNET_v2)
 						.itemId(curItemId)
 						.imageId(curData.getImageId())
+						.imageRevision(curData.getImageRevision())
 						.score(simScore)
 						.build()
 				);
@@ -216,8 +221,9 @@ public class ResnetProvider extends ImageSearchProvider {
 
 			log.trace("Done processing image comparison with image: {}", curData.getImageId());
 		}
+		sw.stop();
 
-		log.info("Done getting similarities for query.");
+		log.info("Done getting similarities for query. Took {}", sw.getDuration());
 	}
 
 	/**

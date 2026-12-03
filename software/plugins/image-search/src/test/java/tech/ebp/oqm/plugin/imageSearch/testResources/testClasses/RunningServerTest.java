@@ -39,7 +39,7 @@ public abstract class RunningServerTest extends WebServerTest {
 
 	public static String getTestDb(){
 		if(TEST_DB_ID == null) {
-			TEST_DB_ID = CoreApiLibTestDbManager.getOqmDbId(TEST_DB_NAME, TestAuthHelper.getAuthString());
+			TEST_DB_ID = CoreApiLibTestDbManager.getOqmDbId(TEST_DB_NAME, TestAuthHelper.getAuthHeaderString());
 		}
 		return TEST_DB_ID;
 	}
@@ -82,7 +82,7 @@ public abstract class RunningServerTest extends WebServerTest {
 	}
 
 	protected static void cleanUp() {
-		CoreApiLibTestDbManager.clearAllDbs(TestAuthHelper.getAuthString());
+		CoreApiLibTestDbManager.clearAllDbs(TestAuthHelper.getAuthHeaderString());
 		TEST_DB_ID = null;
 	}
 
@@ -106,7 +106,7 @@ public abstract class RunningServerTest extends WebServerTest {
 			ObjectNode image = null;
 			try {
 				image = ImageHelper.newImage(
-					TestAuthHelper.getAuthString(),
+					TestAuthHelper.getAuthHeaderString(),
 					dbName,
 					fileName,
 					path
@@ -122,7 +122,7 @@ public abstract class RunningServerTest extends WebServerTest {
 			curItem.putArray("imageIds").add(image.get("id").asText());
 
 			curItem = ItemHelper.addItem(
-				TestAuthHelper.getAuthString(),
+				TestAuthHelper.getAuthHeaderString(),
 				dbName,
 				curItem
 			);
@@ -139,6 +139,7 @@ public abstract class RunningServerTest extends WebServerTest {
 			return given()
 				.basePath("")
 				.when()
+				.auth().oauth2(TestAuthHelper.getAuthToken())
 				.get(URI.create("http://localhost:8081/api/v1/status"))
 				.then()
 				.statusCode(200)
@@ -171,4 +172,15 @@ public abstract class RunningServerTest extends WebServerTest {
 	protected static void awaitProcessing() {
 		awaitProcessing(Duration.ofMinutes(5));
 	}
+
+	protected static void setupOqmDbAndAwaitProcessing(String oqmDb) {
+		setupOqmDb(oqmDb);
+		try {
+			Thread.sleep(500);
+		} catch (InterruptedException e) {
+			throw new RuntimeException(e);
+		}
+		awaitProcessing();
+	}
+
 }

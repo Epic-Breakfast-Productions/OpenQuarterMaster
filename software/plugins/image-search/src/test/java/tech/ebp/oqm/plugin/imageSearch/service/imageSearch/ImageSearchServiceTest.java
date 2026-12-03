@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
 import tech.ebp.oqm.lib.core.api.quarkus.testSupport.TestAuthHelper;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
-import tech.ebp.oqm.plugin.imageSearch.model.search.SearchResults;
+import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetProvider;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetVectorRepository;
 import tech.ebp.oqm.plugin.imageSearch.testResources.testClasses.RunningServerTest;
@@ -72,21 +72,21 @@ class ImageSearchServiceTest extends RunningServerTest {
 					.oqmDbIdOrName(getTestDb())
 					.file(is)
 					.fileName("foo.png")
-					.maxResults(10)
+					.maxItemResults(10)
 					.threshold(0.75)
 					.build()
 			);
 		}
 		log.info("Found results: {}", results);
 
-		assertTrue(results.getNumResultsTotal() > 0, "Did not find any images/items that matched search.");
+		assertTrue(results.getNumImageResultsTotal() > 0, "Did not find any images/items that matched search.");
 
 		ObjectNode item = this.getOqmCoreApiClientService()
-			.invItemGet(TestAuthHelper.getAuthString(), getTestDb(), results.getResults().first().getItem()).await().indefinitely();
+			.invItemGet(TestAuthHelper.getAuthHeaderString(), getTestDb(), results.getResults().first().getItemId()).await().indefinitely();
 		log.info("Item matched most: {}", item);
 
 		ObjectNode imageFromItem = this.getOqmCoreApiClientService()
-			.imageGet(TestAuthHelper.getAuthString(), getTestDb(), item.get("imageIds").get(0).asText()).await().indefinitely();
+			.imageGet(TestAuthHelper.getAuthHeaderString(), getTestDb(), item.get("imageIds").get(0).asText()).await().indefinitely();
 		log.info("Image from matched item: {}", imageFromItem);
 
 		assertEquals(
