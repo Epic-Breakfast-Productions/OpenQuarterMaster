@@ -5,12 +5,12 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.io.IOException;
 import java.util.*;
 
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.dataHelpers.OqmDatabaseService;
+import tech.ebp.oqm.plugin.imageSearch.config.ImageSearchConfig;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
 import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
@@ -26,12 +26,12 @@ public class ImageSearchService {
 	@Inject
 	ResnetProvider resnetProvider;
 
-	@ConfigProperty(name = "image-search.defaults.models")
-	Set<Model> defaultModels;
+	@Inject
+	ImageSearchConfig imageSearchConfig;
 
 	@PostConstruct
 	void validateConfig(){
-		if(this.defaultModels == null || this.defaultModels.isEmpty()){
+		if(this.imageSearchConfig.defaults().models().isEmpty()){
 			throw new IllegalStateException("Default Models (image-search.defaults.models) cannot be null or empty.");
 		}
 	}
@@ -47,13 +47,14 @@ public class ImageSearchService {
 
 		query.oqmDbIdOrName = databaseService.getNormalizedOqmId(query.oqmDbIdOrName, true);
 
-		SearchResults output = new SearchResults(query.maxItemResults, query.maxImagesPerItem);
+		SearchResults output = new SearchResults(query);
 
 		Set<Model> modelsToRun = query.models;
 
 		if(modelsToRun.isEmpty()){
-			log.info("No models explicitly specified. Running default(s): {}", this.defaultModels);
-			modelsToRun = this.defaultModels;
+			modelsToRun = this.imageSearchConfig.defaults().models();
+			log.info("No models explicitly specified. Running default(s): {}", modelsToRun);
+			;
 		}
 
 		if(modelsToRun.contains(Model.RESNET_v2)) {

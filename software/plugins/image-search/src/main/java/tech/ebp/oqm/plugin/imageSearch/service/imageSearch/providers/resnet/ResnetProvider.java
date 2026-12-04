@@ -14,7 +14,7 @@ import org.apache.commons.lang3.time.StopWatch;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.sso.KcClientAuthService;
-import tech.ebp.oqm.plugin.imageSearch.config.ImageProcessingConfig;
+import tech.ebp.oqm.plugin.imageSearch.config.ImageSearchConfig;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 import tech.ebp.oqm.plugin.imageSearch.model.SynchronizeEvent;
 import tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector;
@@ -62,7 +62,7 @@ public class ResnetProvider extends ImageSearchProvider {
 
 	@Inject
 	@Getter(AccessLevel.PRIVATE)
-	ImageProcessingConfig processingConfig;
+	ImageSearchConfig imageSearchConfig;
 
 	@Override
 	public boolean isProcessing() {
@@ -115,7 +115,7 @@ public class ResnetProvider extends ImageSearchProvider {
 	private void processImage(String oqmDbId, ObjectNode imageMetadata) {
 		String imageId = imageMetadata.get("id").asText();
 		int numRevisions = imageMetadata.get("numRevisions").asInt();
-		boolean flagValue = this.getProcessingConfig().getProcessFlagValue(imageMetadata);
+		boolean flagValue = this.getImageSearchConfig().getProcessFlagValue(imageMetadata);
 
 		if (!flagValue) {
 			log.info("Skipping processing image {}; processing flag resolved to false.", imageId);
@@ -154,7 +154,7 @@ public class ResnetProvider extends ImageSearchProvider {
 					return null;// TODO:: check which error is being thrown, ensure dbdeleted exception
 				})
 				.await().indefinitely();
-			if (imageData == null || !this.getProcessingConfig().getProcessFlagValue(imageData)) {
+			if (imageData == null || !this.getImageSearchConfig().getProcessFlagValue(imageData)) {
 				this.resnetVectorRepository.deleteVector(imageVector);
 				output++;
 			}
@@ -167,10 +167,15 @@ public class ResnetProvider extends ImageSearchProvider {
 	 * Scans through the OQM databases for any images not yet processed into vectors. Deletes vectors that are orphaned from images that have been deleted.
 	 */
 	@WithSpan
-	public synchronized void synchronizeVectors() {
+	public synchronized void synchronizeVectors(boolean clearExisting) {
 		this.refreshingVectors = true;
 		log.info("Processing images in all databases.");
 		try {
+			if(clearExisting){
+				log.info("CLEARING all existent vectors.");
+				this.resnetVectorRepository.deleteAll();
+			}
+
 			ArrayNode dbList = this.oqmCoreApiClientService.manageDbList(this.serviceAccountService.getAuthString()).await().indefinitely();
 			for (JsonNode db : dbList) {
 				tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch imageSearch = tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch.builder()
@@ -214,7 +219,6 @@ public class ResnetProvider extends ImageSearchProvider {
 	public void search(ImageSearch query, SearchResults output) {
 		log.info("Getting similarities for query");
 
-		double adjustedThreshold = query.threshold / 100;//threshold in query given as 0-100, need as 0-1
 		float[] queryFeatures;
 		try {
 			queryFeatures = this.getResnetDataProcessor().generateImageFeatureVector(query.file);
@@ -230,7 +234,7 @@ public class ResnetProvider extends ImageSearchProvider {
 			log.trace("Processing image comparison with image: {}", curData.getImageId());
 			double simScore = this.getResnetDataProcessor().cosineSimilarity(queryFeatures, curData.getVector());
 
-			if (simScore < adjustedThreshold) {
+			if (!output.atOrAboveThreshold(simScore)) {
 				continue;
 			}
 
@@ -260,6 +264,6 @@ public class ResnetProvider extends ImageSearchProvider {
 	 */
 	void handleAsyncSynchronizeRequest(@ObservesAsync SynchronizeEvent ev) {
 		log.info("Got asynchronous request to synchronize resnet vector data.");
-		this.synchronizeVectors();
+		this.synchronizeVectors(ev.isClearDb());
 	}
 }

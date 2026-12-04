@@ -4,12 +4,22 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
+import tech.ebp.oqm.plugin.imageSearch.model.Model;
 
-@ConfigMapping(prefix = "image-processing", namingStrategy = ConfigMapping.NamingStrategy.VERBATIM)
-public interface ImageProcessingConfig {
+import java.util.List;
+import java.util.Set;
+
+@ConfigMapping(prefix = "image-search", namingStrategy = ConfigMapping.NamingStrategy.VERBATIM)
+public interface ImageSearchConfig {
 
 //	@WithDefault("false")
 //	boolean onlyLatestRevision();
+	DefaultsConfig defaults();
+
+	interface DefaultsConfig {
+		@WithDefault("RESNET_V2")
+		Set<Model> models();
+	}
 
 	AttributeFlagConfig attributeFlag();
 

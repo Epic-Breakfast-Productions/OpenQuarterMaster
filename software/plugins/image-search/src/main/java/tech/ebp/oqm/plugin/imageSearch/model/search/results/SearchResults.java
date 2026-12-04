@@ -2,6 +2,7 @@ package tech.ebp.oqm.plugin.imageSearch.model.search.results;
 
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
+import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
 
 import java.util.Comparator;
 import java.util.Optional;
@@ -35,6 +36,10 @@ public class SearchResults {
 	 */
 	private TreeSet<SearchResult> results = new TreeSet<>(Comparator.reverseOrder());
 
+	/**
+	 * value of 0.0 - 1.0
+	 */
+	private final double scoreThreshold;
 	private final long numItemResultsMax;
 	private final long numImagesPerItemMax;
 
@@ -47,7 +52,13 @@ public class SearchResults {
 	private double minScore = 0;
 
 	@Builder
-	public SearchResults(long numItemResultsMax, long numImagesPerItemMax) {
+	public SearchResults(double scoreThreshold, long numItemResultsMax, long numImagesPerItemMax) {
+		if (scoreThreshold < 0) {
+			throw new IllegalArgumentException("Score threshold cannot be negative.");
+		}
+		if (scoreThreshold > 1) {
+			throw new IllegalArgumentException("Score threshold cannot be greater than 1.");
+		}
 		if (numItemResultsMax <= 0) {
 			throw new IllegalArgumentException("Num Item Results Max must be at least 1.");
 		}
@@ -55,8 +66,18 @@ public class SearchResults {
 			throw new IllegalArgumentException("Num Images Per Item Max must be at least 1.");
 		}
 
+		this.scoreThreshold = scoreThreshold;
 		this.numItemResultsMax = numItemResultsMax;
 		this.numImagesPerItemMax = numImagesPerItemMax;
+	}
+
+	@Builder
+	public SearchResults(int scoreThresholdPercent, long numItemResultsMax, long numImagesPerItemMax) {
+		this(scoreThresholdPercent / 100.0, numItemResultsMax, numImagesPerItemMax);
+	}
+
+	public SearchResults(ImageSearch s){
+		this(s.threshold, s.maxItemResults, s.maxImagesPerItem);
 	}
 
 	public int getNumItems() {
@@ -80,6 +101,15 @@ public class SearchResults {
 	}
 
 	/**
+	 * Determines if a given score is at or above the threshold set for these search results.
+	 * @param score the score of the image in question.
+	 * @return If the score given is at or above the threshold to be included.
+	 */
+	public boolean atOrAboveThreshold(double score) {
+		return score >= this.getScoreThreshold();
+	}
+
+	/**
 	 * Adds a single image finding (item-image score pair) to the results.
 	 * <p>
 	 * Scores are grouped by item ID. If the total number of retained
@@ -87,8 +117,13 @@ public class SearchResults {
 	 * entries are evicted. Aggregate stats are recalculated after each add.
 	 *
 	 * @param f the finding to add; must not be null
+	 * @return true if was above the score threshold. Not guaranteed to be added, if results full and below the other scores
 	 */
-	public synchronized void add(@NonNull ImageFinding f) {
+	public synchronized boolean add(@NonNull ImageFinding f) {
+		if (!this.atOrAboveThreshold(this.getScoreThreshold())) {
+			return false;
+		}
+
 		Optional<SearchResult> resultOp = this.results.stream()
 			.filter(r -> r.getItemId().equals(f.itemId))
 			.findFirst();
@@ -122,6 +157,7 @@ public class SearchResults {
 
 		this.cullItemResults();
 		this.recalculate();
+		return true;
 	}
 
 	private void cullItemResults() {

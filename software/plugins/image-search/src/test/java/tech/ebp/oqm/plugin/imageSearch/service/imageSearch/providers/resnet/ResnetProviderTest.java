@@ -62,7 +62,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 		log.info("Testing initDb");
 
-		this.resnetProvider.synchronizeVectors();
+		this.resnetProvider.synchronizeVectors(false);
 
 		log.info("Finished initDb");
 
@@ -117,7 +117,7 @@ class ResnetProviderTest extends RunningServerTest {
 				.build()).getInsertedId().asObjectId().getValue();
 		//log.debug("Added image: {}", image);
 		//log.info("Testing initDb");
-		this.resnetProvider.synchronizeVectors();
+		this.resnetProvider.synchronizeVectors(false);
 
 		//TODO:: Check if id is present or not after initVectors allegedly deletes
 		assertEquals(0, this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("_id", id)));

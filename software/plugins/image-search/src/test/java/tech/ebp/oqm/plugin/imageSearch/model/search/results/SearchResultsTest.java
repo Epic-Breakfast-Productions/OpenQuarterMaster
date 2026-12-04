@@ -21,7 +21,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testCreate(){
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(75, 5, 6);
 
 		assertEquals(0, results.getNumItems());
 		assertEquals(0, results.getNumImageResultsTotal());
@@ -35,14 +35,14 @@ public class SearchResultsTest {
 
 	@Test
 	public void testSerializationEmpty() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(75, 5, 6);
 
 		log.info("Results json: {}", objectMapper.writeValueAsString(results));
 	}
 
 	@Test
 	public void testSerialization() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(75, 5, 6);
 
 		results.add(
 			ImageFinding.builder()
@@ -59,7 +59,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddOne() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(75, 5, 6);
 
 		results.add(
 			ImageFinding.builder()
@@ -82,7 +82,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddUpToItemThreshold() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(50, 5, 6);
 
 		for(int i = 0; i < 5; i++) {
 			results.add(
@@ -107,7 +107,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddUpToImagePerItemThresholdSameItem() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(50, 5, 6);
 
 		for(int i = 0; i < 6; i++) {
 			results.add(
@@ -132,7 +132,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddPastItemThreshold() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(50, 5, 6);
 
 		for(int i = 0; i < 6; i++) {
 			results.add(
@@ -157,7 +157,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddPastImagePerItemThresholdSameItem() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(50, 5, 6);
 
 		for(int i = 0; i < 7; i++) {
 			results.add(
@@ -182,7 +182,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddManyPastThresholdDiffItem() throws JsonProcessingException {
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(0, 5, 6);
 
 		for(int i = 0; i < 1000; i++) {
 			results.add(
@@ -209,7 +209,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testResultsComparatorInSet(){
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(50, 5, 6);
 //		Comparator<? super SearchResult> c = results.getResults().comparator();
 
 		SearchResult r1 = SearchResult.builder()
@@ -223,7 +223,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddManyPastThresholdRand() throws JsonProcessingException {
-		SearchResults results = new SearchResults(10, 25);
+		SearchResults results = new SearchResults(0, 10, 25);
 
 		Random random = new Random();
 
@@ -251,7 +251,7 @@ public class SearchResultsTest {
 
 	@Test
 	public void testAddDuplicate(){
-		SearchResults results = new SearchResults(5, 6);
+		SearchResults results = new SearchResults(0, 5, 6);
 
 		results.add(
 			ImageFinding.builder()

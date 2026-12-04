@@ -28,4 +28,14 @@ public class ModelManagementEndpoints {
 
 		return Response.accepted().build();
 	}
+
+	@DELETE
+	@Path("synchronize")
+	@Consumes(MediaType.MULTIPART_FORM_DATA)
+	@Produces(APPLICATION_JSON)
+	public Response synchronizeAllWithDelete() {
+		this.refreshEvent.fireAsync(new SynchronizeEvent(true));
+
+		return Response.accepted().build();
+	}
 }

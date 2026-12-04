@@ -51,7 +51,7 @@ class ImageSearchServiceTest extends RunningServerTest {
 		log.info("Testing initVectors");
 
 		StopWatch sw = StopWatch.createStarted();
-		this.resnetProvider.synchronizeVectors();
+		this.resnetProvider.synchronizeVectors(false);
 		sw.stop();
 
 		log.info("Finished initVectors in: {}", sw.getDuration());
@@ -73,7 +73,7 @@ class ImageSearchServiceTest extends RunningServerTest {
 					.file(is)
 					.fileName("foo.png")
 					.maxItemResults(10)
-					.threshold(0.75)
+					.threshold(75)
 					.build()
 			);
 		}

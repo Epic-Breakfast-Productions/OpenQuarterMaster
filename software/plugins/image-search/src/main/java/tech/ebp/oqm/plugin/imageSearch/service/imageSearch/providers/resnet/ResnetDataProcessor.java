@@ -1,10 +1,8 @@
 package tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet;
 
-import io.micrometer.core.instrument.MeterRegistry;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -15,18 +13,15 @@ import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
 import org.tensorflow.Result;
 import org.tensorflow.SavedModelBundle;
-import org.tensorflow.Session;
 import org.tensorflow.Tensor;
 import org.tensorflow.ndarray.FloatNdArray;
 import org.tensorflow.ndarray.StdArrays;
 import org.tensorflow.types.TFloat32;
 import tech.ebp.oqm.plugin.imageSearch.model.exception.ResnetFeatureVectorGenerationFailedException;
-import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.ImageSearchService;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.URL;
 
 /**
  * Class to handle the usage and math of the resnet model.
@@ -34,9 +29,14 @@ import java.net.URL;
 @Slf4j
 @ApplicationScoped
 public class ResnetDataProcessor {
-	public static final String inputTensorName = "serving_default_inputs";
-	public static final String outputTensorName = "StatefulPartitionedCall";
-	public static final Size modelImageSize = new Size(500, 500);
+	public static final String INPUT_TENSOR_NAME = "serving_default_inputs";
+	public static final String OUTPUT_TENSOR_NAME = "StatefulPartitionedCall";
+	/**
+	 * This model recommends 224 x 224. Higher sizes, more accurate, longer process time.
+	 * <p>
+	 * Example; 500x500 seems to be 0.01 more accurate, but takes 2x as long
+	 */
+	public static final Size MODEL_IMAGE_SIZE = new Size(224, 224);
 
 	static {
 		log.info("Loading OpenCV");
@@ -86,7 +86,7 @@ public class ResnetDataProcessor {
 		log.info("Generating image feature vector.");
 		try (
 			Tensor inputTensor = imageToTensor(imageBytes);
-			Result outputTensor = model.session().runner().feed(inputTensorName, inputTensor).fetch(outputTensorName).run()
+			Result outputTensor = model.session().runner().feed(INPUT_TENSOR_NAME, inputTensor).fetch(OUTPUT_TENSOR_NAME).run()
 		) {
 			return StdArrays.array2dCopyOf((FloatNdArray) outputTensor.get(0))[0];
 		} catch (Exception e) {
@@ -112,7 +112,7 @@ public class ResnetDataProcessor {
 	 * convert to tensor type to prepare image for tensorflow model
 	 */
 	private static Tensor imageToTensor(byte[] imageBytes) {
-		log.info("Generating tensor from image data.");
+		log.debug("Generating tensor from image data.");
 		MatOfByte matOfBytes = new MatOfByte(imageBytes);
 		Mat mat = Imgcodecs.imdecode(matOfBytes, Imgcodecs.IMREAD_COLOR); // or IMREAD_UNCHANGED ?
 
@@ -121,22 +121,23 @@ public class ResnetDataProcessor {
 			if (mat.empty()) {//invalid image / unable to process image
 				throw new RuntimeException("Failed to decode image!");
 			}
-			Imgproc.resize(mat, mat, modelImageSize);
+			Imgproc.resize(mat, mat, MODEL_IMAGE_SIZE);
+			//convert to floating points
 			mat.convertTo(mat, CvType.CV_32FC3);
+			//rescale the color values to 0.0-1.0 instead of 0-255
 			Core.normalize(mat, mat, 0, 1, Core.NORM_MINMAX);
-			float[] imageData = new float[(int) (mat.total() * mat.channels())];
-			mat.get(0, 0, imageData);
-			int heightVal = (int) modelImageSize.height;
-			int widthVal = (int) modelImageSize.width;
 
-			int oldIter = 0;
-			newImageData = new float[1][heightVal][widthVal][3];
-			for (int i = 0; i < heightVal; i++) {
-				for (int j = 0; j < widthVal; j++) {
-					for (int k = 0; k < 3; k++) {
-						newImageData[0][i][j][k] = imageData[oldIter];
-						oldIter++;
-					}
+			float[] imageData = new float[(int) (mat.total() * mat.channels())];
+
+			mat.get(0, 0, imageData);
+
+			// Reshape the flat [H*W*C] array into [1][H][W][C]
+			newImageData = new float[1][][][];
+			int h = (int) MODEL_IMAGE_SIZE.height, w = (int) MODEL_IMAGE_SIZE.width;
+			newImageData[0] = new float[h][w][3];
+			for (int i = 0; i < h; i++) {
+				for (int j = 0; j < w; j++) {
+					System.arraycopy(imageData, (i * w + j) * 3, newImageData[0][i][j], 0, 3);
 				}
 			}
 		} finally {

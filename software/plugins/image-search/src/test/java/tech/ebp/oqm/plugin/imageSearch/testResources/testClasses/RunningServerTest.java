@@ -165,14 +165,14 @@ public abstract class RunningServerTest extends WebServerTest {
 		Instant start = Instant.now();
 		log.info("Waiting for processing of images to complete...");
 		do {
-			if (!isProcessing()) {
-				log.info("Done processing.");
-				return;
-			}
 			try {
 				Thread.sleep(250);
 			} catch (InterruptedException e) {
 				throw new RuntimeException(e);
+			}
+			if (!isProcessing()) {
+				log.info("Done processing.");
+				return;
 			}
 		} while (Duration.between(start, Instant.now()).compareTo(timeout) < 0);
 

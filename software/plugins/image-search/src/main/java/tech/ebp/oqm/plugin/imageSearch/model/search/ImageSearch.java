@@ -54,13 +54,13 @@ public class ImageSearch {
 	@Min(1)
 	public Integer maxImagesPerItem = 5;
 
-	@Parameter(description = "The threshold of how similar the provided image should be to result images.")
+	@Parameter(description = "The threshold of how similar the provided image should be to result images, in percent.")
 	@FormParam("matchScoreThreshold")
-	@DefaultValue("75.0")
+	@DefaultValue("75")
 	@Min(50) @Max(100)
 	@PartType(MediaType.TEXT_PLAIN)
 	@Builder.Default
-	public Double threshold = 75.0;
+	public Integer threshold = 75;
 
 	@Parameter(description = "The models to use to identify the given image. Will use a default set if not/none specified.")
 	@FormParam("models")
