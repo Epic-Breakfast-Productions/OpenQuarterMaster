@@ -186,7 +186,7 @@ JWT Configuration
 For JWT configuration, we leverage the settings as presented by Quarkus. For convenience, we have the most important configuration below, but
 further options can be found on the `Quarkus JWT Configuration <https://quarkus.io/guides/security-jwt#configuration-reference>`_ documentation.
 
-Please see :doc:`05_jwt` for more information on how MongoDB is leveraged and used by the Core API.
+Please see :doc:`05_jwt` for more information on how JWTs is leveraged and used by the Core API.
 
 .. list-table::
    :header-rows: 1
