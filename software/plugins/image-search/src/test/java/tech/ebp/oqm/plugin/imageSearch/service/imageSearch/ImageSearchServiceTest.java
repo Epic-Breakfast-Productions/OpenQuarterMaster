@@ -57,11 +57,11 @@ class ImageSearchServiceTest extends RunningServerTest {
 		log.info("Finished initVectors in: {}", sw.getDuration());
 
 		assertEquals(
-			testImagesStream().size(),
+			validTestImagesStream().size(),
 			this.resnetVectorRepository.getNumVectors(getTestDb())
 		);
 
-		List<Path> images = testImagesStream();
+		List<Path> images = validTestImagesStream();
 		Path image = images.getFirst();
 		SearchResults results = null;
 		try (

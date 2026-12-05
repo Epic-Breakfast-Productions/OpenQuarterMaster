@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 class ModelManagementEndpointsTest extends RunningServerTest {
 
 	public ModelManagementEndpointsTest() {
-		super(false);
+		super(false, true);
 	}
 
 	@BeforeAll

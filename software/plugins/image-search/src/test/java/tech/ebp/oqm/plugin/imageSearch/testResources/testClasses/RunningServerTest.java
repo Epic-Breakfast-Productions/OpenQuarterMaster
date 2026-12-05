@@ -38,7 +38,8 @@ public abstract class RunningServerTest extends WebServerTest {
 	private static final String TEST_DB_NAME = "default";
 	private static String TEST_DB_ID = null;
 
-	public static final String TEST_IMG_DIR = "./dev/testImages/";
+	public static final String VALID_TEST_IMG_DIR = "./dev/testImages/";
+	public static final String INVALID_TEST_IMG_DIR = "./dev/unsupportedTestImages/";
 
 	public static String getTestDb(){
 		if(TEST_DB_ID == null) {
@@ -47,23 +48,33 @@ public abstract class RunningServerTest extends WebServerTest {
 		return TEST_DB_ID;
 	}
 
-	protected static List<Path> testImagesStream() {
-		try (Stream<Path> stream = Files.list(Paths.get(TEST_IMG_DIR))) {
+	protected static List<Path> validTestImagesStream() {
+		try (Stream<Path> stream = Files.list(Paths.get(VALID_TEST_IMG_DIR))) {
 			return stream
 				.filter(Files::isRegularFile)
-				.filter(path -> {
-					return path.toString().endsWith(".jpg");
-				})
+//				.filter(path -> {return path.toString().endsWith(".jpg");})
+				.toList();
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+	protected static List<Path> invalidTestImagesStream() {
+		try (Stream<Path> stream = Files.list(Paths.get(INVALID_TEST_IMG_DIR))) {
+			return stream
+				.filter(Files::isRegularFile)
+//				.filter(path -> {return path.toString().endsWith(".jpg");})
 				.toList();
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}
 	}
 
+	boolean awaitProcessingAfterEach = true;
 	boolean clearCoreApiAfterEach = true;
 
-	protected RunningServerTest(boolean clearCoreApiAfterEach) {
+	protected RunningServerTest(boolean clearCoreApiAfterEach, boolean awaitProcessingAfterEach) {
 		this.clearCoreApiAfterEach = clearCoreApiAfterEach;
+		this.awaitProcessingAfterEach = awaitProcessingAfterEach;
 	}
 
 	@BeforeEach
@@ -77,6 +88,10 @@ public abstract class RunningServerTest extends WebServerTest {
 	) {
 		log.info("Running after method for test {}", testInfo.getDisplayName());
 
+		if (this.awaitProcessingAfterEach) {
+			awaitProcessing();
+		}
+
 		if (this.clearCoreApiAfterEach) {
 			cleanUp();
 		}
@@ -86,6 +101,17 @@ public abstract class RunningServerTest extends WebServerTest {
 
 	protected static void cleanUp() {
 		CoreApiLibTestDbManager.clearAllDbs(TestAuthHelper.getAuthHeaderString());
+
+//		given()
+//			.basePath("")
+//			.when()
+//			.auth().oauth2(TestAuthHelper.getAuthToken())
+//			.delete("/api/v1/modelManage/synchronize")
+//			.then()
+//			.statusCode(ACCEPTED);
+
+		awaitProcessing();
+
 		TEST_DB_ID = null;
 	}
 
@@ -97,7 +123,7 @@ public abstract class RunningServerTest extends WebServerTest {
 	protected static Map<Path, TestImageRef> setupOqmDb(String dbName) {
 		log.info("Setting up OQM Core API database with test images.");
 		Map<Path, TestImageRef> output = new HashMap<>();
-		List<Path> files = testImagesStream();
+		List<Path> files = validTestImagesStream();
 
 		for (Path path : files) {
 			TestImageRef.TestImageRefBuilder refBuilder = TestImageRef.builder().path(path);
@@ -166,7 +192,7 @@ public abstract class RunningServerTest extends WebServerTest {
 		log.info("Waiting for processing of images to complete...");
 		do {
 			try {
-				Thread.sleep(250);
+				Thread.sleep(500);
 			} catch (InterruptedException e) {
 				throw new RuntimeException(e);
 			}

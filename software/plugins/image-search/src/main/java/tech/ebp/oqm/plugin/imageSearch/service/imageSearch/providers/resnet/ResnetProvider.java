@@ -17,6 +17,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.sso.KcClientAuthService;
 import tech.ebp.oqm.plugin.imageSearch.config.ImageSearchConfig;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 import tech.ebp.oqm.plugin.imageSearch.model.SynchronizeEvent;
+import tech.ebp.oqm.plugin.imageSearch.model.exception.ImageProcessFailedException;
 import tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector;
 import tech.ebp.oqm.plugin.imageSearch.model.search.results.ImageFinding;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
@@ -29,7 +30,7 @@ import java.io.InputStream;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Iterator;
-import java.util.concurrent.Phaser;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
 @ApplicationScoped
@@ -52,13 +53,13 @@ public class ResnetProvider extends ImageSearchProvider {
 	KcClientAuthService serviceAccountService;
 
 	@Getter(AccessLevel.PROTECTED)
-	Phaser isProcessingPhaser = new Phaser();
+	AtomicInteger isProcessingCount = new AtomicInteger(0);
 
 	@Getter(AccessLevel.PROTECTED)
 	Instant lastProcess;
 
 	@Getter(AccessLevel.PROTECTED)
-	boolean refreshingVectors = false;
+	boolean synchronizingVectors = false;
 
 	@Inject
 	@Getter(AccessLevel.PRIVATE)
@@ -66,19 +67,19 @@ public class ResnetProvider extends ImageSearchProvider {
 
 	@Override
 	public boolean isProcessing() {
-		boolean processing = this.getIsProcessingPhaser().getRegisteredParties() > 0 ||
+		boolean processing = this.getIsProcessingCount().get() > 0 ||
 			(
 				this.getLastProcess() != null &&
 					Duration.between(this.getLastProcess(), Instant.now()).getSeconds() < 5
 			);
 
-		return processing || this.isRefreshingVectors();
+		return processing || this.isSynchronizingVectors();
 	}
 
 
 	private void processImage(String oqmDbId, String imageId, int imageRevision) {
 		log.info("Processing revision {} of image {} from db {}", imageRevision, imageId, oqmDbId);
-		this.getIsProcessingPhaser().register();
+		this.getIsProcessingCount().incrementAndGet();
 		try {
 			this.lastProcess = Instant.now();
 
@@ -107,7 +108,7 @@ public class ResnetProvider extends ImageSearchProvider {
 			}
 		} finally {
 			this.lastProcess = Instant.now();
-			this.getIsProcessingPhaser().arriveAndDeregister();
+			this.getIsProcessingCount().decrementAndGet();
 		}
 	}
 
@@ -168,7 +169,7 @@ public class ResnetProvider extends ImageSearchProvider {
 	 */
 	@WithSpan
 	public synchronized void synchronizeVectors(boolean clearExisting) {
-		this.refreshingVectors = true;
+		this.synchronizingVectors = true;
 		log.info("Processing images in all databases.");
 		try {
 			if(clearExisting){
@@ -194,7 +195,11 @@ public class ResnetProvider extends ImageSearchProvider {
 						log.debug("Retrieved new page of results");
 
 						for (JsonNode curImageResult : results.get("results")) {
-							this.processImage(curOqmDbId, (ObjectNode) curImageResult);
+							try {
+								this.processImage(curOqmDbId, (ObjectNode) curImageResult);
+							} catch (ImageProcessFailedException e) {
+								log.warn("FAILED to process image during synchronization: {}", curImageResult.get("id").asText());
+							}
 						}
 
 						imageSearch.setPageNum(imageSearch.getPageNum() + 1);
@@ -202,14 +207,14 @@ public class ResnetProvider extends ImageSearchProvider {
 
 				} catch (Exception e) {
 					log.error("Error processing images database: {}", curOqmDbId, e);
-					throw new RuntimeException(e);
+					throw new RuntimeException("Error processing images database: " + curOqmDbId, e);
 				}
 			}
 
 			//remove vectors not in oqm core db
 			this.cull();
 		} finally {
-			this.refreshingVectors = false;
+			this.synchronizingVectors = false;
 		}
 	}
 

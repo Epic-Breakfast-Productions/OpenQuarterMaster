@@ -67,7 +67,7 @@ public class SearchResultsTest {
 				.imageId("image")
 				.imageRevision(1)
 				.model(Model.RESNET_v2)
-				.score(0.5)
+				.score(0.75)
 				.build()
 		);
 
@@ -75,9 +75,32 @@ public class SearchResultsTest {
 		assertEquals(1, results.getNumItems());
 		assertEquals(1, results.getNumImageResultsTotal());
 		assertEquals(1, results.getNumItemResultsTotal());
-		assertEquals(0.5, results.getMaxScore());
-		assertEquals(0.5, results.getMinScore());
-		assertEquals(0.5, results.getAvgScore());
+		assertEquals(0.75, results.getMaxScore());
+		assertEquals(0.75, results.getMinScore());
+		assertEquals(0.75, results.getAvgScore());
+	}
+
+	@Test
+	public void testAddOneBelowScore() throws JsonProcessingException {
+		SearchResults results = new SearchResults(75, 5, 6);
+
+		results.add(
+			ImageFinding.builder()
+				.itemId("item")
+				.imageId("image")
+				.imageRevision(1)
+				.model(Model.RESNET_v2)
+				.score(0.5)
+				.build()
+		);
+
+		assertEquals(0, results.getNumImageResults());
+		assertEquals(0, results.getNumItems());
+		assertEquals(0, results.getNumImageResultsTotal());
+		assertEquals(0, results.getNumItemResultsTotal());
+		assertEquals(0.0, results.getMaxScore());
+		assertEquals(0.0, results.getMinScore());
+		assertEquals(0.0, results.getAvgScore());
 	}
 
 	@Test

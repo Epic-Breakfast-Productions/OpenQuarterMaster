@@ -9,6 +9,8 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import tech.ebp.oqm.plugin.imageSearch.model.exception.ResnetFeatureVectorGenerationFailedException;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
 import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.ImageSearchService;
@@ -22,15 +24,26 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 @Path("/api/v1/{oqmDbIdOrName}/imageSearch")
 public class ImageSearchEndpoint {
 
+	public static final String BAD_IMAGE_MESSAGE = "Image given could not be processed.";
+
 	@Inject
 	ImageSearchService imageSearchService;
 
 	@POST
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
 	@Produces(APPLICATION_JSON)
-	public SearchResults search(
+	public Response search(
 		@BeanParam ImageSearch query
 	) throws IOException {
-		return this.imageSearchService.search(query);
+		try {
+			return Response.ok(
+					this.imageSearchService.search(query)
+				)
+				.build();
+		} catch (ResnetFeatureVectorGenerationFailedException e) {
+			return Response.status(Response.Status.BAD_REQUEST)
+				.entity(BAD_IMAGE_MESSAGE)
+				.build();
+		}
 	}
 }

@@ -1,3 +1,6 @@
+service:
+    gitLink: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster
+
 quarkus:
     container-image:
         name: oqm-plugin-image_search
@@ -29,6 +32,27 @@ quarkus:
             enabled: true
         logs:
             enabled: true
+    smallrye-openapi:
+        info-title: Open QuarterMaster - Plugin - Image Search
+        info-version: ${service.apiVersion}
+        info-description:
+        #    info-terms-of-service: <url>
+        info-contact-email: greg@epic-breakfast-productions.tech
+        info-contact-name: EBP
+        info-contact-url: ${service.gitLink}
+        info-license-name: GNU General Public License v3.0
+        info-license-url: ${service.gitLink}/blob/main/LICENSE
+        security-scheme: jwt
+        security-scheme-name: JwtAuth
+
+    swagger-ui:
+        always-include: true
+        title: ${quarkus.smallrye-openapi.info-title} v${service.apiVersion}
+        theme: flattop
+        footer: With ❤️, EBP
+        urls:
+#            "Single Node Host Deployed": /plugin/image-search/q/openapi/
+            dev: /q/openapi/
 
 models:
     location:

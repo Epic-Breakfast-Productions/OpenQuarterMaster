@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 /**
- * Disabled as initialization fails, unsure why
  */
 @Slf4j
 @QuarkusTest
@@ -27,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 class SystemStatusEndpointsTest extends RunningServerTest {
 
 	public SystemStatusEndpointsTest(){
-		super(false);
+		super(false, true);
 	}
 
 	@BeforeAll

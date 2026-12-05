@@ -22,17 +22,20 @@
  - [x] Memory leaks (Mat objects)
  - [ ] Verify and ensure concurrent calls work in ImageSearchService
  - [x] Logging in ImageSearchService
- - [ ] Check if new Java TF
+ - [x] Check if new Java TF
  - [x] proper auth scoping
  - [ ] Documentation
  - [x] swap query threshold from image to items. use both?
  - [x] include / exclude images based on attribute/keyword
+ - [x] Test/allow many file types
+ - [x] throw 400 on bad image in search
 
 ## LATER TODO
 
 - [ ] UI?
-- [ ] potential batch-processing / multi-threading (optional)
+- [ ] potential batch-processing / multi-threading in model image processing from core api (optional)
 - [ ] "only process / do latest revision" config flag
+- [ ] Enable/ disable models from config (when we have additional models)
 
 This plugin is intended to provide image-based searches of items.
 

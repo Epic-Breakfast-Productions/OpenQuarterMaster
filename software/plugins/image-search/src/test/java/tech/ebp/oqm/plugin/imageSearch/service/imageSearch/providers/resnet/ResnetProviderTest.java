@@ -15,7 +15,6 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientServ
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.files.FileUploadBody;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ImageSearch;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.sso.KcClientAuthService;
-import tech.ebp.oqm.lib.core.api.quarkus.testSupport.objectHelpers.ImageHelper;
 import tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector;
 import tech.ebp.oqm.plugin.imageSearch.testResources.testClasses.RunningServerTest;
 
@@ -48,13 +47,29 @@ class ResnetProviderTest extends RunningServerTest {
 	@RestClient
 	OqmCoreApiClientService oqmCoreApiClientService;
 
+	@AfterEach
+	public void clearVectors(
+		TestInfo testInfo
+	) {
+		log.info("Running after method for test {}", testInfo.getDisplayName());
+
+		awaitProcessing();
+
+		cleanUp();
+		this.resnetVectorRepository.deleteAll();
+
+		awaitProcessing();
+
+		log.info("Completed after step.");
+	}
+
 	@Test
 	public void testInitDb() throws InterruptedException {
 		setupOqmDb(getTestDb());
 		awaitProcessing(Duration.ofMinutes(5));
 
 		assertEquals(
-			testImagesStream().size(),
+			validTestImagesStream().size(),
 			this.resnetVectorRepository.getNumVectors(getTestDb())
 		);
 
@@ -67,7 +82,7 @@ class ResnetProviderTest extends RunningServerTest {
 		log.info("Finished initDb");
 
 		assertEquals(
-			testImagesStream().stream().count(),
+			validTestImagesStream().stream().count(),
 			this.resnetVectorRepository.getNumVectors(getTestDb())
 		);
 
@@ -120,23 +135,13 @@ class ResnetProviderTest extends RunningServerTest {
 		this.resnetProvider.synchronizeVectors(false);
 
 		//TODO:: Check if id is present or not after initVectors allegedly deletes
-		assertEquals(0, this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("_id", id)));
+		assertEquals(
+			0,
+			this.resnetVectorRepository.getTypedCollection().countDocuments(Filters.eq("_id", id))
+		);
+
 		//log.info("Finished initDb");
 	}
-
-	@AfterEach
-	public void clearVectors(
-			TestInfo testInfo
-	) {
-		log.info("Running after method for test {}", testInfo.getDisplayName());
-
-		this.resnetVectorRepository.deleteAll();
-
-		assertEquals(0, this.resnetVectorRepository.getTypedCollection().countDocuments());
-
-		log.info("Completed after step.");
-	}
-
 
 	@Test
 	public void testInitDBCreateFromCreateMessage() throws IOException, InterruptedException {
@@ -145,7 +150,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 		String newImageId;
 
-		try (Stream<Path> stream = Files.list(Paths.get(TEST_IMG_DIR))) {
+		try (Stream<Path> stream = Files.list(Paths.get(VALID_TEST_IMG_DIR))) {
 			Path path = stream
 							.filter(Files::isRegularFile)
 							.findFirst().get();
@@ -184,7 +189,7 @@ class ResnetProviderTest extends RunningServerTest {
 
 		String newImageId;
 
-		try (Stream<Path> stream = Files.list(Paths.get(TEST_IMG_DIR))) {
+		try (Stream<Path> stream = Files.list(Paths.get(VALID_TEST_IMG_DIR))) {
 			Path path = stream
 							.filter(Files::isRegularFile)
 							.findFirst().get();
@@ -216,7 +221,7 @@ class ResnetProviderTest extends RunningServerTest {
 		);
 
 
-		try (Stream<Path> stream = Files.list(Paths.get(TEST_IMG_DIR))) {
+		try (Stream<Path> stream = Files.list(Paths.get(VALID_TEST_IMG_DIR))) {
 			Path path = stream
 							.filter(Files::isRegularFile)
 							.findFirst().get();

@@ -120,7 +120,7 @@ public class SearchResults {
 	 * @return true if was above the score threshold. Not guaranteed to be added, if results full and below the other scores
 	 */
 	public synchronized boolean add(@NonNull ImageFinding f) {
-		if (!this.atOrAboveThreshold(this.getScoreThreshold())) {
+		if (!this.atOrAboveThreshold(f.getScore())) {
 			return false;
 		}
 

@@ -57,7 +57,7 @@ public class ImageSearch {
 	@Parameter(description = "The threshold of how similar the provided image should be to result images, in percent.")
 	@FormParam("matchScoreThreshold")
 	@DefaultValue("75")
-	@Min(50) @Max(100)
+	@Min(0) @Max(100)
 	@PartType(MediaType.TEXT_PLAIN)
 	@Builder.Default
 	public Integer threshold = 75;
