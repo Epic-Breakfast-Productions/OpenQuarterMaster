@@ -95,7 +95,7 @@ class ResnetDataProcessorTest extends RunningServerTest {
 
 	@ParameterizedTest
 	@MethodSource("validImageArgs")
-	public void testCosineSimilarity(Path testImage) throws IOException {
+	public void testCosineSimilaritySelf(Path testImage) throws IOException {
 		log.info("Testing getting image feature vector of valid image: {}", testImage);
 
 		float[] vector;
@@ -116,7 +116,7 @@ class ResnetDataProcessorTest extends RunningServerTest {
 
 	@ParameterizedTest
 	@MethodSource("comparisonImageArgs")
-	public void testCosineSimilarity(Path testImage, List<Path> otherImages) throws IOException {
+	public void testCosineSimilarityOthers(Path testImage, List<Path> otherImages) throws IOException {
 		log.info("Testing comparisons with all other images: {}", testImage);
 
 		//generate vector for first image

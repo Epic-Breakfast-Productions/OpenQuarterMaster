@@ -121,6 +121,7 @@ public class ResnetDataProcessor {
 			if (mat.empty()) {//invalid image / unable to process image
 				throw new RuntimeException("Failed to decode image!");
 			}
+			Imgproc.cvtColor(mat, mat, Imgproc.COLOR_BGR2RGB);
 			Imgproc.resize(mat, mat, MODEL_IMAGE_SIZE);
 			//convert to floating points
 			mat.convertTo(mat, CvType.CV_32FC3);
