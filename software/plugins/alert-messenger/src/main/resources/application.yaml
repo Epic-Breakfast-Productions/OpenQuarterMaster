@@ -45,14 +45,14 @@ oqm:
 
 service:
     favicon-url: "https://openquartermaster.com/public/res/media/logo/Quarter%20Master%20Logo%20Symbol%20Outlined%20Square.png"
-    encrypted-secret: ""
-    old-encrypted-secret: ""
-    # reset-mode defines what will happen when encrypted-secret is changed and application no loger can decrypt the data.
+    encryption-secret: ""
+    old-encryption-secret: ""
+    # reset-mode defines what will happen when encryption-secret is changed and application no longer can decrypt the data.
     # possible values are:
     # "none" (default): health check will fail and application will not start, but data will not be deleted.
     # "reset": reset all webhook values and deletes pointers, but keep the rest of the data.
-    # "migrate": if you want to change the encrypted-secret, you can set this value to "migrate"
-    # and the application will try to decrypt the data with the old-encrypted-secret and re-encrypt it with the new one.
+    # "migrate": if you want to change the encryption-secret, you can set this value to "migrate"
+    # and the application will try to decrypt the data with the old-encryption-secret and re-encrypt it with the new one.
     # If it fails, "none" (default) will be used and the application will not start.
     reset-mode: "none"
     throttle-interval: 15s
@@ -105,3 +105,6 @@ smallrye:
                 level: DEBUG
         log:
             level: DEBUG
+"%test":
+    service:
+        encryption-secret: "****************"

@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Slf4j
@@ -66,10 +65,6 @@ public class ConnectionDetailsService {
     public void updateLastError(ConnectionDetails details, String lastError) {
         repository.updateLastError(details.id, lastError);
     }
-
-	public Optional<String> getLastWebhookUrl() {
-		return repository.getLastWebhookUrl();
-	}
 
 	public Set<ObjectId> deleteConnections() {
 		Set<ObjectId> deletedIds = new HashSet<>();
