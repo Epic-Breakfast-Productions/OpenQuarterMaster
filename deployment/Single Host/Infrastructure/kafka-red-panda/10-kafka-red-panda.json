@@ -1,0 +1,14 @@
+{
+	"infra": {
+		"kafka": {
+			"host": "oqm-infra-kafka-rp",
+			"port": "9092",
+			"resourceLimits": {
+				"mem": {
+					"min": 1,
+					"max": "none"
+				}
+			}
+		}
+	}
+}
