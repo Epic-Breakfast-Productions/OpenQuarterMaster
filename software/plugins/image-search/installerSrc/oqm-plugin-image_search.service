@@ -10,10 +10,9 @@ Documentation=https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tr
 After=docker.service
 Wants=network-online.target
 Requires=docker.socket
-After=docker.service oqm-core-api.service oqm-infra-keycloak.service oqm-infra-keycloak-client_watch.service oqm-core-characteristics.service oqm-infra-kafka_red_panda.service
-Requires=oqm-core-api.service oqm-infra-keycloak.service oqm-core-characteristics.service oqm-infra-kafka_red_panda.service
-BindsTo=oqm-core-api.service oqm-infra-keycloak.service oqm-core-characteristics.service oqm-infra-kafka_red_panda.service
-
+After=docker.service oqm-core-api.service oqm-infra-keycloak.service oqm-infra-keycloak-client_watch.service oqm-core-characteristics.service oqm-infra-kafka.service
+Requires=oqm-core-api.service oqm-infra-keycloak.service oqm-core-characteristics.service oqm-infra-kafka.service
+BindsTo=oqm-core-api.service oqm-infra-keycloak.service oqm-core-characteristics.service oqm-infra-kafka.service
 
 [Install]
 WantedBy=multi-user.target
