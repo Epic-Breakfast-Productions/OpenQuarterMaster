@@ -10,6 +10,10 @@ import lombok.NonNull;
 import lombok.Setter;
 import tech.ebp.oqm.plugin.imageSearch.model.Model;
 
+/**
+ * An individual image's result. Part of the {@link SearchResults} structure.
+ * Held by {@link SearchResult}
+ */
 @Builder
 @Data
 @AllArgsConstructor
@@ -17,18 +21,30 @@ import tech.ebp.oqm.plugin.imageSearch.model.Model;
 @Setter(AccessLevel.PROTECTED)
 public class ImageModelResult implements Comparable<ImageModelResult>{
 
+	/**
+	 * The model that identified this image
+	 */
 	@NonNull
 	@NotNull
 	private Model model;
 
+	/**
+	 * The id of the image in oqm
+	 */
 	@NonNull
 	@NotNull
 	private String imageId;
 
+	/**
+	 * The revision of the image in question
+	 */
 	@NonNull
 	@NotNull
 	private Integer imageRevision;
 
+	/**
+	 * The score of this image
+	 */
 	@NonNull
 	@NotNull
 	private Double score;

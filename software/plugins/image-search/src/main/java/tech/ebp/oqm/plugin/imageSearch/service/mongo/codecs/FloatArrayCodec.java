@@ -10,8 +10,13 @@ import org.bson.codecs.EncoderContext;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A Codec for dealing with a float array.
+ * <p>
+ * Used in {@link tech.ebp.oqm.plugin.imageSearch.model.resnet.ImageVector}
+ */
 public class FloatArrayCodec implements Codec<float[]> {
-	
+
 	@Override
 	public void encode(BsonWriter writer, float[] value, EncoderContext encoderContext) {
 		writer.writeStartArray();
@@ -21,7 +26,7 @@ public class FloatArrayCodec implements Codec<float[]> {
 		}
 		writer.writeEndArray();
 	}
-	
+
 	@Override
 	public float[] decode(BsonReader reader, DecoderContext decoderContext) {
 		reader.readStartArray();
@@ -31,7 +36,7 @@ public class FloatArrayCodec implements Codec<float[]> {
 			list.add((float) reader.readDouble());
 		}
 		reader.readEndArray();
-		
+
 		// Convert list back to native float array
 		float[] array = new float[list.size()];
 		for (int i = 0; i < list.size(); i++) {
@@ -39,7 +44,7 @@ public class FloatArrayCodec implements Codec<float[]> {
 		}
 		return array;
 	}
-	
+
 	@Override
 	public Class<float[]> getEncoderClass() {
 		return float[].class;

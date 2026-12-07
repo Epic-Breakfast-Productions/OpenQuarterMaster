@@ -16,6 +16,9 @@ import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
 import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
 import tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet.ResnetProvider;
 
+/**
+ * Handles searching for images inside an oqm database.
+ */
 @Slf4j
 @ApplicationScoped
 public class ImageSearchService {
@@ -37,7 +40,7 @@ public class ImageSearchService {
 	}
 
 	/**
-	 *
+	 * Searches for an image based on the query.
 	 * @param query
 	 * @return
 	 */

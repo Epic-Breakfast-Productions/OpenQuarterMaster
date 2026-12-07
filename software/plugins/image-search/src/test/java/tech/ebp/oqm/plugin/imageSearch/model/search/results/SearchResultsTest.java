@@ -13,10 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
-//@QuarkusTest
 public class SearchResultsTest {
 
-//	@Inject
 	ObjectMapper objectMapper = new ObjectMapper();
 
 	@Test

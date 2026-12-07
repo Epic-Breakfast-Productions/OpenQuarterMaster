@@ -23,12 +23,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Cache to handle associating items to images.
+ */
 @Slf4j
 @ApplicationScoped
 public class ImageToItemCache {
 
 	/**
-	 *
+	 * The main holder of cache entries.
 	 */
 	private final Map<String, DbCacheEntry> cacheEntries = new ConcurrentHashMap<>();
 

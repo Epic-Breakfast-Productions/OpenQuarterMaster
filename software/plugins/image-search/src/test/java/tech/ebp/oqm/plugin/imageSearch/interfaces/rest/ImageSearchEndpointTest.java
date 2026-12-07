@@ -25,9 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static tech.ebp.oqm.plugin.imageSearch.interfaces.rest.ImageSearchEndpoint.BAD_IMAGE_MESSAGE;
 
-/**
- * Disabled as initialization fails, unsure why
- */
 @Slf4j
 @QuarkusTest
 @TestHTTPEndpoint(ImageSearchEndpoint.class)

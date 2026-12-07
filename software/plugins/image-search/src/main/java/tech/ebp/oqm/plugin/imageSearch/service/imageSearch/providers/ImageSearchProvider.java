@@ -4,6 +4,10 @@ import io.opentelemetry.instrumentation.annotations.WithSpan;
 import tech.ebp.oqm.plugin.imageSearch.model.search.ImageSearch;
 import tech.ebp.oqm.plugin.imageSearch.model.search.results.SearchResults;
 
+/**
+ * Describes a provider to do processing and searching for a particular image
+ * matching model.
+ */
 public abstract class ImageSearchProvider {
 
 	/**

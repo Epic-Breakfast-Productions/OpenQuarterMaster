@@ -18,8 +18,6 @@ import static org.jboss.resteasy.reactive.RestResponse.StatusCode.ACCEPTED;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
-/**
- */
 @Slf4j
 @QuarkusTest
 @TestHTTPEndpoint(SystemStatusEndpoints.class)

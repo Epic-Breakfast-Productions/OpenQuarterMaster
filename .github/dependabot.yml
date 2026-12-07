@@ -132,7 +132,7 @@ updates:
       - "project-plugin-storagotchi"
 
     #
-    # External Item Search
+    # Image Search
     #
   - package-ecosystem: "gradle"
     directory: "/software/plugins/image-search"

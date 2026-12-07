@@ -11,7 +11,7 @@ import java.util.stream.DoubleStream;
  * Holds all image-model scores for a single item within a search.
  * <p>
  * Instances are sorted by descending max score, then by item ID,
- * so they appear best-match-first in a {@code TreeSet&lt;SearchResult&gt;}.
+ * so they appear best-match-first in a {@code TreeSet<SearchResult>}.
  */
 @Data
 @Setter(AccessLevel.PROTECTED)
@@ -31,7 +31,7 @@ public class SearchResult implements Comparable<SearchResult> {
 	private String itemId;
 
 	/**
-	 * Image id to score for the image.
+	 * Images found for this result.
 	 */
 	private TreeSet<ImageModelResult> images = new TreeSet<>();
 

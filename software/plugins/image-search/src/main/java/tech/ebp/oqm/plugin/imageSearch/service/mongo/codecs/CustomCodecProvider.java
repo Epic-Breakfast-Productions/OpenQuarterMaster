@@ -8,13 +8,16 @@ import org.bson.codecs.configuration.CodecRegistry;
 
 import java.util.List;
 
+/**
+ * Customizes mongodb codecs.
+ */
 @ApplicationScoped
 public class CustomCodecProvider implements CodecProvider {
-	
+
 	private final List<Codec<?>> codecs = List.of(
 		new FloatArrayCodec()
 	);
-	
+
 	@Override
 	public <T> Codec<T> get(Class<T> clazz, CodecRegistry registry) {
 		//noinspection rawtypes
@@ -26,6 +29,6 @@ public class CustomCodecProvider implements CodecProvider {
 		}
 		return null;
 	}
-	
-	
+
+
 }
