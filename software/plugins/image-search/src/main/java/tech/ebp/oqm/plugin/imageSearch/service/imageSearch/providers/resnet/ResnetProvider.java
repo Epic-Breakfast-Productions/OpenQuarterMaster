@@ -126,7 +126,11 @@ public class ResnetProvider extends ImageSearchProvider {
 		log.info("Processing image: {}, # revisions: {}", imageId, numRevisions);
 
 		for (int i = 1; i <= numRevisions; i++) {
-			this.processImage(oqmDbId, imageId, i);
+			try {
+				this.processImage(oqmDbId, imageId, i);
+			} catch (ImageProcessFailedException e) {
+				log.warn("FAILED to process image during synchronization: {}/{}", imageId, i);
+			}
 		}
 	}
 
@@ -172,7 +176,7 @@ public class ResnetProvider extends ImageSearchProvider {
 		this.synchronizingVectors = true;
 		log.info("Processing images in all databases.");
 		try {
-			if(clearExisting){
+			if (clearExisting) {
 				log.info("CLEARING all existent vectors.");
 				this.resnetVectorRepository.deleteAll();
 			}
@@ -195,11 +199,7 @@ public class ResnetProvider extends ImageSearchProvider {
 						log.debug("Retrieved new page of results");
 
 						for (JsonNode curImageResult : results.get("results")) {
-							try {
-								this.processImage(curOqmDbId, (ObjectNode) curImageResult);
-							} catch (ImageProcessFailedException e) {
-								log.warn("FAILED to process image during synchronization: {}", curImageResult.get("id").asText());
-							}
+							this.processImage(curOqmDbId, (ObjectNode) curImageResult);
 						}
 
 						imageSearch.setPageNum(imageSearch.getPageNum() + 1);

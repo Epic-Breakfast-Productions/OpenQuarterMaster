@@ -4,6 +4,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.StopWatch;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -128,6 +129,9 @@ class ResnetDataProcessorTest extends RunningServerTest {
 		}
 		double selfScore = this.resnetDataProcessor.cosineSimilarity(testImageVector, testImageVector);
 
+		double highestOtherScore = 0.0;
+		Path highestOther = null;
+
 		// do comparisons
 		for(Path curOtherImage : otherImages){
 			float[] otherVector;
@@ -138,11 +142,34 @@ class ResnetDataProcessorTest extends RunningServerTest {
 			}
 			double comparison = this.resnetDataProcessor.cosineSimilarity(testImageVector, otherVector);
 
+			log.info("vs {}: {}", curOtherImage, comparison);
+
 			assertTrue(
 				selfScore > comparison,
 				"Other image found to be more similar than self; Self: " + testImage + " Other: " + curOtherImage
 			);
+
+			if(comparison > highestOtherScore){
+				highestOtherScore = comparison;
+				highestOther = curOtherImage;
+			}
 		}
+
+		log.info("Highest othe comparison: {} / {}", highestOther, highestOtherScore);
+	}
+
+	@Test
+	public void testCosineSimNullImgOne(){
+		assertThrows(NullPointerException.class, ()->{this.resnetDataProcessor.cosineSimilarity(null, new float[0]);});
+	}
+	@Test
+	public void testCosineSimNullImgTwo(){
+		assertThrows(NullPointerException.class, ()->{this.resnetDataProcessor.cosineSimilarity(new float[0], null);});
+	}
+
+	@Test
+	public void testCosineSimWrongVectSize(){
+		assertThrows(IllegalArgumentException.class, ()->{this.resnetDataProcessor.cosineSimilarity(new float[5], new float[5]);});
 	}
 
 }

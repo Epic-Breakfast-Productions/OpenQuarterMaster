@@ -2,9 +2,11 @@ package tech.ebp.oqm.plugin.imageSearch.service.imageSearch.providers.resnet;
 
 import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import nu.pattern.OpenCV;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -29,14 +31,15 @@ import java.net.URI;
 @Slf4j
 @ApplicationScoped
 public class ResnetDataProcessor {
-	public static final String INPUT_TENSOR_NAME = "serving_default_inputs";
-	public static final String OUTPUT_TENSOR_NAME = "StatefulPartitionedCall";
+	private static final String INPUT_TENSOR_NAME = "serving_default_inputs";
+	private static final String OUTPUT_TENSOR_NAME = "StatefulPartitionedCall";
 	/**
 	 * This model recommends 224 x 224. Higher sizes, more accurate, longer process time.
 	 * <p>
 	 * Example; 500x500 seems to be 0.01 more accurate, but takes 2x as long
 	 */
-	public static final Size MODEL_IMAGE_SIZE = new Size(224, 224);
+	private static final Size MODEL_IMAGE_SIZE = new Size(224, 224);
+	private static final int FEATURE_VECTOR_SIZE = 2048;
 
 	static {
 		log.info("Loading OpenCV");
@@ -66,8 +69,16 @@ public class ResnetDataProcessor {
 		log.info("Loaded ResNet Model successfully.");
 	}
 
+	@PreDestroy
+	public void cleanup() {
+		if (this.modelLoaded()) {
+			this.model.close();
+			this.model = null;
+		}
+	}
+
 	/**
-	 * Hook for healthcheck.
+	 * Hook for startup healthcheck.
 	 *
 	 * @return If the resnet model has been loaded.
 	 */
@@ -86,9 +97,10 @@ public class ResnetDataProcessor {
 		log.info("Generating image feature vector.");
 		try (
 			Tensor inputTensor = imageToTensor(imageBytes);
-			Result outputTensor = model.session().runner().feed(INPUT_TENSOR_NAME, inputTensor).fetch(OUTPUT_TENSOR_NAME).run()
+			Result outputTensor = model.session().runner().feed(INPUT_TENSOR_NAME, inputTensor).fetch(OUTPUT_TENSOR_NAME).run();
+			Tensor output = outputTensor.get(0);
 		) {
-			return StdArrays.array2dCopyOf((FloatNdArray) outputTensor.get(0))[0];
+			return StdArrays.array2dCopyOf((FloatNdArray) output)[0];
 		} catch (Exception e) {
 			log.error("FAILED to build image feature vector: ", e);
 			throw new ResnetFeatureVectorGenerationFailedException("FAILED to build image feature vector: " + e.getMessage(), e);
@@ -121,12 +133,12 @@ public class ResnetDataProcessor {
 			if (mat.empty()) {//invalid image / unable to process image
 				throw new RuntimeException("Failed to decode image!");
 			}
+			//convert to color ordering model expects
 			Imgproc.cvtColor(mat, mat, Imgproc.COLOR_BGR2RGB);
-			Imgproc.resize(mat, mat, MODEL_IMAGE_SIZE);
-			//convert to floating points
-			mat.convertTo(mat, CvType.CV_32FC3);
-			//rescale the color values to 0.0-1.0 instead of 0-255
-			Core.normalize(mat, mat, 0, 1, Core.NORM_MINMAX);
+			//resize image. this is bad for upscaling, but unlikely to get below 224x224, IMO
+			Imgproc.resize(mat, mat, MODEL_IMAGE_SIZE, 0, 0, Imgproc.INTER_AREA);
+			//convert to floating points, normalize values
+			mat.convertTo(mat, CvType.CV_32FC3, 1.0 / 255.0);
 
 			float[] imageData = new float[(int) (mat.total() * mat.channels())];
 
@@ -153,33 +165,37 @@ public class ResnetDataProcessor {
 	 * Gets the similarity between two feature vectors.
 	 * <p>
 	 * Converts the two feature vector arrays to Mat, performs cosine similarity.
-	 * Returns a similarity score between 0 and 1
+	 *
+	 * @return a similarity score between 0 and 1, higher being closer in similarity.
 	 */
 	public double cosineSimilarity(float[] img1, float[] img2) {
-		Mat img1Mat = convertFloatArrtoMat(img1);
-		Mat img2Mat = convertFloatArrtoMat(img2);
-
-		try {
-			double dotProd = img1Mat.dot(img2Mat);
-			double mag1 = Core.norm(img1Mat, Core.NORM_L2);
-			double mag2 = Core.norm(img2Mat, Core.NORM_L2);
-			if (mag1 != 0.0 && mag2 != 0.0) {
-				return ((dotProd / (mag1 * mag2)) + 1.0) / 2.0;
-			}
-			return 0.0;
-		} finally {
-			img1Mat.release();
-			img2Mat.release();
+		if(img1 == null){
+			throw new NullPointerException("Image 1 feature vector given was null.");
 		}
-	}
+		if(img2 == null){
+			throw new NullPointerException("Image 2 feature vector given was null.");
+		}
+		if (img1.length != FEATURE_VECTOR_SIZE) {
+			throw new IllegalArgumentException("Image 1 feature vector was not the expected length.");
+		}
+		if (img2.length != FEATURE_VECTOR_SIZE) {
+			throw new IllegalArgumentException("Image 2 feature vector was not the expected length.");
+		}
 
-	/**
-	 * Converts the float[] type image feature vectors to type Mat from the OpenCV
-	 * library, easier and more efficient math
-	 */
-	private static Mat convertFloatArrtoMat(float[] arr) {
-		Mat newMat = new Mat(1, arr.length, CvType.CV_32F);
-		newMat.put(0, 0, arr);
-		return newMat;
+		double dotProd = 0.0;
+		double mag1Sq = 0.0;
+		double mag2Sq = 0.0;
+		for (int i = 0; i < img1.length; i++) {
+			float a = img1[i];
+			float b = img2[i];
+			dotProd += (double) a * b;
+			mag1Sq += (double) a * a;
+			mag2Sq += (double) b * b;
+		}
+
+		if (mag1Sq == 0.0 || mag2Sq == 0.0) {
+			return 0.0;
+		}
+		return ((dotProd / (Math.sqrt(mag1Sq) * Math.sqrt(mag2Sq))) + 1.0) / 2.0;
 	}
 }
