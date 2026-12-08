@@ -2,15 +2,11 @@
 
 ![Core API](https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/actions/workflows/core-api.yml/badge.svg)
 ![Docker Image Version](https://img.shields.io/docker/v/ebprod/oqm-core-api?label=Docker%20Image)
-
+<a href="https://docs.openquartermaster.com/components/software/core/api/" target="_blank">![Documentation](https://img.shields.io/badge/Documentation-green?logo=bookstack&logoColor=white)</a>
 
 This project is the server providing the core functionality of Open QuarterMaster.
 
-Additional docs can be found in the [docs](docs/README.md) folder, along with at the main project [readme](../../README.md). 
-
 ## TL;DR getting started:
-
-More detail in [this guide](docs/Development%20Getting%20Started.md)
 
 Prerequisites:
 

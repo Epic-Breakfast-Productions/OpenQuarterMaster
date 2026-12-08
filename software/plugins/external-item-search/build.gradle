@@ -6,7 +6,7 @@ plugins {
 }
 
 group 'tech.ebp.openQuarterMaster'
-version '2.3.1'
+version '2.4.0'
 
 repositories {
 	mavenCentral()

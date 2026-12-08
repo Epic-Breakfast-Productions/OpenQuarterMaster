@@ -10,7 +10,7 @@ import org.cyclonedx.Version
 import org.cyclonedx.model.Component
 
 group = 'com.ebp.openQuarterMaster'
-version = '6.7.0-SNAPSHOT'
+version = '6.6.1'
 
 repositories {
 	mavenCentral()
@@ -67,7 +67,7 @@ dependencies {
 	testImplementation 'io.rest-assured:rest-assured'
 	testImplementation 'io.quarkus:quarkus-smallrye-jwt-build'
 	testImplementation 'io.quarkus:quarkus-test-kafka-companion'
-	testImplementation 'net.datafaker:datafaker:2.7.0'
+	testImplementation 'net.datafaker:datafaker:3.0.0'
 	testImplementation 'org.assertj:assertj-core:3.27.7'
 }
 
