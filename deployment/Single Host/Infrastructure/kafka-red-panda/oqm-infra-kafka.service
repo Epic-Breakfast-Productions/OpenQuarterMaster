@@ -34,6 +34,7 @@ ExecStart=/bin/bash -c "/usr/bin/docker run --rm \
                                         --health-timeout=10s \
                                         --health-retries=5 \
                                         --health-start-period=20s \
+                                        --memory \"$(oqm-captain u calcRamLimit --min infra.kafka.resourceLimits.mem.min --max infra.kafka.resourceLimits.mem.max)\" \
                                         $IMAGE_NAME:$IMAGE_VERSION redpanda start \
                                         --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092 \
                                         --advertise-kafka-addr internal://$CONTAINER_NAME:9092,external://localhost:19092 \
