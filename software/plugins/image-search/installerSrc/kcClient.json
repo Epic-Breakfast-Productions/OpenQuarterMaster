@@ -1,0 +1,12 @@
+{
+	"service": "oqm-plugin-image_search",
+	"roles": [],
+	"clients": [
+		{
+			"clientId": "oqm-plugin-image_search",
+			"displayName": "OQM - Plugin - Image Search",
+			"description": "The client for OQM's image search plugin.",
+			"roles": []
+		}
+	]
+}
