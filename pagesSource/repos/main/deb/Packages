@@ -703,6 +703,21 @@ Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/m
 Description: Core API instance for Open QuarterMaster.
 Licence: GPL-3+
 
+Package: oqm-core-api
+Version: 6.6.1
+Architecture: all
+Maintainer: EBP <greg@epic-breakfast-productions.tech>
+Depends: curl, jq, docker.io, oqm-manager-station+captain (>= 2.13.0), oqm-infra-keycloak (>= 1.2.3), oqm-infra-mongodb (>= 1.1.0), oqm-infra-traefik (>= 1.0.0)
+Filename: ./oqm-core-api_6.6.1_all.deb
+Size: 5128
+MD5sum: 172024806110e8c4b10f04d006d44bc2
+SHA1: 62bb603f028d60e10255feba0e6c6aec94a800dd
+SHA256: 124c30b03cf565769b9ac00bb368b234295d2263c5e216f1a603f297c7abae72
+Section: Open QuarterMaster
+Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/core/oqm-core-api
+Description: Core API instance for Open QuarterMaster.
+Licence: GPL-3+
+
 Package: oqm-core-base+station
 Version: 1.0.40
 Architecture: all
@@ -1301,6 +1316,22 @@ Size: 5480
 MD5sum: 38762666487fe02c0914575dcadd45eb
 SHA1: 86e515366e0b32a6df3229d1bc8f925f8646559e
 SHA256: 3170e4e592f484ced0bf9f00301763c4bdedae3529c7abe4ecb3b6263ebd8f61
+Section: Open QuarterMaster
+Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/open-qm-base-station
+Description: Base Station instance for Open QuarterMaster.
+Licence: GPL-3+
+
+Package: oqm-core-base+station
+Version: 1.22.1
+Architecture: all
+Maintainer: EBP <greg@epic-breakfast-productions.tech>
+Depends: curl, jq, docker.io, oqm-manager-station+captain (>= 2.13.0), oqm-infra-keycloak (>= 2.0.0), oqm-infra-traefik (>= 1.0.0), oqm-core-api (>= 6.2.0), oqm-core-characteristics (>= 1.0.1)
+Recommends: oqm-plugin-ext_item_search
+Filename: ./oqm-core-base+station_1.22.1_all.deb
+Size: 5482
+MD5sum: 47477064748d6bae818fa0ba7d0b2364
+SHA1: f1d66bc66df8e1bd5dee9d5712398808654690e0
+SHA256: e83d38f97157ae74da31f7f656bc969ed567789b398a59bd6a95dac147685968
 Section: Open QuarterMaster
 Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/open-qm-base-station
 Description: Base Station instance for Open QuarterMaster.
@@ -2120,6 +2151,21 @@ Size: 2250
 MD5sum: d2cb2566f201fe583022674f83922f8e
 SHA1: c3070f7405b9877d24ce5078f865810e5d06ff08
 SHA256: 84fb59601d1e2e5576f2eb052c6dd0291d27072da82fbfd3c510aab95e187468
+Section: Open QuarterMaster
+Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/Infrastructure/kafka-red-panda
+Description: Kafka instance for Open QuarterMaster using Red Panda.
+Developer: EBP
+
+Package: oqm-infra-kafka+red+panda
+Version: 1.0.4
+Architecture: all
+Maintainer: EBP <greg@epic-breakfast-productions.tech>
+Depends: docker.io, oqm-manager-station+captain (>= 2.2.0), oqm-manager-station+captain (>= 2.8.0)
+Filename: ./oqm-infra-kafka+red+panda_1.0.4_all.deb
+Size: 2634
+MD5sum: dba361eeefe2521c38ca0a279d333703
+SHA1: 34b4c8f575daa393433d9175f13af326364ffb89
+SHA256: 3047d7ab1b1bf51ee7a7f0608724e2d6dc7b7241de3013299dcd7df86c151305
 Section: Open QuarterMaster
 Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/Infrastructure/kafka-red-panda
 Description: Kafka instance for Open QuarterMaster using Red Panda.
@@ -3536,6 +3582,36 @@ SHA256: 7ad4bdb377a1f013004ebbd1f34a34985960cd0fee43f13083f8a9c8a6af03c1
 Section: Open QuarterMaster
 Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/plugins/external-item-search
 Description: Allows for Open QuarterMaster services to search for items from outside sources. Requires internet connection.
+Licence: GPL-3+
+
+Package: oqm-plugin-ext+item+search
+Version: 2.4.0
+Architecture: all
+Maintainer: EBP <greg@epic-breakfast-productions.tech>
+Depends: curl, jq, docker.io, oqm-manager-station+captain (>= 2.13.0)
+Filename: ./oqm-plugin-ext+item+search_2.4.0_all.deb
+Size: 3566
+MD5sum: 8762bcee939f3e191b7642e00bffe600
+SHA1: d5fc0d8137cf5f7778a63c7e1067357ed877b76f
+SHA256: aa60b27a0d9c16f88f23d02044954503d5517a8a3ab2ffbd1d696fcb1eed4b7f
+Section: Open QuarterMaster
+Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/plugins/external-item-search
+Description: Allows for Open QuarterMaster services to search for items from outside sources. Requires internet connection.
+Licence: GPL-3+
+
+Package: oqm-plugin-image+search
+Version: 1.0.0
+Architecture: all
+Maintainer: EBP <greg@epic-breakfast-productions.tech>
+Depends: curl, jq, docker.io, oqm-manager-station+captain (>= 2.9.0), oqm-infra-kafka+red+panda
+Filename: ./oqm-plugin-image+search_1.0.0_all.deb
+Size: 4068
+MD5sum: 90c642a51e8991a455be24721e23aa3f
+SHA1: 4015bbe08da080652f9f54ff5efcb159725493a2
+SHA256: 58836809b471882deb5fdc5b8310199bbc734be406374494386c28529a2313c3
+Section: Open QuarterMaster
+Homepage: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/plugins/image-search
+Description: Allows for Open QuarterMaster services to search for items with a provided image.
 Licence: GPL-3+
 
 Package: oqm-plugin-storagotchi
