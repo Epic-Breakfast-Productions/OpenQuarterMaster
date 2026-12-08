@@ -10,7 +10,7 @@ As stated, the Image Search Service leverages machine learning models to perform
 
 .. mermaid::
 
-	flowchart RL
+	flowchart LR
 		start((Search Call))
 		callsStart@{ shape: diamond, label: "Search with Models" }
 		provider1[ResnetV2 Model]
