@@ -1,39 +1,16 @@
 # Image Search Plugin
 
+![Image Search Plugin](https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/actions/workflows/plugin-imageSearch.yml/badge.svg)
+![Docker Image Version](https://img.shields.io/docker/v/ebprod/oqm-plugin-image_search?label=Docker%20Image)
+<a href="https://docs.openquartermaster.com/components/software/plugin/ImageSearch/" target="_blank">![Documentation](https://img.shields.io/badge/Documentation-green?logo=bookstack&logoColor=white)</a>
 
- - store image vectors in mongodb
- - pull image data from OQM
- - present an endpoint to upload an image, search for matches
-
-
-
-
-
-## TODOS
-
- - [x] Return actual search results, not image IDs Colten
- - [x] Scope each search to specific database Greg
- - [x] Process image changes as they happen, not just when DB is initialized Colten/Greg
- - [x] Redesign TreeMap (possibly different structure) to not store extra objects Colten
- - [x] Testing...
- - [x] Startup sync
- - [x] Integration tests
- - [x] Integration into deployment methodology Greg
- - [x] Memory leaks (Mat objects)
- - [ ] Verify and ensure concurrent calls work in ImageSearchService
- - [x] Logging in ImageSearchService
- - [x] Check if new Java TF
- - [x] proper auth scoping
- - [ ] Documentation
- - [x] swap query threshold from image to items. use both?
- - [x] include / exclude images based on attribute/keyword
- - [x] Test/allow many file types
- - [x] throw 400 on bad image in search
+This is a plugin to handle searching your OQM database with an image.
 
 ## LATER TODO
 
 - [ ] UI?
-- [ ] potential batch-processing / multi-threading in model image processing from core api (optional)
+- [ ] Multithreaded synchronization
+- [ ] Multithreaded search
 - [ ] "only process / do latest revision" config flag
 - [ ] Enable/ disable models from config (when we have additional models)
 
