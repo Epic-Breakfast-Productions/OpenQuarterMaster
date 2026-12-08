@@ -82,7 +82,7 @@ public class AlertHandler {
         }
     }
 
-    public void sendAlert(ConnectionDetails connectionDetails, EventNotificationWrapper event) {
+    private void sendAlert(ConnectionDetails connectionDetails, EventNotificationWrapper event) {
         AlertSender sender = alertSenders.get(connectionDetails.getType());
         if (sender != null) {
             try {
