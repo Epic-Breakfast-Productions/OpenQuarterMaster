@@ -16,6 +16,7 @@
 */
 package tech.ebp.oqm.lib.core.api.quarkus.testSupport;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.restassured.http.ContentType;
@@ -209,6 +210,35 @@ public final class CoreApiLibTestDbManager extends CoreApiLibClientHelper {
 		@Builder.Default
 		private Boolean itemImages = true;
 
+	}
+
+
+	public static ArrayNode getOqmDbs(String auth){
+		return given()
+			.header(new Header("Authorization", auth))
+			.accept(ContentType.JSON)
+			.contentType(ContentType.JSON)
+			.when()
+			.get(CoreApiLibTestUtils.getCoreApiBaseUri() + "/api/v1/inventory/manage/db")
+			.then()
+			.statusCode(200)
+			.extract().body().as(ArrayNode.class);
+	}
+
+	public static String getOqmDbId(String oqmDbName, String auth){
+		ArrayNode dbs = getOqmDbs(auth);
+
+		for (JsonNode curDb : dbs) {
+			String curDbId = curDb.get("id").asText();
+			String curDbName = curDb.get("name").asText();
+
+			if (curDbName.equals(oqmDbName)) {
+				return curDbId;
+			}
+		}
+
+		//TODO:: ensure exists, return that
+		return oqmDbName;
 	}
 
 }
