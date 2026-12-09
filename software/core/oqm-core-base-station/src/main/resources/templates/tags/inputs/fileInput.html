@@ -4,5 +4,5 @@
 		Accepts {accept} <br />
 		<div class="fileInputSelectedFiles"></div>
 	</div>
-	<input type="file" id="{id}" accept="{accept}" class="fileInputHiddenInput" {#if multiple??}multiple{/if} hidden>
+	<input type="file" id="{id}" accept="{accept}" class="fileInputHiddenInput" {#if name??}name="{name}"{/if} {#if multiple??}multiple{/if} hidden>
 </div>

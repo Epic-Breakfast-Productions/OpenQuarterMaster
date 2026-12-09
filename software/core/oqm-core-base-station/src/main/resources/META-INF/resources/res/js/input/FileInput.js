@@ -8,6 +8,10 @@ export class FileInput extends PageUtility {
 
 	static Input = class {
 
+		static inputFromInner(innerElementJq) {
+			return innerElementJq.closest(".fileInput");
+		}
+
 		static getDrop(inputJq){
 			return inputJq.find(".fileInputDropArea");
 		}
@@ -29,6 +33,7 @@ export class FileInput extends PageUtility {
 			console.log("Updating selected file display: ", files);
 			fileDisplay.html("");
 
+			let i = 0;
 			Array.from(files).forEach((curFile) => {
 				let newDisplay = $(`<div class="card selectedFileCard">
 										<div class="card-header selectedFileCardHeader text-start">
@@ -36,8 +41,8 @@ export class FileInput extends PageUtility {
 											<span class="fileName"></span>
 										</div>
 									</div>`);
-				//TODO:: remove button functionality
 				newDisplay.find(".fileName").text(curFile.name);
+				newDisplay.find("button").attr("data-fileIndex", i++);
 
 				if(curFile.type.startsWith('image/')) {
 					let newImage = $(`<img src="" class="card-img-bottom" alt=""/>`);
@@ -49,8 +54,6 @@ export class FileInput extends PageUtility {
 
 				fileDisplay.append(newDisplay);
 			});
-
-			//TODO: display input files in drop box
 		}
 
 		/**
@@ -124,9 +127,25 @@ export class FileInput extends PageUtility {
 
 	static deselectFile(e){
 		e.stopPropagation();
-		let button = e.target;
-		console.log("Deselecting file.", button);
-		//TODO:: actually deselect
+		let buttonJq = $(e.currentTarget);
+		let removingIndex = parseInt(buttonJq.attr("data-fileIndex"), 10);
+		console.log("Deselecting file.", buttonJq, removingIndex);
+
+		let inputJq = FileInput.Input.inputFromInner(buttonJq);
+		let fileInputJq = FileInput.Input.getFileInput(inputJq);
+
+		let newDt = new DataTransfer();
+
+		let i = 0;
+		Array.from(fileInputJq[0].files).forEach(curExistingFile => {
+			if(removingIndex === i++){
+				return
+			}
+			newDt.items.add(curExistingFile);
+		});
+
+		fileInputJq[0].files = newDt.files;
+		FileInput.Input.updateInputFileDisplay(inputJq);
 	}
 
 
