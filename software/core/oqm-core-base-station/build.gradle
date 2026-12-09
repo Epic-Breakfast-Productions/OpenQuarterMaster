@@ -52,7 +52,7 @@ dependencies {
 	testImplementation 'io.rest-assured:rest-assured'
 	testImplementation 'net.datafaker:datafaker:3.0.0'
 
-	testImplementation 'com.microsoft.playwright:playwright:1.65.1'
+	testImplementation 'com.microsoft.playwright:playwright:1.65.2'
 	testImplementation 'com.deque.html.axe-core:playwright:4.14.1'
 	testImplementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus-test-support:6.6.1'
 }
