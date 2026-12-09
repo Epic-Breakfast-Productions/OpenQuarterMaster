@@ -1,7 +1,7 @@
-.topNavImg{
+.topNavImg {
 	padding-top: 0;
 	padding-bottom: 0;
-	height:42px;
+	height: 42px;
 }
 
 .top-nav {
@@ -82,7 +82,7 @@
 	padding-right: 8.4px;
 }
 
-.searchResultsContainer{
+.searchResultsContainer {
 	padding-top: 2px;
 	padding-bottom: 2px;
 }
@@ -99,7 +99,7 @@
 	margin-right: 3px;
 }
 
-.extProductResultCarousel{
+.extProductResultCarousel {
 	aspect-ratio: 1 / 1;
 }
 
@@ -140,6 +140,7 @@ Overtype tweaks
 	cursor: pointer;
 	line-height: 0;
 }
+
 .imgViewClickableImgButton:focus-visible {
 	outline: 1px solid;
 }
@@ -149,6 +150,7 @@ Overtype tweaks
 	max-width: 100%;
 	height: auto;
 }
+
 .searchResultImageTd {
 	line-height: 0;
 	padding: 0 !important;
@@ -163,4 +165,24 @@ div.fileInputDropArea {
 	cursor: pointer;
 	margin: 20px;
 }
-div.fileInputDropArea.over { border-color: #2196f3; background: #eef; }
+
+div.fileInputDropArea.over {
+	border-color: #2196f3;
+	background: #eef;
+}
+
+div.fileInputSelectedFiles {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	width: 100%;
+}
+
+div.selectedFileCard {
+	margin: 10px;
+	width: 200px;
+	max-width: 100%;
+}
+div.selectedFileCardHeader {
+	padding: 2px;
+}

@@ -1,26 +1,59 @@
-{#include tags/search/searchForm id=id action=(rootPrefix + '/items') showKeywords=true showAttributes=true defaultPageSize=config:['ui.inventoryItem.search.defaultPageSize']}
-{#inputs}
-<div class="mb-3 col col-3">
-    <label for="{id}-itemNameInput" class="form-label">Name</label>
-    <input type="text" class="form-control" name="name" id="{id}-itemNameInput" aria-describedby="{id}-itemNameInputHelp" value="">
-    <div id="{id}-itemNameInputHelp" class="form-text">The name of the item to find.</div>
-</div>
-<div class="mb-3 col col-3">
-	<div>
-		<label for="{id}-itemGenIdInput" class="form-label">Identifier</label>
-		{#inputs/identifiers/identifierInput id=(id + "-itemGenIdInput") name="identifier" showAdd=false /}
-	</div>
-</div>
-<div class="mb-3 col col-3">
-    {#let id=(id + '-itemCategoryInput')}
-    <label for="{id}" class="form-label">{#icons/categories}{/icons/categories} Categories</label>
-        {#inputs/categoryInput name="itemCategories" id=id allCategorySearchResults=allCategorySearchResults /}
-        <div id="{id}-help" class="form-text">Find items of these {#links/itemCategory /}.</div>
-    {/let}
-</div>
-<div class="mb-3 col col-3">
-	{#inputs/storageBlock/storageBlockSelectInput id=(id + 'inBlock') blockIdName='inStorageBlock' includeLabel=true /}
-</div>
+<div class="itemSearchContainer">
+	{#if cdi:ImageSearchPluginService.enabled()}
+	<ul class="nav nav-tabs" id="{id}-itemSearchTabs" role="tablist">
+		<li class="nav-item" role="presentation">
+			<button class="nav-link active" id="{id}-itemSearchTabs-search" data-bs-toggle="tab" data-bs-target="#{id}-itemSearchTabs-search-pane" type="button" role="tab" aria-controls="{id}-itemSearchTabs-search-pane" aria-selected="true">
+				{#icons/search /} Regular Search
+			</button>
+		</li>
+		<li class="nav-item" role="presentation">
+			<button class="nav-link" id="{id}-itemSearchTabs-imageSearch-tab" data-bs-toggle="tab" data-bs-target="#{id}-itemSearchTabs-imageSearch-tab-pane" type="button" role="tab" aria-controls="{id}-itemSearchTabs-imageSearch-tab-pane" aria-selected="false">
+				{#icons/image /} Image Search
+			</button>
+		</li>
+	</ul>
+	<div class="tab-content" id="{id}-itemSearchTabsContent">
+		<div class="tab-pane fade show active" id="{id}-itemSearchTabs-search-pane" role="tabpanel" aria-labelledby="{id}-itemSearchTabs-search" tabindex="0">
+	{/if}
 
-{/inputs}
-{/include}
+
+			{#include tags/search/searchForm id=id action=(rootPrefix + '/items') showKeywords=true showAttributes=true defaultPageSize=config:['ui.inventoryItem.search.defaultPageSize']}
+			{#inputs}
+			<div class="mb-3 col col-3">
+				<label for="{id}-itemNameInput" class="form-label">Name</label>
+				<input type="text" class="form-control" name="name" id="{id}-itemNameInput" aria-describedby="{id}-itemNameInputHelp" value="">
+				<div id="{id}-itemNameInputHelp" class="form-text">The name of the item to find.</div>
+			</div>
+			<div class="mb-3 col col-3">
+				<div>
+					<label for="{id}-itemGenIdInput" class="form-label">Identifier</label>
+					{#inputs/identifiers/identifierInput id=(id + "-itemGenIdInput") name="identifier" showAdd=false /}
+				</div>
+			</div>
+			<div class="mb-3 col col-3">
+				{#let id=(id + '-itemCategoryInput')}
+				<label for="{id}" class="form-label">{#icons/categories}{/icons/categories} Categories</label>
+					{#inputs/categoryInput name="itemCategories" id=id allCategorySearchResults=allCategorySearchResults /}
+					<div id="{id}-help" class="form-text">Find items of these {#links/itemCategory /}.</div>
+				{/let}
+			</div>
+			<div class="mb-3 col col-3">
+				{#inputs/storageBlock/storageBlockSelectInput id=(id + 'inBlock') blockIdName='inStorageBlock' includeLabel=true /}
+			</div>
+
+			{/inputs}
+			{/include}
+
+	{#if cdi:ImageSearchPluginService.enabled()}
+		</div>
+		<div class="tab-pane fade" id="{id}-itemSearchTabs-imageSearch-tab-pane" role="tabpanel" aria-labelledby="{id}-itemSearchTabs-imageSearch-tab" tabindex="0">
+			<p class="h3">
+				Search with an Image
+			</p>
+
+			{#inputs/fileInput id=str:concat(id, 'ImageSearchFileInput') accept='image/*' /}
+
+		</div>
+	</div>
+	{/if}
+</div>
