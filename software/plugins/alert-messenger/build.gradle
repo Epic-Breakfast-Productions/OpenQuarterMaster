@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'io.quarkus'
     id "io.freefair.lombok" version "9.1.0"
+	id 'jacoco'
 }
 
 repositories {
@@ -29,12 +30,13 @@ dependencies {
     // Add Quarkus REST Client dependency
     implementation 'io.quarkus:quarkus-rest-client'
 
-    implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus:6.6.0'
-	testImplementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus-test-support:6.6.0'
+    implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus:6.6.1'
+	testImplementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus-test-support:6.6.1'
     implementation 'org.jboss.slf4j:slf4j-jboss-logmanager'
     testImplementation 'io.quarkus:quarkus-junit5'
     testImplementation 'io.quarkus:quarkus-junit5-mockito'
     testImplementation 'io.rest-assured:rest-assured'
+	testImplementation 'io.quarkus:quarkus-jacoco' // https://quarkus.io/guides/tests-with-coverage
 
     // Added Mockito for mocking in unit tests.
     testImplementation 'org.mockito:mockito-core:5.4.0'
@@ -58,6 +60,12 @@ java {
 
 test {
     systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
+	finalizedBy jacocoTestReport
+	jacoco {
+		excludeClassLoaders = ["*QuarkusClassLoader"]
+		destinationFile = layout.buildDirectory.file("jacoco-quarkus.exec").get().asFile
+	}
+	jacocoTestReport.enabled = false
 }
 compileJava {
     options.encoding = 'UTF-8'
