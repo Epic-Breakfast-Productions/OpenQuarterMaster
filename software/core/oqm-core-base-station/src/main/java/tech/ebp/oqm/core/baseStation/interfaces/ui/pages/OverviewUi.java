@@ -19,7 +19,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.eclipse.microprofile.openapi.annotations.tags.Tags;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
-import tech.ebp.oqm.core.baseStation.service.ExternalItemSearchClient;
+import tech.ebp.oqm.core.baseStation.service.plugin.extItemSearch.ExternalItemSearchPluginClient;
 import tech.ebp.oqm.core.baseStation.service.modelTweak.SearchResultTweak;
 import tech.ebp.oqm.core.baseStation.utils.Roles;
 import tech.ebp.oqm.core.baseStation.utils.Searches;
@@ -33,7 +33,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 @Slf4j
 @Path("/")
@@ -117,7 +116,7 @@ public class OverviewUi extends UiProvider {
 				"extSearchMethods", extSearchEnabled ?
 										QuarkusRestClientBuilder.newBuilder()
 											.baseUrl(new URL(this.extSearchUrl))
-											.build(ExternalItemSearchClient.class).allMethodInfo()
+											.build(ExternalItemSearchPluginClient.class).allMethodInfo()
 										: Uni.createFrom().nullItem()
 				)
 		);

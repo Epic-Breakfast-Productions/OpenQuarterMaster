@@ -153,3 +153,14 @@ Overtype tweaks
 	line-height: 0;
 	padding: 0 !important;
 }
+
+
+div.fileInputDropArea {
+	border: 2px dashed #888;
+	border-radius: 8px;
+	padding: 40px;
+	text-align: center;
+	cursor: pointer;
+	margin: 20px;
+}
+div.fileInputDropArea.over { border-color: #2196f3; background: #eef; }
