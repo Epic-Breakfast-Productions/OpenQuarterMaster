@@ -104,7 +104,7 @@ This section goes over the various Rest interfaces provided.
 	.. code-block:: bash
 
 		curl -X POST https://host.com/api/v1/default/imageSearch \
-			-H "Authorization: Bearer YOUR_TOKEN"
+			-H "Authorization: Bearer YOUR_TOKEN" \
 			-F file=@image.jpg \
 			-F fileName=image.jpg
 

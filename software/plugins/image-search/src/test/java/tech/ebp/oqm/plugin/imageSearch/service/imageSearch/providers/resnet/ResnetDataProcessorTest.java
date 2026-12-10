@@ -103,10 +103,16 @@ class ResnetDataProcessorTest extends RunningServerTest {
 		try(
 			InputStream is = Files.newInputStream(testImage)
 		) {
+			StopWatch sw = StopWatch.createStarted();
 			vector = this.resnetDataProcessor.generateImageFeatureVector(is);
+			sw.stop();
+			log.info("Created feature vector in {}", sw.getDuration());
 		}
 
+		StopWatch sw = StopWatch.createStarted();
 		double result = this.resnetDataProcessor.cosineSimilarity(vector, vector);
+		sw.stop();
+		log.info("Performed feature vector comparison in {}", sw.getDuration());
 
 		log.info("Similarity: {}", result);
 		assertTrue(
