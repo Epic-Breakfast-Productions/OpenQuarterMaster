@@ -1,12 +1,15 @@
 package tech.ebp.oqm.plugin.alertMessenger.connections;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.EncryptionService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.WebhookConnection;
+import tech.ebp.oqm.plugin.alertMessenger.utils.ConnectionType;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -37,13 +40,27 @@ public class ConnectionDetailsServiceTest {
 	private static final String OLD_KEY = "oldKey0123456789";
 	private static final SecretKey OLD_SECRET_KEY = new SecretKeySpec(OLD_KEY.getBytes(StandardCharsets.UTF_8), "AES");
 
-	@Test
-	void migrateConnections() {
+
+	/**
+	 	creates a WebhookConnection object based on the type and url, with some default values for testing purposes.
+		in case of expanding to other connection types, you must add more cases to the switch statement
+	*/
+	private WebhookConnection webhook(ConnectionType type, String url) {
+		return switch (type) {
+			case DISCORD -> new DiscordConnection(url);
+			case SLACK -> new SlackConnection(url);
+			default -> throw new IllegalArgumentException("Not a supported webhook type: " + type);
+		};
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = ConnectionType.class, names = {"DISCORD", "SLACK"})
+	void migrateConnections(ConnectionType type) {
 		List<WebhookConnection> connections = List.of(
-			new DiscordConnection("webhookUrl1"),
-			new DiscordConnection("webhookUrl2"),
-			new DiscordConnection("webhookUrl3")
-			);
+			this.webhook(type, "webhookUrl1"),
+			this.webhook(type, "webhookUrl2"),
+			this.webhook(type, "webhookUrl3")
+		);
 		Iterator<WebhookConnection> iterator = connections.iterator();
 		when(repository.findAllWebhooks()).thenReturn(iterator);
 		when(encryptionService.migrate("webhookUrl1", OLD_SECRET_KEY)).thenReturn("migratedWebhookUrl1");

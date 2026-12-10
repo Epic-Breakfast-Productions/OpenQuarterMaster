@@ -3,7 +3,7 @@ package tech.ebp.oqm.plugin.alertMessenger.utils;
 public enum ConnectionType {
     EMAIL,
     SLACK("hooks.slack.com"),
-    ZULIP,
+    // ZULIP,
     DISCORD("discord.com");
 
     private final String[] allowedWebhookHosts;
