@@ -92,11 +92,12 @@ export class FileInput extends PageUtility {
 			FileInput.Input.updateInputFileDisplay(inputJq);
 		}
 
-		static resetInput(fileInputJq){
+		static resetInput(inputJq){
+			let fileInputJq = FileInput.Input.getFileInput(inputJq);
 			console.log("Resetting file input: ", fileInputJq);
 			let newDt = new DataTransfer();
 			fileInputJq[0].files = newDt.files;
-			FileInput.Input.updateInputFileDisplay(fileInputJq);
+			FileInput.Input.updateInputFileDisplay(inputJq);
 		}
 
 		static initInput(inputJq) {

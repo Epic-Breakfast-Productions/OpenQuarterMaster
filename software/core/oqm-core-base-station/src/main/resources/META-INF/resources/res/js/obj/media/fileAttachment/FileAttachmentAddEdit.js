@@ -11,7 +11,7 @@ export class FileAttachmentAddEdit extends PageUtility {
 	static descriptionInput = $("#fileAttachmentAddEditFormDescriptionInput");
 
 	static resetForm(){
-		this.fileInput.val(null);
+		this.fileInput.trigger("reset");
 		this.descriptionInput.val("");
 	}
 	static setupForAdd(){
