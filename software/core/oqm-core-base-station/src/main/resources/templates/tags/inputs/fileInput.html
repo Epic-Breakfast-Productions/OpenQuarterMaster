@@ -4,5 +4,12 @@
 		Accepts {accept} <br />
 		<div class="fileInputSelectedFiles"></div>
 	</div>
-	<input type="file" id="{id}" accept="{accept}" class="fileInputHiddenInput" {#if name??}name="{name}"{/if} {#if multiple??}multiple{/if} hidden>
+	<input type="file" id="{id}"
+		   accept="{accept}"
+		   class="fileInputHiddenInput {#if inputClass??}{inputClass}{/if}"
+		   {#if name??}name="{name}"{/if}
+		   {#if describedBy??}aria-describedby="{describedBy}"{/if}
+		   {#if multiple??}multiple{/if}
+		   hidden
+	>
 </div>

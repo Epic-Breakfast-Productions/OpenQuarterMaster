@@ -67,8 +67,7 @@ export class FileInput extends PageUtility {
 			let fileInputJq = FileInput.Input.getFileInput(inputJq);
 			let newDt = new DataTransfer();
 
-			if (fileInputJq.prop("multiple")) {
-				//just add
+			if (fileInputJq.prop("multiple")) {//just add
 				Array.from(fileInputJq[0].files).forEach(curExistingFile => {
 					newDt.items.add(curExistingFile);
 				});
@@ -93,12 +92,20 @@ export class FileInput extends PageUtility {
 			FileInput.Input.updateInputFileDisplay(inputJq);
 		}
 
+		static resetInput(fileInputJq){
+			console.log("Resetting file input: ", fileInputJq);
+			let newDt = new DataTransfer();
+			fileInputJq[0].files = newDt.files;
+			FileInput.Input.updateInputFileDisplay(fileInputJq);
+		}
+
 		static initInput(inputJq) {
 			let fileDropJs = FileInput.Input.getDrop(inputJq)[0];
 			let fileInputJs = FileInput.Input.getFileInput(inputJq)[0];
 
 			fileDropJs.onclick = () => fileInputJs.click();
 			fileInputJs.onchange = () => FileInput.Input.updateInputFileDisplay(inputJq);
+			fileInputJs.onreset = () => FileInput.Input.resetInput(inputJq);
 
 			// Drag & drop
 			fileDropJs.ondragover = e => {
