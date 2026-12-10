@@ -62,7 +62,7 @@ export class FileInput extends PageUtility {
 		 * @param file
 		 * @private
 		 */
-		static _addFile(inputJq, file) {
+		static addFile(inputJq, file) {
 			console.log("Adding file(s) to input: ", inputJq, file);
 			let fileInputJq = FileInput.Input.getFileInput(inputJq);
 			let newDt = new DataTransfer();
@@ -110,18 +110,9 @@ export class FileInput extends PageUtility {
 				e.preventDefault();
 				fileDropJs.classList.remove('over');
 				const f = e.dataTransfer.files;
-				FileInput.Input._addFile(inputJq, f);
+				FileInput.Input.addFile(inputJq, f);
 			};
 
-			//
-			// // Paste (works anywhere on the page) TODO:: rework, try just on input. maybe check to ensure is visible?
-			// document.addEventListener('paste', e => {
-			// 	for (const item of e.clipboardData.items) {
-			// 		if (item.type.startsWith('image/')) {
-			// 			showImage(item.getAsFile());
-			// 		}
-			// 	}
-			// });
 		}
 	}
 
@@ -160,6 +151,26 @@ export class FileInput extends PageUtility {
 			let curInputJq = $(curInputJs);
 
 			FileInput.Input.initInput(curInputJq);
+		});
+
+		// Paste (works anywhere on the page)
+		document.addEventListener('paste', e => {
+			let inputs = $(".fileInput:visible");
+			for (const clipboardItem of e.clipboardData.items) {
+				if(clipboardItem.kind !== "file") {
+					continue;
+				}
+				let file = clipboardItem.getAsFile();
+
+				if(!file){
+					continue;
+				}
+
+				inputs.each(function (i, curFileInputJs){
+					FileInput.Input.addFile($(curFileInputJs), file);
+				});
+
+			}
 		});
 
 		console.log("Done setting up file inputs on page.");
