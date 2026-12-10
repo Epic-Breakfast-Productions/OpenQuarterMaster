@@ -1,6 +1,7 @@
 import {Rest} from "../../../Rest.js";
 import {PageMessageUtils} from "../../../PageMessageUtils.js";
 import {PageUtility} from "../../../utilClasses/PageUtility.js";
+import {FileInput} from "../../../input/FileInput.js";
 
 // TODO:: #1149 editing
 export class FileAttachmentAddEdit extends PageUtility {
