@@ -2,9 +2,10 @@ package tech.ebp.oqm.plugin.alertMessenger.alerts;
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import org.bson.types.ObjectId;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -13,25 +14,29 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventType;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.ObjectType;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.connections.DiscordConnection;
 import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferences;
 import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferencesService;
+import tech.ebp.oqm.plugin.alertMessenger.throttle.EventMetrics;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.ThrottleService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.ConnectionType;
 
 import java.time.Duration;
-import java.util.Iterator;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class AlertHandlerTest {
+class AlertHandlerTest {
 
 	@Mock
 	UserPreferencesService userPreferencesService;
@@ -42,18 +47,26 @@ public class AlertHandlerTest {
 	@Mock
 	ThrottleService throttleService;
 
-	@Mock
-	AlertSender<DiscordConnection> discordSender;
-
 	@InjectMocks
 	AlertHandler alertHandler;
 
-	@BeforeEach
-	void setUp() {
-		when(discordSender.messageChannel()).thenReturn(ConnectionType.DISCORD);
-		when(discordSender.messageChannel()).thenReturn(ConnectionType.DISCORD);
-		alertHandler.senderInstances = List.of(discordSender);
+	private AlertSender<ConnectionDetails> senderFor(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = mock(AlertSender.class);
+		when(sender.messageChannel()).thenReturn(type);
+		alertHandler.senderInstances = List.of(sender);
 		alertHandler.initializeSenders();
+		return sender;
+	}
+
+	private ConnectionDetails connectionOf(ConnectionType type) {
+		ConnectionDetails connection = mock(ConnectionDetails.class);
+		when(connection.getType()).thenReturn(type);
+		return connection;
+	}
+
+	private EventNotificationWrapper message(String database, ObjectType objectType, EventType eventType) {
+		return new EventNotificationWrapper(database, "timestamp", objectType, eventType, "objectId",
+			JsonNodeFactory.instance.objectNode());
 	}
 
 	private UserPreferences preference() {
@@ -67,232 +80,160 @@ public class AlertHandlerTest {
 	}
 
 	private UserPreferences throttlePreference() {
-		UserPreferences preferences = new UserPreferences();
-		preferences.setEnabled(true);
-		preferences.setDatabaseId("database");
+		UserPreferences preferences = preference();
 		preferences.setThrottleTime(Duration.ofMinutes(5));
-		preferences.setObjectTypes(Set.of(ObjectType.Image));
-		preferences.setEventTypes(Set.of(EventType.CREATE));
-		preferences.setConnectionDetailIds(List.of(new ObjectId()));
 		return preferences;
 	}
 
-	@Test
-	void sendAlertTest() {
-		UserPreferences first = preference();
-		UserPreferences second = preference();
-		UserPreferences third = preference();
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendAlert(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		List<ConnectionDetails> connections = List.of(connectionOf(type), connectionOf(type), connectionOf(type));
+		UserPreferences preferences = preference();
+		when(userPreferencesService.getEnabled()).thenReturn(List.of(preferences).iterator());
+		when(userPreferencesService.getConnectionDetails(preferences)).thenReturn(connections);
+		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
 
-		List<ConnectionDetails> firstConnections = List.of(
-			new DiscordConnection("firstWebhookUrl1"),
-			new DiscordConnection("firstWebhookUrl2"),
-			new DiscordConnection("firstWebhookUrl3")
-		);
-		List<ConnectionDetails> secondConnections = List.of(
-			new DiscordConnection("secondWebhookUrl1"),
-			new DiscordConnection("secondWebhookUrl2"),
-			new DiscordConnection("secondWebhookUrl3")
-		);
-		List<ConnectionDetails> thirdConnections = List.of(
-			new DiscordConnection("thirdWebhookUrl1"),
-			new DiscordConnection("thirdWebhookUrl2"),
-			new DiscordConnection("thirdWebhookUrl3")
-		);
+		alertHandler.sendAlert(event);
 
-		Iterator<UserPreferences> userPreferencesIterator = List.of(first, second, third).iterator();
-		when(userPreferencesService.getEnabled()).thenReturn(userPreferencesIterator);
-		when(userPreferencesService.getConnectionDetails(first)).thenReturn(firstConnections);
-		when(userPreferencesService.getConnectionDetails(second)).thenReturn(secondConnections);
-		when(userPreferencesService.getConnectionDetails(third)).thenReturn(thirdConnections);
-
-		EventNotificationWrapper message = new EventNotificationWrapper(
-			"database",
-			"timestamp",
-			ObjectType.Image,
-			EventType.CREATE,
-			"objectId",
-			JsonNodeFactory.instance.objectNode()
-		);
-
-		alertHandler.sendAlert(message);
-
-		for (ConnectionDetails connection : firstConnections) {
-			verify(discordSender).send((DiscordConnection) connection, message);
+		for (ConnectionDetails connection : connections) {
+			verify(sender).send(connection, event);
 		}
-		for (ConnectionDetails connection : secondConnections) {
-			verify(discordSender).send((DiscordConnection) connection, message);
+		verifyNoInteractions(throttleService, connectionDetailsService);
+	}
+
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendAlertSenderThrowsSavesError(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		ConnectionDetails connection = connectionOf(type);
+		UserPreferences preferences = preference();
+		when(userPreferencesService.getEnabled()).thenReturn(List.of(preferences).iterator());
+		when(userPreferencesService.getConnectionDetails(preferences)).thenReturn(List.of(connection));
+		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
+		doThrow(new RuntimeException("exception")).when(sender).send(connection, event);
+
+		alertHandler.sendAlert(event);
+
+		verify(connectionDetailsService).updateLastError(connection, "exception");
+	}
+
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendAlertFilteredByDatabaseSendsNothing(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		when(userPreferencesService.getEnabled()).thenReturn(List.of(preference()).iterator());
+
+		alertHandler.sendAlert(message("differentDatabase", ObjectType.Image, EventType.CREATE));
+
+		verify(sender, never()).send(any(), any());
+		verifyNoInteractions(throttleService, connectionDetailsService);
+	}
+
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendAlertFilteredByEventTypeSendsNothing(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		when(userPreferencesService.getEnabled()).thenReturn(List.of(preference()).iterator());
+
+		alertHandler.sendAlert(message("database", ObjectType.Image, EventType.UPDATE));
+
+		verify(sender, never()).send(any(), any());
+		verifyNoInteractions(throttleService, connectionDetailsService);
+	}
+
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendAlertFilteredByObjectTypeSendsNothing(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		when(userPreferencesService.getEnabled()).thenReturn(List.of(preference()).iterator());
+
+		alertHandler.sendAlert(message("database", ObjectType.InventoryItem, EventType.CREATE));
+
+		verify(sender, never()).send(any(), any());
+		verifyNoInteractions(throttleService, connectionDetailsService);
+	}
+
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendAlertThrottlesPreferencesWithThrottleSet(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		UserPreferences throttled = throttlePreference();
+		UserPreferences normal = preference();
+		ConnectionDetails connection = connectionOf(type);
+		when(userPreferencesService.getEnabled()).thenReturn(List.of(throttled, normal).iterator());
+		when(userPreferencesService.getConnectionDetails(normal)).thenReturn(List.of(connection));
+		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
+
+		alertHandler.sendAlert(event);
+
+		verify(throttleService).throttle(throttled, event);
+		verify(throttleService, never()).throttle(normal, event);
+		verify(userPreferencesService, never()).getConnectionDetails(throttled);
+		verify(sender).send(connection, event);
+		verifyNoInteractions(connectionDetailsService);
+	}
+
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendMetrics(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		List<ConnectionDetails> connections = List.of(connectionOf(type), connectionOf(type), connectionOf(type));
+		EventMetrics metrics = EventMetrics.builder()
+			.preferenceId(new ObjectId())
+			.sendTime(Instant.now())
+			.eventCountsByDatabaseId(
+				Map.of("database", Map.of("CREATE", 1, "UPDATE", 2))
+			)
+			.build();
+
+		for(ConnectionDetails connection : connections) {
+			alertHandler.sendMetrics(connection, metrics);
+
+			verify(sender).sendMetrics(connection, metrics);
+			verifyNoInteractions(connectionDetailsService);
 		}
-		for(ConnectionDetails connection : thirdConnections) {
-			verify(discordSender).send((DiscordConnection) connection, message);
+	}
+
+	@Test
+	void sendMetricsWithoutSender() {
+		EventMetrics metrics = EventMetrics.builder()
+			.preferenceId(new ObjectId())
+			.sendTime(Instant.now())
+			.eventCountsByDatabaseId(
+				Map.of("database", Map.of("CREATE", 1, "UPDATE", 2))
+			)
+			.build();
+		ConnectionType[] types = ConnectionType.values();
+		AlertSender<ConnectionDetails> sender = this.senderFor(types[0]);
+		ConnectionDetails connectionDetails = this.connectionOf(types[1]);
+
+		alertHandler.sendMetrics(connectionDetails, metrics);
+		verify(sender, never()).sendMetrics(any(), any());
+		verifyNoInteractions(connectionDetailsService);
+	}
+
+	@ParameterizedTest
+	@EnumSource(ConnectionType.class)
+	void sendMetricsException(ConnectionType type) {
+		AlertSender<ConnectionDetails> sender = senderFor(type);
+		List<ConnectionDetails> connections = List.of(connectionOf(type), connectionOf(type), connectionOf(type));
+		EventMetrics metrics = EventMetrics.builder()
+			.preferenceId(new ObjectId())
+			.sendTime(Instant.now())
+			.eventCountsByDatabaseId(
+				Map.of("database", Map.of("CREATE", 1, "UPDATE", 2))
+			)
+			.build();
+		doThrow(new RuntimeException("exception")).when(sender).sendMetrics(connections.get(0), metrics);
+		doThrow(new RuntimeException("exception")).when(sender).sendMetrics(connections.get(1), metrics);
+		doThrow(new RuntimeException("exception")).when(sender).sendMetrics(connections.get(2), metrics);
+
+		for(ConnectionDetails connection : connections) {
+			alertHandler.sendMetrics(connection, metrics);
+
+			verify(connectionDetailsService).updateLastError(connection, "exception");
 		}
-		verifyNoInteractions(throttleService);
-		verifyNoInteractions(connectionDetailsService);
-	}
-
-	@Test
-	void sendAlertFilterDatabaseTest() {
-		UserPreferences first = preference();
-		UserPreferences second = preference();
-		UserPreferences third = preference();
-
-		Iterator<UserPreferences> userPreferencesIterator = List.of(first, second, third).iterator();
-		when(userPreferencesService.getEnabled()).thenReturn(userPreferencesIterator);
-
-		EventNotificationWrapper message = new EventNotificationWrapper(
-			"differentDatabase",
-			"timestamp",
-			ObjectType.Image,
-			EventType.CREATE,
-			"objectId",
-			JsonNodeFactory.instance.objectNode()
-		);
-
-		alertHandler.sendAlert(message);
-
-		verify(discordSender, never()).send(any(DiscordConnection.class), any(EventNotificationWrapper.class));
-		verifyNoInteractions(throttleService);
-		verifyNoInteractions(connectionDetailsService);
-	}
-
-	@Test
-	void sendAlertFilterEventTypeTest() {
-		UserPreferences first = preference();
-		UserPreferences second = preference();
-		UserPreferences third = preference();
-
-		Iterator<UserPreferences> userPreferencesIterator = List.of(first, second, third).iterator();
-		when(userPreferencesService.getEnabled()).thenReturn(userPreferencesIterator);
-
-		EventNotificationWrapper message = new EventNotificationWrapper(
-			"database",
-			"timestamp",
-			ObjectType.Image,
-			EventType.UPDATE,
-			"objectId",
-			JsonNodeFactory.instance.objectNode()
-		);
-
-		alertHandler.sendAlert(message);
-
-		verify(discordSender, never()).send(any(DiscordConnection.class), any(EventNotificationWrapper.class));
-		verifyNoInteractions(throttleService);
-		verifyNoInteractions(connectionDetailsService);
-	}
-
-	@Test
-	void sendAlertFilterObjectTypeTest() {
-		UserPreferences first = preference();
-		UserPreferences second = preference();
-		UserPreferences third = preference();
-
-		Iterator<UserPreferences> userPreferencesIterator = List.of(first, second, third).iterator();
-		when(userPreferencesService.getEnabled()).thenReturn(userPreferencesIterator);
-
-		EventNotificationWrapper message = new EventNotificationWrapper(
-			"database",
-			"timestamp",
-			ObjectType.InventoryItem,
-			EventType.CREATE,
-			"objectId",
-			JsonNodeFactory.instance.objectNode()
-		);
-
-		alertHandler.sendAlert(message);
-
-		verify(discordSender, never()).send(any(DiscordConnection.class), any(EventNotificationWrapper.class));
-		verifyNoInteractions(throttleService);
-		verifyNoInteractions(connectionDetailsService);
-	}
-
-	@Test
-	void sendAlertFilterEverythingTest() {
-		UserPreferences first = preference();
-		UserPreferences second = preference();
-		UserPreferences third = preference();
-
-		Iterator<UserPreferences> userPreferencesIterator = List.of(first, second, third).iterator();
-		when(userPreferencesService.getEnabled()).thenReturn(userPreferencesIterator);
-
-		EventNotificationWrapper message = new EventNotificationWrapper(
-			"differentDatabase",
-			"timestamp",
-			ObjectType.InventoryItem,
-			EventType.UPDATE,
-			"objectId",
-			JsonNodeFactory.instance.objectNode()
-		);
-
-		alertHandler.sendAlert(message);
-
-		verify(discordSender, never()).send(any(DiscordConnection.class), any(EventNotificationWrapper.class));
-		verifyNoInteractions(throttleService);
-		verifyNoInteractions(connectionDetailsService);
-	}
-
-	@Test
-	void sendAlertDefaultAndThrottleTest() {
-		UserPreferences first = throttlePreference();
-		UserPreferences second = preference();
-		UserPreferences third = throttlePreference();
-
-		List<ConnectionDetails> secondConnections = List.of(
-			new DiscordConnection("secondWebhookUrl1"),
-			new DiscordConnection("secondWebhookUrl2"),
-			new DiscordConnection("secondWebhookUrl3")
-		);
-
-		Iterator<UserPreferences> userPreferencesIterator = List.of(first, second, third).iterator();
-		when(userPreferencesService.getEnabled()).thenReturn(userPreferencesIterator);
-		when(userPreferencesService.getConnectionDetails(second)).thenReturn(secondConnections);
-
-		EventNotificationWrapper message = new EventNotificationWrapper(
-			"database",
-			"timestamp",
-			ObjectType.Image,
-			EventType.CREATE,
-			"objectId",
-			JsonNodeFactory.instance.objectNode()
-		);
-
-		alertHandler.sendAlert(message);
-
-		verify(throttleService).throttle(first, message);
-		verify(throttleService, never()).throttle(second, message);
-		verify(throttleService).throttle(third, message);
-		verifyNoInteractions(connectionDetailsService);
-		verify(userPreferencesService, never()).getConnectionDetails(first);
-		for (ConnectionDetails connection : secondConnections) {
-			verify(discordSender).send((DiscordConnection) connection, message);
-		}
-		verify(userPreferencesService, never()).getConnectionDetails(third);
-	}
-
-	@Test
-	void sendAlertThrottleTest() {
-		UserPreferences first = throttlePreference();
-		UserPreferences second = throttlePreference();
-		UserPreferences third = throttlePreference();
-
-		Iterator<UserPreferences> userPreferencesIterator = List.of(first, second, third).iterator();
-		when(userPreferencesService.getEnabled()).thenReturn(userPreferencesIterator);
-
-		EventNotificationWrapper message = new EventNotificationWrapper(
-			"database",
-			"timestamp",
-			ObjectType.Image,
-			EventType.CREATE,
-			"objectId",
-			JsonNodeFactory.instance.objectNode()
-		);
-
-		alertHandler.sendAlert(message);
-
-		verify(throttleService).throttle(first, message);
-		verify(throttleService).throttle(second, message);
-		verify(throttleService).throttle(third, message);
-		verifyNoInteractions(connectionDetailsService);
-		verify(userPreferencesService, never()).getConnectionDetails(first);
-		verify(userPreferencesService, never()).getConnectionDetails(second);
-		verify(userPreferencesService, never()).getConnectionDetails(third);
 	}
 }
