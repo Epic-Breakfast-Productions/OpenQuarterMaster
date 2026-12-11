@@ -1,6 +1,6 @@
 <div class="imageUploadInputContainer" id="{id}">
 	<label for="imageUploadInput-{id}" class="form-label">Image File</label>
-	{#inputs/fileInput id=str:concat('imageUploadInput-', id) inputClass='imageUploadInput' accept="image/*" describedby=str:concat("imageUploadInputHelp", id) /}
+	{#inputs/fileInput id=str:concat('imageUploadInput-', id) inputClass='imageUploadInput' accept="image/*" describedby=str:concat("imageUploadInputHelp-", id) /}
 	<div id="imageUploadInputHelp-{id}" class="form-text">
 		Images are treated like thumbnails. They are displayed in square views. If image resizing is enabled (default), they are resized into a
 		square.

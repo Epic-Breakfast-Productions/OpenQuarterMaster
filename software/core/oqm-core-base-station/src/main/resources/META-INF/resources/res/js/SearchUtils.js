@@ -123,6 +123,7 @@ export class SearchUtils extends PageUtility {
 	}
 
 	static resetSearch(queryFormJq){
+		queryFormJq.find("input[name=pageNum").val(1);
 		{
 			let idIds = queryFormJq.find(".objectIdSearchIds");
 			if (idIds) {
