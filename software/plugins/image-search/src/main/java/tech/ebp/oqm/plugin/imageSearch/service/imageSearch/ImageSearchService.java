@@ -4,6 +4,9 @@ import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.validation.Validation;
+import jakarta.validation.ValidationException;
+import jakarta.ws.rs.BadRequestException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -48,7 +51,11 @@ public class ImageSearchService {
 	public SearchResults search(ImageSearch query) throws IOException {
 		log.info("Searching for query: {}", query);
 
-		query.oqmDbIdOrName = databaseService.getNormalizedOqmId(query.oqmDbIdOrName, true);
+		try {
+			query.oqmDbIdOrName = databaseService.getNormalizedOqmId(query.oqmDbIdOrName, true);
+		} catch (IllegalArgumentException e) {
+			throw new BadRequestException("Invalid database given: " + e.getMessage(), e);
+		}
 
 		SearchResults output = new SearchResults(query);
 

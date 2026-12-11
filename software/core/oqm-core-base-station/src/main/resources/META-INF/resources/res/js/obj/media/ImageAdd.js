@@ -1,5 +1,6 @@
 import {Rest} from "../../Rest.js";
 import "../../../../lib/Croppie/2.6.4/croppie.min.js";
+import {FileInput} from "../../input/FileInput.js";
 import {PageUtility} from "../../utilClasses/PageUtility.js";
 
 export class ImageAdd extends PageUtility {
@@ -105,16 +106,15 @@ export class ImageAdd extends PageUtility {
 		}
 	}
 
-
 	static reset(imageInputContainerJq) {
-		ImageAdd.Input.getUpload(imageInputContainerJq).val(null);
+		ImageAdd.Input.getUpload(imageInputContainerJq).trigger("reset");
+		ImageAdd.Croppie.reset(ImageAdd.Input.getCroppieDiv(imageInputContainerJq));
 		ImageAdd.Input.getUploadControls(imageInputContainerJq).hide();
 		ImageAdd.Input.getPreviewContainer(imageInputContainerJq).hide();
 		ImageAdd.Input.getPreviewImage(imageInputContainerJq).attr('src', "");
 		let controlsAdjustmentSwitch = ImageAdd.Input.getControlsAdjustSwitch(imageInputContainerJq);
 		controlsAdjustmentSwitch.prop('checked', true);
 		ImageAdd.Input.updateInputControls(controlsAdjustmentSwitch);
-		ImageAdd.Croppie.reset(ImageAdd.Input.getCroppieDiv(imageInputContainerJq));
 	}
 
 	static #decodeDataUri(dataUri) {

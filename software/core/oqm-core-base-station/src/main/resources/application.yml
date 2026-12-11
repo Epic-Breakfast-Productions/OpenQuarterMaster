@@ -83,6 +83,9 @@ quarkus:
     externalItemSearch: # Leave in for handling the case of not having the plugin available
       url: " "
       scope: jakarta.inject.Singleton
+    imageSearch: # Leave in for handling the case of not having the plugin available
+      url: " "
+      scope: jakarta.inject.Singleton
   log:
     console:
       format: "%d{HH:mm:ss:SSS} [%-7p][%-32X{traceId}|%-2X{parentId}|%-16X{spanId}|%-5X{sampled}][%-48c{2.}|%-26t] %s%e%n"
@@ -155,7 +158,12 @@ quarkus:
 #          - inventoryView
 #          - inventoryEdit
 #          - itemCheckout
-
+  wiremock:
+    devservices:
+      enabled: true
+      reload: true
+      files-mapping: ./dev/wiremock/
+      global-response-templating: true
 
 #  messaging:
 #    outgoing:
@@ -192,6 +200,11 @@ smallrye:
       credentials:
         secret: "**********"
     #      auth-server-url: http://localhost:8115/realms/oqm
+    rest-client:
+      logging:
+        scope: all
+      imageSearch:
+        url: http://localhost:${quarkus.wiremock.devservices.port}/plugin/imageSearch/
   oqm:
     core:
       api:
@@ -213,6 +226,7 @@ smallrye:
                 website: http://devlopment.dev
                 haveBannerImg: true
                 haveLogoImg: true
+
 
 #  ui:
 #    overview:
