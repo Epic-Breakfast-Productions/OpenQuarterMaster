@@ -52,47 +52,66 @@ export class SearchUtils extends PageUtility {
 			});
 		}
 
-
-		let keywordAddButton = queryForm.find(".keywordAddButton");
-		if (keywordAddButton) {
-			getParams.getAll("keyword").forEach(function (curKeyword) {
-				console.log("Keyword: " + curKeyword);
-				keywordAddButton.trigger('click');
-				queryForm.find(".keywordInputDiv").find(":input.keywordInput").last().val(curKeyword);
-			});
-		} else {
-			console.log("no keywords in search");
+		{
+			let keywordAddButton = queryForm.find(".keywordAddButton");
+			if (keywordAddButton) {
+				getParams.getAll("keyword").forEach(function (curKeyword) {
+					console.log("Keyword: " + curKeyword);
+					keywordAddButton.trigger('click');
+					queryForm.find(".keywordInputDiv").find(":input.keywordInput").last().val(curKeyword);
+				});
+			} else {
+				console.log("no keywords in search");
+			}
 		}
-		let attributeAddButton = queryForm.find(".attributeAddButton");
-		if (attributeAddButton) {
-			let attKeys = getParams.getAll("attributeKey");
-			let attVals = getParams.getAll("attributeValue");
-
-			attKeys.forEach(function (curKeyword, i) {
-				console.log("attribute: " + curKeyword);
-				attributeAddButton.trigger('click');
+		{
+			let attributeAddButton = queryForm.find(".attributeAddButton");
+			if (attributeAddButton) {
+				let attKeys = getParams.getAll("attributeKey");
+				let attVals = getParams.getAll("attributeValue");
 				let attInputDiv = queryForm.find(".attInputDiv");
-				attInputDiv.find(":input.attInputKey").last().val(curKeyword);
-				attInputDiv.find(":input.attInputValue").last().val(attVals[i]);
-			});
-		} else {
-			console.log("No attributes in search");
-		}
-		let capacityAddButton = queryForm.find(".capacityAddButton");
-		if (attributeAddButton) {
-			let capacities = getParams.getAll("capacity");
-			let units = getParams.getAll("unit");
 
-			capacities.forEach(function (curCapacity, i) {
-				let curUnit = units[i];
-				console.log("Capacity: " + curCapacity + curUnit);
-				capacityAddButton.trigger('click');
+				attKeys.forEach(function (curKeyword, i) {
+					console.log("attribute: " + curKeyword);
+					attributeAddButton.trigger('click');
+					attInputDiv.find(":input.attInputKey").last().val(curKeyword);
+					attInputDiv.find(":input.attInputValue").last().val(attVals[i]);
+				});
+			} else {
+				console.log("No attributes in search");
+			}
+		}
+		{
+			let capacityAddButton = queryForm.find(".capacityAddButton");
+			if (capacityAddButton) {
+				let capacities = getParams.getAll("capacity");
+				let units = getParams.getAll("unit");
 				let capacityInputDiv = queryForm.find(".capacityInputDiv");
-				capacityInputDiv.find(":input.capacityInput").last().val(curCapacity);
-				capacityInputDiv.find(":input.unitSelect").last().val(curUnit);
-			});
-		} else {
-			console.log("No attributes in search");
+
+				capacities.forEach(function (curCapacity, i) {
+					let curUnit = units[i];
+					console.log("Capacity: " + curCapacity + curUnit);
+					capacityAddButton.trigger('click');
+					capacityInputDiv.find(":input.capacityInput").last().val(curCapacity);
+					capacityInputDiv.find(":input.unitSelect").last().val(curUnit);
+				});
+			} else {
+				console.log("No attributes in search");
+			}
+		}
+
+		{
+			let idAddButton = queryForm.find(".idAddButton");
+			if (idAddButton) {
+				let ids = getParams.getAll("id");
+
+				ids.forEach(function (curId, i) {
+					console.log("id: " + curId);
+					IdInput.addNewIdInput(idAddButton, curId);
+				});
+			} else {
+				console.log("ID's in search");
+			}
 		}
 
 		console.log("DONE filling in query form from page query.");
