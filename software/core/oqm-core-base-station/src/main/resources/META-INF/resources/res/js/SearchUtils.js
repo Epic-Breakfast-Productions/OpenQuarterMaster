@@ -110,7 +110,7 @@ export class SearchUtils extends PageUtility {
 					IdInput.addNewIdInput(idAddButton, curId);
 				});
 			} else {
-				console.log("ID's in search");
+				console.log("No ID's in search");
 			}
 		}
 
@@ -120,6 +120,27 @@ export class SearchUtils extends PageUtility {
 	static resetPageToOne(pageNumInputId) {
 		console.log("page num input reset to 1");
 		$("#" + pageNumInputId).val(1);
+	}
+
+	static resetSearch(queryFormJq){
+		{
+			let idIds = queryFormJq.find(".objectIdSearchIds");
+			if (idIds) {
+				idIds.html("");
+			}
+		}
+		{
+			let attributes = queryFormJq.find(".attInputDiv");
+			if (attributes) {
+				attributes.html("");
+			}
+		}
+		{
+			let keywords = queryFormJq.find(".keywordInputDiv");
+			if (keywords) {
+				keywords.html("");
+			}
+		}
 	}
 
 	static sortFieldClicked(clickedSortSelector, formId, field){
@@ -158,14 +179,18 @@ export class SearchUtils extends PageUtility {
 			Main.processStop();
 		});
 
-		$(".pagingSearchForm").each(function (i, form) {
-			let pageNumInputId = $(form).find('input[name="pageNum"]').get(0).id;
-			$(form).find(":input").each(function (i2, input) {
+		$(".pagingSearchForm").each(function (i, formJs) {
+			let formJq = $(formJs);
+			let pageNumInputId = formJq.find('input[name="pageNum"]').get(0).id;
+			formJq.find(":input").each(function (i2, input) {
 				if (input.name != "pageNum") {
 					input.addEventListener('change', function () {
 						SearchUtils.resetPageToOne(pageNumInputId);
 					});
 				}
+			});
+			formJs.addEventListener("reset", function (e) {
+				SearchUtils.resetSearch($(e.target));
 			});
 		});
 
