@@ -544,7 +544,7 @@ export class ExtItemSearch extends PageUtility {
 			let params = new URLSearchParams(formData);
 
 			Rest.call({
-				url: Rest.passRoot + "/plugin/itemLookup/search?" + params.toString(),
+				url: Rest.pluginRoot + "/itemLookup/search?" + params.toString(),
 				done: async function (data) {
 					await ExtItemSearch.handleExtItemSearchResults(data);
 				},

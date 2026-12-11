@@ -24,7 +24,7 @@ public class ImageSearchRestInterface extends PassthroughProvider {
 	@RestClient
 	ImageSearchPluginClient imageSearchPluginClient;
 
-	@GET
+	@POST
 	@Path("/search")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Uni<Response> search(@BeanParam ImageSearch request) {

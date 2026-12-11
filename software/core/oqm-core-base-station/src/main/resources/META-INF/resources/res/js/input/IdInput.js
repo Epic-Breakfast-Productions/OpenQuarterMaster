@@ -16,14 +16,13 @@ export class IdInput extends PageUtility {
 
 		static newIdInput() {
 			return $(`<div class="input-group input-group-sm mb-1">
-						<input type="text" pattern="^[a-fA-F\d]\{24}$" class="form-control" name="id" placeholder="ID">
+						<input type="text" pattern="^[a-fA-F0-9]{24}$" class="form-control" name="id" placeholder="ID">
 						<button class="btn btn-outline-secondary" type="button" onclick="IdInput.removeIdInput(this);">
 							`+Icons.remove+`
 						</button>
 					</div>`);
 		}
 	}
-
 
 	static addNewIdInput(buttonJs, idToAdd = null) {
 		console.log("Adding new id input: ", buttonJs, idToAdd);
@@ -33,7 +32,7 @@ export class IdInput extends PageUtility {
 		let newInput = IdInput.Input.newIdInput();
 
 		if(idToAdd){
-			newInput.val(idToAdd);
+			newInput.find("input").val(idToAdd);
 		}
 		idListContainer.append(newInput);
 	}

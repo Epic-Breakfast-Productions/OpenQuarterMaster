@@ -18,7 +18,7 @@ public interface ImageSearchPluginClient {
 	@Path("/{oqmDbIdOrName}/imageSearch")
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
 	@Produces(MediaType.APPLICATION_JSON)
-	Uni<ArrayNode> search(
+	Uni<ObjectNode> search(
 		@HeaderParam(Constants.AUTH_HEADER_NAME) String token,
 		@PathParam("oqmDbIdOrName") String oqmDbIdOrName,
 		@BeanParam ImageSearch search

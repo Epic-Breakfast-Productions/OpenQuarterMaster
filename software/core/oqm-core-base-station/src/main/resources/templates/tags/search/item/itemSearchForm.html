@@ -51,8 +51,18 @@
 				Search with an Image
 			</p>
 
-			{#inputs/fileInput id=str:concat(id, 'ImageSearchFileInput') accept='image/*' /}
+			<form class="imageSearchPluginSearchForm" onsubmit="PluginImageSearch.handleSearchSubmit(event);">
+				{#inputs/fileInput id=str:concat(id, 'ImageSearchFileInput') accept='image/*' required=true /}
 
+				<div class="d-grid gap-2">
+					<button class="btn btn-outline-success" type="submit">
+						{#icons/search /} Search
+					</button>
+				</div>
+				<div class="alert alert-warning mt-3 notFoundDisplay" style="display: none" role="alert">
+					No results found!
+				</div>
+			</form>
 		</div>
 	</div>
 	{/if}
