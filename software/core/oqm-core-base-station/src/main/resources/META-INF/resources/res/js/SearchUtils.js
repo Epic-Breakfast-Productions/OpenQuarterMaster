@@ -1,5 +1,6 @@
 import {DselectUtils} from "./DselectUtils.js";
 import {PageUtility} from "./utilClasses/PageUtility.js";
+import {IdInput} from "./input/IdInput.js";
 
 export class SearchUtils extends PageUtility {
 	static mainPageSearch = $('#mainPageSearch');

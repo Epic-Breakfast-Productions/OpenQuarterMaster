@@ -13,9 +13,17 @@ Ingests:
     <div class="row">
         {#insert inputs}<!-- No additional inputs -->{/}
 		<div class="mb-3 col col-2">
-			<label for="{id}-objectIdInput" class="form-label">ID</label>
-			<input type="text" pattern="^[a-fA-F\d]\{24}$" class="form-control" name="id" id="{id}-objectIdInput" aria-describedby="{id}-objectIdInputHelp" placeholder="ID">
-			<div id="{id}-objectIdInputHelp" class="form-text">Search by exact ID.</div>
+			<label for="{id}-objectIdInput" class="form-label mb-0">ID(s)</label>
+			<div id="{id}-objectIdInputHelp" class="form-text mt-0">Search by exact ID.</div>
+			<div class="objectIdSearchFormInput">
+				<div class="objectIdSearchIds"></div>
+				<div class="d-grid gap-2">
+					<button class="btn btn-outline-success btn-sm" type="button" title="Add ID" onclick="IdInput.addNewIdInput(event.target);">
+						{#icons/add /}
+					</button>
+				</div>
+			</div>
+
 		</div>
         {#if showKeywords?? && showKeywords == true}
         <div class="col">
