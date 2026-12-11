@@ -164,6 +164,11 @@ export class FileInput extends PageUtility {
 		// Paste (works anywhere on the page)
 		document.addEventListener('paste', e => {
 			let inputs = $(".fileInput:visible");
+
+			if(inputs.length <= 0){
+				return;
+			}
+
 			for (const clipboardItem of e.clipboardData.items) {
 				if(clipboardItem.kind !== "file") {
 					continue;
@@ -177,7 +182,6 @@ export class FileInput extends PageUtility {
 				inputs.each(function (i, curFileInputJs){
 					FileInput.Input.addFile($(curFileInputJs), file);
 				});
-
 			}
 		});
 
