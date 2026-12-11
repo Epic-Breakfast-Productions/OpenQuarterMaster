@@ -56,6 +56,58 @@ export class FileInput extends PageUtility {
 			});
 		}
 
+		static isValidFileForInput(inputJq, file){
+			let fileInputJq = FileInput.Input.getFileInput(inputJq);
+
+			const acceptStr = fileInputJq[0].accept;
+
+			if(acceptStr === "*/*"){
+				return true;
+			}
+
+			let typeToMatch = file.type;
+			let acceptParts = acceptStr.split(",")
+				.map((type) => type.trim().toLowerCase())
+				.filter(Boolean);
+			let allowed = false;
+
+			acceptParts.forEach(acceptPart => {
+				if(allowed){
+					return;
+				}
+				if(typeToMatch === acceptPart){
+					allowed = true;
+					return;
+				}
+
+				if(acceptPart.startsWith(".")){
+					if(file.fileName.endsWith(acceptPart)){
+						allowed = true;
+						return;
+					}
+				}
+
+				if(!acceptPart.includes("*")){
+					return;
+				}
+
+				let sansStar = acceptPart.replaceAll("*", "");
+
+				if(typeToMatch.startsWith(sansStar)){
+					allowed = true;
+					return;
+				}
+			});
+
+			return allowed;
+		}
+
+		static _addIfValid(inputJq, dataTransfer, file){
+			if(FileInput.Input.isValidFileForInput(inputJq, file)){
+				dataTransfer.items.add(file);
+			}
+		}
+
 		/**
 		 *
 		 * @param inputJq
@@ -74,16 +126,16 @@ export class FileInput extends PageUtility {
 
 				if (file instanceof FileList) {
 					file.forEach(curNewFile => {
-						newDt.items.add(curNewFile);
+						FileInput.Input._addIfValid(inputJq, newDt, curNewFile);
 					})
 				} else {
-					newDt.items.add(file);
+					FileInput.Input._addIfValid(inputJq, newDt, file);
 				}
 			} else {//just use one
 				if (file instanceof FileList) {
-					newDt.items.add(file[0]);
+					FileInput.Input._addIfValid(inputJq, newDt, file[0]);
 				} else {
-					newDt.items.add(file);
+					FileInput.Input._addIfValid(inputJq, newDt, file);
 				}
 			}
 
