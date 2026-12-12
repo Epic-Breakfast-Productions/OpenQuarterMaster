@@ -106,5 +106,21 @@ smallrye:
         log:
             level: DEBUG
 "%test":
+    quarkus:
+        oidc:
+            client-id: oqm-app
+            credentials:
+                secret: "alert-messenger-test-secret"
+        mailer:
+            mock: true
     service:
         encryption-secret: "****************"
+    oqm:
+        core:
+            api:
+                baseUri: "http://localhost:${oqm.core.api.devservices.port:8123}"
+    mp:
+        messaging:
+            incoming:
+                oqm-core-all-events:
+                    enabled: false

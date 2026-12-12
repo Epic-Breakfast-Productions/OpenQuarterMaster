@@ -1,0 +1,66 @@
+{
+  "realm": "oqm",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "inventoryAdmin" },
+      { "name": "inventoryEdit" },
+      { "name": "inventoryView" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "oqm-app",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "alert-messenger-test-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "upn",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "claim.name": "upn",
+            "jsonType.label": "String",
+            "user.attribute": "username"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-oqm-app",
+      "enabled": true,
+      "serviceAccountClientId": "oqm-app",
+      "realmRoles": ["inventoryAdmin", "inventoryEdit", "inventoryView"]
+    },
+    {
+      "username": "other-user",
+      "enabled": true,
+      "firstName": "Other",
+      "lastName": "User",
+      "email": "other-user@example.com",
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "alert-messenger-test-user", "temporary": false }
+      ],
+      "realmRoles": ["inventoryView"]
+    }
+  ]
+}
