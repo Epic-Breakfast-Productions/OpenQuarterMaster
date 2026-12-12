@@ -12,8 +12,6 @@ import tech.ebp.oqm.plugin.alertMessenger.throttle.EventMetrics;
 import tech.ebp.oqm.plugin.alertMessenger.utils.ConnectionType;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @ApplicationScoped

@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -127,6 +126,7 @@ class AlertHandlerTest {
 
 		alertHandler.sendAlert(message("differentDatabase", ObjectType.Image, EventType.CREATE));
 
+		verify(userPreferencesService, never()).getConnectionDetails(any());
 		verify(sender, never()).send(any(), any());
 		verifyNoInteractions(throttleService, connectionDetailsService);
 	}
@@ -139,6 +139,7 @@ class AlertHandlerTest {
 
 		alertHandler.sendAlert(message("database", ObjectType.Image, EventType.UPDATE));
 
+		verify(userPreferencesService, never()).getConnectionDetails(any());
 		verify(sender, never()).send(any(), any());
 		verifyNoInteractions(throttleService, connectionDetailsService);
 	}
@@ -151,6 +152,7 @@ class AlertHandlerTest {
 
 		alertHandler.sendAlert(message("database", ObjectType.InventoryItem, EventType.CREATE));
 
+		verify(userPreferencesService, never()).getConnectionDetails(any());
 		verify(sender, never()).send(any(), any());
 		verifyNoInteractions(throttleService, connectionDetailsService);
 	}

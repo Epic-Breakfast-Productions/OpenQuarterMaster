@@ -106,6 +106,7 @@ public class EncryptionKeyStartupCheck {
 						return;
 					}
 					connectionDetailsService.migrateConnections(old);
+					encryptionKeyState.markValid();
 				}
 			}
 			default -> {
