@@ -118,7 +118,8 @@
 	import { ItemStoredSearchSelect } from '{rootPrefix}/res/js/obj/itemStored/ItemStoredSearchSelect.js';
 	import { StoredView } from '{rootPrefix}/res/js/obj/itemStored/StoredView.js';
 	import { ItemCheckoutSearchSelect } from '{rootPrefix}/res/js/obj/itemCheckout/ItemCheckoutSearchSelect.js';
-	import { ExtItemSearch } from '{rootPrefix}/res/js/item/ExtItemSearch.js';
+	import { ExtItemSearch } from '{rootPrefix}/res/js/plugins/extItemSearch/ExtItemSearch.js';
+	import { PluginImageSearch } from '{rootPrefix}/res/js/plugins/imageSearch/PluginImageSearch.js';
 	import { ItemCategoryInput } from '{rootPrefix}/res/js/obj/itemCategory/ItemCategoryInput.js';
 
 	SearchUtils.init();
@@ -138,6 +139,7 @@
 	ItemStoredTransaction.init();
 	ItemStoredSearchSelect.init();
 	ExtItemSearch.init();
+	PluginImageSearch.init();
 	ItemCategoryInput.init();
 	HistorySearchUtils.init();
 

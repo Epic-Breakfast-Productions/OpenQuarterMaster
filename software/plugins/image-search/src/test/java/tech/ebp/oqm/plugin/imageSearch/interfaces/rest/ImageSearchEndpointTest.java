@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -105,6 +106,127 @@ class ImageSearchEndpointTest extends RunningServerTest {
 			.statusCode(400)
 			.body(Matchers.equalTo(BAD_IMAGE_MESSAGE));
 	}
+
+	@Test
+	public void testSearchEndpointInvalidDatabase() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.pathParam("oqmDbIdOrName", "foo")
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
+	@Test
+	public void testSearchEndpointInvalidMaxItemResultsNaN() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.formParam("maxItemResults", testImage.getFileName().toString())
+			.pathParam("oqmDbIdOrName", getTestDb())
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
+	@Test
+	public void testSearchEndpointInvalidMaxItemResultsLt1() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.formParam("maxItemResults", "0")
+			.pathParam("oqmDbIdOrName", getTestDb())
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
+
+	@Test
+	public void testSearchEndpointInvalidMaxImagesPerItemResultsNaN() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.formParam("maxImagesPerItem", testImage.getFileName().toString())
+			.pathParam("oqmDbIdOrName", getTestDb())
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
+	@Test
+	public void testSearchEndpointInvalidMaxImagesPerItemResultsLt1() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.formParam("maxImagesPerItem", "0")
+			.pathParam("oqmDbIdOrName", getTestDb())
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
+	@Test
+	public void testSearchEndpointInvalidMatchScoreThresholdNaN() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.formParam("matchScoreThreshold", testImage.getFileName().toString())
+			.pathParam("oqmDbIdOrName", getTestDb())
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
+	@Test
+	public void testSearchEndpointInvalidMatchScoreThresholdLt0() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.formParam("matchScoreThreshold", "-1")
+			.pathParam("oqmDbIdOrName", getTestDb())
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
+	@Test
+	public void testSearchEndpointInvalidMatchScoreThresholdLt100() throws IOException {
+		Path testImage = validTestImagesStream().getFirst();
+		given()
+			.when()
+			.auth().oauth2(TestAuthHelper.getAuthToken())
+			.multiPart("file", testImage.getFileName().toString(), Files.newInputStream(testImage))
+			.formParam("fileName", testImage.getFileName().toString())
+			.formParam("matchScoreThreshold", "101")
+			.pathParam("oqmDbIdOrName", getTestDb())
+			.post()
+			.then()
+			.statusCode(400);
+	}
+
 
 //	@Test
 //	public void testSearchEndpointMulti(){

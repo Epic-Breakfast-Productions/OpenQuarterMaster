@@ -8,7 +8,7 @@ import {PageMessageUtils} from "../../PageMessageUtils.js";
 import {Pricing} from "../../Pricing.js";
 import {MarkdownUtils} from "../../MarkdownUtils.js";
 import {Identifiers} from "../../Identifiers.js";
-import {ExtItemSearch} from "../../item/ExtItemSearch.js";
+import {ExtItemSearch} from "../../plugins/extItemSearch/ExtItemSearch.js";
 import {IdGeneratorSearchSelect} from "../idGenerator/IdGeneratorSearchSelect.js";
 import {DselectUtils} from "../../DselectUtils.js";
 import {ModalUtils} from "../../ModalUtils.js";
