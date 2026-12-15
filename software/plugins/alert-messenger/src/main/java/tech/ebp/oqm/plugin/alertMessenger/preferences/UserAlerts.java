@@ -16,7 +16,7 @@ import java.util.Set;
 @Getter
 @Setter
 @MongoEntity(collection = "userNotificationConfigurations")
-public class UserPreferences extends PanacheMongoEntity {
+public class UserAlerts extends PanacheMongoEntity {
 
     public String userId;
 

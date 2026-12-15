@@ -14,7 +14,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventType;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.ObjectType;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferences;
+import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlerts;
 import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferencesService;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.EventMetrics;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.ThrottleService;
@@ -68,8 +68,8 @@ class AlertHandlerTest {
 			JsonNodeFactory.instance.objectNode());
 	}
 
-	private UserPreferences preference() {
-		UserPreferences preferences = new UserPreferences();
+	private UserAlerts preference() {
+		UserAlerts preferences = new UserAlerts();
 		preferences.setEnabled(true);
 		preferences.setDatabaseId("database");
 		preferences.setObjectTypes(Set.of(ObjectType.Image));
@@ -78,8 +78,8 @@ class AlertHandlerTest {
 		return preferences;
 	}
 
-	private UserPreferences throttlePreference() {
-		UserPreferences preferences = preference();
+	private UserAlerts throttlePreference() {
+		UserAlerts preferences = preference();
 		preferences.setThrottleTime(Duration.ofMinutes(5));
 		return preferences;
 	}
@@ -89,7 +89,7 @@ class AlertHandlerTest {
 	void sendAlert(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
 		List<ConnectionDetails> connections = List.of(connectionOf(type), connectionOf(type), connectionOf(type));
-		UserPreferences preferences = preference();
+		UserAlerts preferences = preference();
 		when(userPreferencesService.getEnabled()).thenReturn(List.of(preferences).iterator());
 		when(userPreferencesService.getConnectionDetails(preferences)).thenReturn(connections);
 		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
@@ -107,7 +107,7 @@ class AlertHandlerTest {
 	void sendAlertSenderThrowsSavesError(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
 		ConnectionDetails connection = connectionOf(type);
-		UserPreferences preferences = preference();
+		UserAlerts preferences = preference();
 		when(userPreferencesService.getEnabled()).thenReturn(List.of(preferences).iterator());
 		when(userPreferencesService.getConnectionDetails(preferences)).thenReturn(List.of(connection));
 		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
@@ -161,8 +161,8 @@ class AlertHandlerTest {
 	@EnumSource(ConnectionType.class)
 	void sendAlertThrottlesPreferencesWithThrottleSet(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
-		UserPreferences throttled = throttlePreference();
-		UserPreferences normal = preference();
+		UserAlerts throttled = throttlePreference();
+		UserAlerts normal = preference();
 		ConnectionDetails connection = connectionOf(type);
 		when(userPreferencesService.getEnabled()).thenReturn(List.of(throttled, normal).iterator());
 		when(userPreferencesService.getConnectionDetails(normal)).thenReturn(List.of(connection));

@@ -36,7 +36,7 @@ public class UserPreferencesInterface {
     OqmCoreApiClientService coreApiClient;
 
     @GET
-    public List<UserPreferences> get(
+    public List<UserAlerts> get(
         @QueryParam("page") @DefaultValue("0") int page,
         @QueryParam("size") @DefaultValue("20") int size, @Context HttpHeaders headers) {
         return service.getForUser(currentUserId(headers), page, size);
@@ -45,7 +45,7 @@ public class UserPreferencesInterface {
     @GET
     @Path("/admin")
     @RolesAllowed({"inventoryAdmin"})
-    public List<UserPreferences> getAllForAdmin(
+    public List<UserAlerts> getAllForAdmin(
         @QueryParam("page") @DefaultValue("0") int page,
         @QueryParam("size") @DefaultValue("20") int size) {
         return service.getAll(page, size);
@@ -53,18 +53,18 @@ public class UserPreferencesInterface {
 
     @GET
     @Path("/{id}")
-    public UserPreferences get(@PathParam("id") String id, @Context HttpHeaders headers) {
+    public UserAlerts get(@PathParam("id") String id, @Context HttpHeaders headers) {
         return service.get(id, currentUserId(headers));
     }
 
     @POST
-    public UserPreferences create(@Valid UserPreferences request, @Context HttpHeaders headers) {
+    public UserAlerts create(@Valid UserAlerts request, @Context HttpHeaders headers) {
         return service.create(request, currentUserId(headers));
     }
 
     @PUT
     @Path("/{id}")
-    public UserPreferences update(@PathParam("id") String id, @Valid UserPreferences request, @Context HttpHeaders headers) {
+    public UserAlerts update(@PathParam("id") String id, @Valid UserAlerts request, @Context HttpHeaders headers) {
         return service.update(request, id, currentUserId(headers));
     }
 

@@ -22,29 +22,29 @@ public class UserPreferencesService {
     @Inject
     ConnectionDetailsService connectionDetailsService;
 
-    public List<UserPreferences> getForUser(String userId, int pageIndex, int pageSize) {
+    public List<UserAlerts> getForUser(String userId, int pageIndex, int pageSize) {
         return this.repository.findAllPagedByUserId(userId, pageIndex, pageSize).list();
     }
 
-    public List<UserPreferences> getAll(int pageIndex, int pageSize) {
+    public List<UserAlerts> getAll(int pageIndex, int pageSize) {
         return this.repository.findAllPaged(pageIndex, pageSize).list();
     }
 
-    public Iterator<UserPreferences> getEnabled() {
+    public Iterator<UserAlerts> getEnabled() {
         return this.repository.getEnabled();
     }
 
-    public UserPreferences get(String id, String userId) {
+    public UserAlerts get(String id, String userId) {
         return repository.findByObjectIdAndUserId(id, userId)
             .orElseThrow(() -> new RuntimeException("User preferences not found"));
     }
 
-    public UserPreferences get(ObjectId id) {
+    public UserAlerts get(ObjectId id) {
         return repository.findByObjectId(id)
             .orElseThrow(() -> new NotFoundException("User preferences not found"));
     }
 
-    public UserPreferences create(UserPreferences entity, String id) {
+    public UserAlerts create(UserAlerts entity, String id) {
         entity.userId = id;
         if (entity.connectionDetailIds == null) {
             throw new IllegalArgumentException("Connection detail IDs cannot be null");
@@ -56,10 +56,10 @@ public class UserPreferencesService {
         return entity;
     }
 
-    public UserPreferences update(UserPreferences request, String id, String userId) {
+    public UserAlerts update(UserAlerts request, String id, String userId) {
         this.validateThrottleTime(request.throttleTime);
 
-        UserPreferences entity = this.get(id, userId);
+        UserAlerts entity = this.get(id, userId);
         entity.name = request.name;
         entity.description = request.description;
         entity.enabled = request.enabled;
@@ -78,7 +78,7 @@ public class UserPreferencesService {
         return entity;
     }
 
-    public List<ConnectionDetails> getConnectionDetails(UserPreferences preferences) {
+    public List<ConnectionDetails> getConnectionDetails(UserAlerts preferences) {
         return connectionDetailsService.getByIds(preferences.connectionDetailIds == null ? List.of() : preferences.connectionDetailIds);
     }
 

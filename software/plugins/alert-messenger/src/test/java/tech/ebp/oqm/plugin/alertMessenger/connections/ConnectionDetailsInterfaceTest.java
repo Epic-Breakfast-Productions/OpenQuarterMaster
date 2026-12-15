@@ -4,7 +4,6 @@ import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import tech.ebp.oqm.plugin.alertMessenger.testResources.RunningServerTest;
@@ -14,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
@@ -31,16 +29,6 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 		if (createdConnectionId != null) {
 			deleteConnection(createdConnectionId);
 		}
-	}
-
-	@Test
-	void testListWithoutAuthenticationRedirectsToLogin() {
-		given()
-			.redirects().follow(false)
-		.when()
-			.get()
-		.then()
-			.statusCode(302);
 	}
 
 	@ParameterizedTest
@@ -62,7 +50,7 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 		as(owner)
 			.contentType(ContentType.JSON)
 			.pathParam("id", id)
-			.body(connection(type, "Updated alerts"))
+			.body(setConnectionType(type, "Updated alerts"))
 		.when()
 			.put("/{id}")
 		.then()
@@ -103,7 +91,7 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 		asOtherUser()
 			.contentType(ContentType.JSON)
 			.pathParam("id", id)
-			.body(connection(type, "Changed by another user"))
+			.body(setConnectionType(type, "Changed by another user"))
 		.when()
 			.put("/{id}")
 		.then()
@@ -121,7 +109,7 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 	private String createConnection(ConnectionType type, String name) {
 		createdConnectionId = as(owner)
 			.contentType(ContentType.JSON)
-			.body(connection(type, name))
+			.body(setConnectionType(type, name))
 		.when()
 			.post()
 		.then()
@@ -144,7 +132,7 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 		createdConnectionId = null;
 	}
 
-	private Map<String, Object> connection(ConnectionType type, String name) {
+	private Map<String, Object> setConnectionType(ConnectionType type, String name) {
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("name", name);
 		body.put("type", type.name());

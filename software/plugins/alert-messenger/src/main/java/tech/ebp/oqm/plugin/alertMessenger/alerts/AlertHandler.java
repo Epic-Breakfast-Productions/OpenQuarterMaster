@@ -9,7 +9,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventNotificationWrap
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.HistoryEventFilter;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferences;
+import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlerts;
 import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferencesService;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.EventMetrics;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.ThrottleService;
@@ -56,7 +56,7 @@ public class AlertHandler {
         log.debug("Initialized alert senders: {}", alertSenders.keySet());
     }
 
-    private static boolean filterEvent(EventNotificationWrapper message, UserPreferences preferences) {
+    private static boolean filterEvent(EventNotificationWrapper message, UserAlerts preferences) {
         return HistoryEventFilter.filter(message, HistoryEventFilter.FilterOptions.builder()
             .objectType(preferences.objectTypes)
             .eventType(preferences.eventTypes)
@@ -65,9 +65,9 @@ public class AlertHandler {
     }
 
     public void sendAlert(EventNotificationWrapper message) {
-        Iterator<UserPreferences> iterator = userPreferencesService.getEnabled();
+        Iterator<UserAlerts> iterator = userPreferencesService.getEnabled();
         while (iterator.hasNext()) {
-            UserPreferences preferences = iterator.next();
+            UserAlerts preferences = iterator.next();
             if (filterEvent(message, preferences)) {
                 if (!preferences.isThrottleSet()) {
                     for (ConnectionDetails connectionDetails : userPreferencesService.getConnectionDetails(preferences)) {
