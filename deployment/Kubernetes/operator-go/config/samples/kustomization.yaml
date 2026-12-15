@@ -1,0 +1,4 @@
+## Append samples of your project ##
+resources:
+- quartermaster_v1alpha1_quartermaster.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

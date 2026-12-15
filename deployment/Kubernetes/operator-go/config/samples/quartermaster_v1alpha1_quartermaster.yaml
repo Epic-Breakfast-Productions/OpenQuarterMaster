@@ -1,0 +1,9 @@
+apiVersion: quartermaster.oqm.ebp.tech/v1alpha1
+kind: QuarterMaster
+metadata:
+  labels:
+    app.kubernetes.io/name: oqm-k8s-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: quartermaster-sample
+spec:
+  # TODO(user): Add fields here
