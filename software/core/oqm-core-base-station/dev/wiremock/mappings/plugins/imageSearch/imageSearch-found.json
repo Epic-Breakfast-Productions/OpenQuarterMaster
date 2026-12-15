@@ -1,0 +1,77 @@
+{
+	"request": {
+		"urlPathTemplate": "/plugin/imageSearch/api/v1/{oqmDbIdOrName}/imageSearch",
+		"method": "POST",
+		"pathParameters": {
+			"oqmDbIdOrName": {
+				"anything": "true"
+			}
+		},
+		"headers": {
+			"Content-Type": {
+				"contains": "multipart/form-data"
+			}
+		},
+		"multipartPatterns": [
+			{
+				"matchingType": "ANY",
+				"headers": {
+					"Content-Disposition": {
+						"contains": "name=\"file\""
+					}
+				},
+				"bodyPatterns": [
+					{
+						"anything": "true"
+					}
+				]
+			}
+		]
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"Content-Type": "application/json"
+		},
+		"delayDistribution": {
+			"type": "lognormal",
+			"median": 3000,
+			"sigma": 0.4
+		},
+		"jsonBody": {
+			"results": [
+				{
+					"itemId": "6b11d43c08f8865af8421db9",
+					"images": [
+						{
+							"model": "RESNET_v2",
+							"imageId": "6b11d43c08f8865af8421db5",
+							"imageRevision": 1,
+							"score": 0.9828585251277502
+						}
+					],
+					"avgScore": 0.9828585251277502,
+					"maxScore": 0.9828585251277502,
+					"minScore": 0.9828585251277502,
+					"numResults": 1
+				}
+			],
+
+			"scoreThreshold": 0.75,
+			"numItemResultsMax": 10,
+			"numImagesPerItemMax": 5,
+
+			"numItemResultsTotal": 1,
+			"numImageResultsTotal": 1,
+			"numImageResults": 1,
+			"numItems": 1,
+			"avgScore": 0.9828585251277502,
+			"maxScore": 0.9828585251277502,
+			"minScore": 0.9828585251277502
+		}
+	}
+}
+
+
+
+

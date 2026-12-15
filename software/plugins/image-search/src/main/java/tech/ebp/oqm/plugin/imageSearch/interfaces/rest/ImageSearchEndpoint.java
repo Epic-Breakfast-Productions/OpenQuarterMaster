@@ -3,6 +3,7 @@ package tech.ebp.oqm.plugin.imageSearch.interfaces.rest;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -32,18 +33,11 @@ public class ImageSearchEndpoint {
 	@POST
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
 	@Produces(APPLICATION_JSON)
-	public Response search(
-		@BeanParam ImageSearch query
-	) throws IOException {
+	public Response search(@Valid @BeanParam ImageSearch query) throws IOException {
 		try {
-			return Response.ok(
-					this.imageSearchService.search(query)
-				)
-				.build();
+			return Response.ok(this.imageSearchService.search(query)).build();
 		} catch (ResnetFeatureVectorGenerationFailedException e) {
-			return Response.status(Response.Status.BAD_REQUEST)
-				.entity(BAD_IMAGE_MESSAGE)
-				.build();
+			return Response.status(Response.Status.BAD_REQUEST).entity(BAD_IMAGE_MESSAGE).build();
 		}
 	}
 }

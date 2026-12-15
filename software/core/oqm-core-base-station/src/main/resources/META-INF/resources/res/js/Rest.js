@@ -6,6 +6,7 @@ export class Rest {
 	static webroot = Constants.rootPrefix;
 	static apiRoot = Constants.rootPrefix + "/api";
 	static passRoot = Constants.rootPrefix + "/api/passthrough";
+	static pluginRoot = Constants.rootPrefix + "/api/passthrough/plugin";
 	static componentRoot = Constants.rootPrefix + "/api/pageComponents";
 	static csrfHeader = null;
 	static csrfToken = null;

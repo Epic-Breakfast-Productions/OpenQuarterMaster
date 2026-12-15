@@ -1,0 +1,22 @@
+{
+	"request": {
+		"urlPathPattern": "/plugin/imageSearch/api/v1/status",
+		"method": "GET"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"Content-Type": "application/json"
+		},
+		"delayDistribution": {
+			"type": "lognormal",
+			"median": 20,
+			"sigma": 0.4
+		},
+		"body": "{ \"processing\": {{pickRandom true false}} }"
+	}
+}
+
+
+
+

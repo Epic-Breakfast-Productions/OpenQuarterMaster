@@ -1,4 +1,4 @@
-package tech.ebp.oqm.core.baseStation.service;
+package tech.ebp.oqm.core.baseStation.service.plugin.extItemSearch;
 
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -13,13 +13,13 @@ import tech.ebp.oqm.core.baseStation.interfaces.rest.passthrough.plugins.externa
 
 @Path("/api/v1")
 @RegisterRestClient(configKey = "externalItemSearch")
-public interface ExternalItemSearchClient {
-	
+public interface ExternalItemSearchPluginClient {
+
 	@GET
 	@Path("/info/providers")
 	@Produces(MediaType.APPLICATION_JSON)
 	Uni<ArrayNode> allProviderInfo();
-	
+
 	@GET
 	@Path("/info/methods")
 	@Produces(MediaType.APPLICATION_JSON)
