@@ -32,6 +32,7 @@
 | Service                                                         | Status                                                                                                                                        |
 |-----------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | [External Item Search](./software/plugins/external-item-search) | ![External Item Search](https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/actions/workflows/plugin-extItemSearch.yml/badge.svg) |
+| [Image Search](./software/plugins/image-search) | ![Image Search](https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/actions/workflows/plugin-imageSearch.yml/badge.svg) |
 | [Storagotchi](./software/plugins/storagotchi)                   | ![Storagotchi](https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/actions/workflows/plugin-storagotchi.yml/badge.svg)            |
 
 </details>

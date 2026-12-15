@@ -39,9 +39,9 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 public abstract class MongoHistoriedFileService<T extends FileMainObject, U extends FileUploadBody, S extends FileSearchObject<T>, G extends MainObject & FileGet>
 	extends MongoFileService<T, S, CollectionStats, G> {
-	
+
 	public static final String NULL_USER_EXCEPT_MESSAGE = "User must exist to perform action.";
-	
+
 	/**
 	 * TODO:: check if real user. Get userService in constructor?
 	 * TODO:: real exception
@@ -54,16 +54,16 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 		}
 		//TODO:: check has id
 	}
-	
+
 	@Getter
 	protected final boolean allowNullEntityForCreate;
-	
+
 	@Getter
 	private MongoHistoriedObjectService<T, S, CollectionStats> fileObjectService = null;
-	
+
 	@Getter
 	protected Set<String> allowedMimeTypes = new HashSet<>();
-	
+
 	public MongoHistoriedFileService(
 		Class<T> clazz,
 		String objectName,
@@ -72,7 +72,7 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 		super(clazz, objectName);
 		this.allowNullEntityForCreate = allowNullEntityForCreate;
 	}
-	
+
 	@PostConstruct
 	public void setup() {
 		this.fileObjectService = new FileObjectService<>(
@@ -86,31 +86,31 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 		);
 		this.fileObjectService.setup();
 	}
-	
+
 	@Override
 	public CollectionStats getStats(String dbIdOrName) {
 		//TODO:: this should be checked
 		return this.getFileObjectService().getStats(dbIdOrName);
 	}
-	
+
 	public void assertValidMimeType(FileMetadata fileMetadata) {
 		if (!this.getAllowedMimeTypes().isEmpty() && !this.getAllowedMimeTypes().contains(fileMetadata.getMimeType())) {
 			throw new IllegalArgumentException("File with type not allowed given: " + fileMetadata.getMimeType());
 		}
 	}
-	
+
 	public T add(String dbIdOrName, ClientSession clientSession, T fileObject, File file, String fileName, InteractingEntity interactingEntity) throws IOException {
 		FileMetadata fileMetadata = new FileMetadata(file);
 		fileMetadata.setOrigName(FilenameUtils.getName(fileName));
 		fileObject.setFileName(fileName);
-		
+
 		this.assertValidMimeType(fileMetadata);
-		
+
 		try (
 			InputStream is = new FileInputStream(file)
 		) {
 			GridFSBucket bucket = this.getGridFSBucket(dbIdOrName);
-			
+
 			boolean sessionGiven = clientSession != null;
 			try (
 				ClientSession session = (sessionGiven ? null : this.getNewClientSession(true));
@@ -118,66 +118,70 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 				if (!sessionGiven) {
 					clientSession = session;
 				}
-				
-				this.getFileObjectService().add(dbIdOrName, clientSession, fileObject, interactingEntity);
-				
+
+				if(fileObject.getId() == null){
+					fileObject.setId(ObjectId.get());
+				}
+
 				GridFSUploadOptions ops = this.getUploadOps(fileMetadata);
-				
-				this.getFileObjectService().update(dbIdOrName, clientSession, fileObject, false);
 				bucket.uploadFromStream(clientSession, fileObject.getGridfsFileName(), is, ops);
-				
+
+				this.getFileObjectService().add(dbIdOrName, clientSession, fileObject, interactingEntity);
+
+//				this.getFileObjectService().update(dbIdOrName, clientSession, fileObject, false);
+
 				if (!sessionGiven) {
 					clientSession.commitTransaction();
 				}
 			}
-			
+
 			return fileObject;
 		}
 	}
-	
+
 	public T add(String dbIdOrName, ClientSession clientSession, T fileObject, File file, InteractingEntity interactingEntity) throws IOException {
 		return this.add(dbIdOrName, clientSession, fileObject, file, file.getName(), interactingEntity);
 	}
-	
+
 	public T add(String dbIdOrName, ClientSession clientSession, T fileObject, U uploadBody, InteractingEntity interactingEntity) throws IOException {
 		File tempFile = this.getTempFileService().getTempFile(
 			FilenameUtils.removeExtension(uploadBody.fileName),
 			FilenameUtils.getExtension(uploadBody.fileName),
 			"uploads"
 		);
-		
+
 		FileUtils.copyInputStreamToFile(uploadBody.file, tempFile);
-		
+
 		T newObj = this.add(dbIdOrName, clientSession, fileObject, tempFile, uploadBody.fileName, interactingEntity);
-		
+
 		if (!tempFile.delete()) {
 			log.warn("Failed to delete temporary upload file: {}", tempFile);
 		}
-		
+
 		return newObj;
 	}
-	
+
 	public T add(String dbIdOrName, T fileObject, U uploadBody, InteractingEntity interactingEntity) throws IOException {
 		return this.add(dbIdOrName, null, fileObject, uploadBody, interactingEntity);
 	}
-	
+
 	public T add(String dbIdOrName, T fileObject, File file, InteractingEntity interactingEntity) throws IOException {
 		return this.add(dbIdOrName, null, fileObject, file, interactingEntity);
 	}
-	
+
 	public int updateFile(String dbIdOrName, ClientSession clientSession, ObjectId id, File file, InteractingEntity interactingEntity) throws IOException {
 		FileMetadata fileMetadata = new FileMetadata(file);
-		
+
 		try (
 			InputStream is = new FileInputStream(file)
 		) {
 			T object = this.getFileObjectService().get(dbIdOrName, id);
 			object.setFileName(fileMetadata.getOrigName());
 			GridFSBucket bucket = this.getGridFSBucket(dbIdOrName);
-			
+
 			GridFSUploadOptions ops = this.getUploadOps(fileMetadata);
 			String filename = object.getGridfsFileName();
-			
+
 			//TODO:: improve flow of handling client session
 			//TODO:: use new update obj for file updates
 			boolean sessionGiven = clientSession != null;
@@ -197,11 +201,11 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 			}
 		}
 	}
-	
+
 	public int updateFile(String dbIdOrName, ObjectId id, File file, InteractingEntity interactingEntity) throws IOException {
 		return this.updateFile(dbIdOrName, null, id, file, interactingEntity);
 	}
-	
+
 	public int updateFile(String dbIdOrName, ClientSession clientSession, ObjectId id, U uploadBody, InteractingEntity interactingEntity) throws IOException {
 		File tempFile = this.getTempFileService().getTempFile(
 			FilenameUtils.removeExtension(uploadBody.fileName),
@@ -209,16 +213,16 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 			"uploads"
 		);
 		FileUtils.copyInputStreamToFile(uploadBody.file, tempFile);
-		
+
 		int output = this.updateFile(dbIdOrName, clientSession, id, tempFile, interactingEntity);
-		
+
 		if (!tempFile.delete()) {
 			log.warn("Failed to delete temporary upload file: {}", tempFile);
 		}
-		
+
 		return output;
 	}
-	
+
 	public long removeAll(String dbIdOrName, ClientSession clientSession, InteractingEntity entity) {
 		AtomicLong numRemoved = new AtomicLong();
 		boolean sessionGiven = clientSession != null;
@@ -242,18 +246,18 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 				innerSession.commitTransaction();
 			}
 		}
-		
+
 		return numRemoved.get();
 	}
-	
+
 	public G removeFile(String dbIdOrName, ClientSession cs, ObjectId objectId, InteractingEntity entity) {
 		//TODO:: this with cs
 		T toRemove = this.getFileObjectService().get(dbIdOrName, cs, objectId);
 		G output = this.getObjGet(dbIdOrName, objectId);
-		
+
 		this.assertNotReferenced(dbIdOrName, cs, (T) toRemove);
 		GridFSBucket bucket = this.getGridFSBucket(dbIdOrName);
-		
+
 		//TODO:: ensure noting is referencing the file
 		if (cs == null) {
 			try (ClientSession clientSession = this.getNewClientSession(true)) {
@@ -273,7 +277,7 @@ public abstract class MongoHistoriedFileService<T extends FileMainObject, U exte
 			);
 			this.getFileObjectService().remove(dbIdOrName, cs, toRemove.getId(), entity);
 		}
-		
+
 		return output;
 	}
 }

@@ -1,5 +1,19 @@
 # Image Search Plugin
 
+![Image Search Plugin](https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/actions/workflows/plugin-imageSearch.yml/badge.svg)
+![Docker Image Version](https://img.shields.io/docker/v/ebprod/oqm-plugin-image_search?label=Docker%20Image)
+<a href="https://docs.openquartermaster.com/components/software/plugin/ImageSearch/" target="_blank">![Documentation](https://img.shields.io/badge/Documentation-green?logo=bookstack&logoColor=white)</a>
+
+This is a plugin to handle searching your OQM database with an image.
+
+## LATER TODO
+
+- [ ] UI?
+- [ ] Multithreaded synchronization
+- [ ] Multithreaded search
+- [ ] "only process / do latest revision" config flag
+- [ ] Enable/ disable models from config (when we have additional models)
+
 This plugin is intended to provide image-based searches of items.
 
 Use case is to take a picure of something, and then identify which items in the database it could be based on that image.

@@ -20,7 +20,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.eclipse.microprofile.openapi.annotations.tags.Tags;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.core.baseStation.interfaces.rest.passthrough.PassthroughProvider;
-import tech.ebp.oqm.core.baseStation.service.ExternalItemSearchClient;
+import tech.ebp.oqm.core.baseStation.service.plugin.extItemSearch.ExternalItemSearchPluginClient;
 
 import java.util.List;
 
@@ -30,43 +30,43 @@ import java.util.List;
 @Authenticated
 @RequestScoped
 public class ItemLookupRestInterface extends PassthroughProvider {
-	
+
 	@RestClient
-	ExternalItemSearchClient externalItemSearchClient;
-	
+	ExternalItemSearchPluginClient externalItemSearchPluginClient;
+
 	@GET
 	@Path("/search")
 	@Produces(MediaType.APPLICATION_JSON)
 	public Uni<Response> search(@BeanParam ItemLookupRequest request) {
 		return this.handleCall(
-			this.externalItemSearchClient.search(request)
+			this.externalItemSearchPluginClient.search(request)
 		);
 	}
-	
+
 	public static class ItemLookupRequest {
-		
+
 		@Parameter(description = "The type of lookup to perform. If empty, will perform a text search.")
 		@QueryParam("lookupMethod")
 		@DefaultValue("TEXT")
 		List<String> lookupMethods;
-		
+
 		@Parameter(description = "The data source(s) to use to search. If empty, any are used.")
 		@QueryParam("service")
 		List<String> services;
-		
+
 		@Parameter(
 			description = "The source(s) to use to search. Distinct from 'services', as some sources can pull from many services. Example, one service might present data from Amazon,"
 						  + " and other retailers. If empty, will search all available."
 		)
 		@QueryParam("source")
 		List<String> sources;
-		
+
 		@NonNull
 		@NotNull
 		@NotBlank
 		@QueryParam("q")
 		String search;
-		
+
 		@QueryParam("keepNotFound")
 		@DefaultValue("false")
 		boolean keepNotFound;
