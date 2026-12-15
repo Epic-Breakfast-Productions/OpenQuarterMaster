@@ -13,7 +13,7 @@ import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsRepositor
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.EncryptionService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.WebhookConnection;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferencesService;
+import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.EncryptedResetMode;
 
 import java.util.Optional;
@@ -32,7 +32,7 @@ public class EncryptionKeyStartupCheck {
 	EncryptionService encryptionService;
 
 	@Inject
-	UserPreferencesService userPreferencesService;
+    UserAlertsService userPreferencesService;
 
 	@Inject
 	EncryptionKeyState encryptionKeyState;

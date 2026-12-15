@@ -16,7 +16,7 @@ import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsRepositor
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.EncryptionService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.WebhookConnection;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferencesService;
+import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.EncryptedResetMode;
 
 import java.util.Optional;
@@ -44,7 +44,7 @@ public class EncryptionKeyStartupCheckTest {
 	EncryptionService encryptionService;
 
 	@Mock
-	UserPreferencesService userPreferencesService;
+	UserAlertsService userPreferencesService;
 
 	@Spy
 	EncryptionKeyState encryptionKeyState = new EncryptionKeyState();

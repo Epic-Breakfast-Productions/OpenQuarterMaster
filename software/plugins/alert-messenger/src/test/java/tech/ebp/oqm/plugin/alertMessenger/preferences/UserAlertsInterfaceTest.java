@@ -14,8 +14,8 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 
 @QuarkusTest
-@TestHTTPEndpoint(UserPreferencesInterface.class)
-class UserPreferencesInterfaceTest extends RunningServerTest {
+@TestHTTPEndpoint(UserAlertsInterface.class)
+class UserAlertsInterfaceTest extends RunningServerTest {
 
 	@Test
 	void testPreferenceLifecycle() {

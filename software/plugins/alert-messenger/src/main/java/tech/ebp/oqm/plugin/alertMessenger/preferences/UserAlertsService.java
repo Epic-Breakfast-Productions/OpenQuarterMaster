@@ -14,10 +14,10 @@ import java.util.Objects;
 import java.util.Set;
 
 @ApplicationScoped
-public class UserPreferencesService {
+public class UserAlertsService {
 
     @Inject
-    UserPreferencesRepository repository;
+    UserAlertsRepository repository;
 
     @Inject
     ConnectionDetailsService connectionDetailsService;

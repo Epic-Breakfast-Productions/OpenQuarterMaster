@@ -26,10 +26,10 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Authenticated
-public class UserPreferencesInterface {
+public class UserAlertsInterface {
 
     @Inject
-    UserPreferencesService service;
+	UserAlertsService service;
 
     @Inject
     @RestClient

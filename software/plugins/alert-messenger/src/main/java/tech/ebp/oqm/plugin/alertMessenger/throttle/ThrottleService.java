@@ -10,7 +10,7 @@ import tech.ebp.oqm.plugin.alertMessenger.alerts.AlertHandler;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
 import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlerts;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferencesService;
+import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -26,7 +26,7 @@ public class ThrottleService {
     EventMetricsRepository eventMetricsRepository;
 
     @Inject
-    UserPreferencesService userPreferencesService;
+	UserAlertsService userPreferencesService;
 
     @Inject
     ConnectionDetailsService connectionDetailsService;

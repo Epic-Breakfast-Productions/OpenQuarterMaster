@@ -10,7 +10,7 @@ import java.util.Iterator;
 import java.util.Optional;
 
 @ApplicationScoped
-public class UserPreferencesRepository implements PanacheMongoRepository<UserAlerts> {
+public class UserAlertsRepository implements PanacheMongoRepository<UserAlerts> {
 
     public Optional<UserAlerts> findByObjectIdAndUserId(String id, String userId) {
         if (!ObjectId.isValid(id)) {

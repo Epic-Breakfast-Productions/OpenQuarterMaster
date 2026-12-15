@@ -10,7 +10,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.HistoryEventFilter;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
 import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlerts;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserPreferencesService;
+import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.EventMetrics;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.ThrottleService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.ConnectionType;
@@ -36,7 +36,7 @@ public class AlertHandler {
     List<AlertSender<? extends ConnectionDetails>> senderInstances;
 
     @Inject
-    UserPreferencesService userPreferencesService;
+    UserAlertsService userPreferencesService;
 
     @Inject
     ConnectionDetailsService connectionDetailsService;
