@@ -25,10 +25,10 @@ import java.io.IOException;
 @ApplicationScoped
 public class BarcodeService {
 	public static final String DATA_MEDIA_TYPE = "image/svg+xml";
-	
+
 	private static String toImageData(Symbol code){
 		ByteArrayOutputStream os = new ByteArrayOutputStream();
-		SvgRenderer renderer = new SvgRenderer(os, 1, Color.WHITE, Color.BLACK, true);
+		SvgRenderer renderer = new SvgRenderer(os, 1, Color.WHITE, Color.BLACK, true, 0);
 		try {
 			renderer.render(code);
 		} catch(IOException e) {
@@ -36,7 +36,7 @@ public class BarcodeService {
 		}
 		return os.toString();
 	}
-	
+
 	@WithSpan
 	public String getBarcodeData(String data){
 		Code128 barcode = new Code128();
@@ -46,18 +46,18 @@ public class BarcodeService {
 		barcode.setBarHeight(50);
 		barcode.setHumanReadableLocation(HumanReadableLocation.BOTTOM);
 		barcode.setContent(data);
-		
+
 		return toImageData(barcode);
 	}
-	
+
 	@WithSpan
 	public String getQrCodeData(String data){
 		QrCode qrCode = new QrCode();
 		qrCode.setContent(data);
-		
+
 		return toImageData(qrCode);
 	}
-	
+
 	@WithSpan
 	public String getCodeData(CodeImageType type, String data){
 		switch (type){
@@ -68,5 +68,5 @@ public class BarcodeService {
 		}
 		throw new IllegalStateException();
 	}
-	
+
 }
