@@ -13,7 +13,7 @@ import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsRepositor
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.EncryptionService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.WebhookConnection;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.EncryptedResetMode;
 
 import java.util.Optional;
@@ -32,7 +32,7 @@ public class EncryptionKeyStartupCheck {
 	EncryptionService encryptionService;
 
 	@Inject
-    UserAlertsService userPreferencesService;
+    UserAlertsService userAlertsService;
 
 	@Inject
 	EncryptionKeyState encryptionKeyState;
@@ -150,7 +150,7 @@ public class EncryptionKeyStartupCheck {
 	@Transactional
 	public void resetConnections() {
 		Set<ObjectId> deletedIds = connectionDetailsService.deleteConnections();
-		userPreferencesService.removeConnectionDetailIds(deletedIds);
+		userAlertsService.removeConnectionDetailIds(deletedIds);
 		log.info("All webhook connections have been deleted due to encryption key reset.");
 	}
 }

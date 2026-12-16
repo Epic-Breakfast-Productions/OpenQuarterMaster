@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.alertMessenger.preferences;
+package tech.ebp.oqm.plugin.alertMessenger.useralerts;
 
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 

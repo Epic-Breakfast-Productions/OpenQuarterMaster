@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.alertMessenger.preferences;
+package tech.ebp.oqm.plugin.alertMessenger.useralerts;
 
 import io.quarkus.mongodb.panache.PanacheMongoEntity;
 import io.quarkus.mongodb.panache.common.MongoEntity;

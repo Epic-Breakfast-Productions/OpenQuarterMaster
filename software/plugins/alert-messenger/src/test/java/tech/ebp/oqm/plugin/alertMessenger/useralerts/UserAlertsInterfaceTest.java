@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.alertMessenger.preferences;
+package tech.ebp.oqm.plugin.alertMessenger.useralerts;
 
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
@@ -18,10 +18,10 @@ import static org.hamcrest.Matchers.equalTo;
 class UserAlertsInterfaceTest extends RunningServerTest {
 
 	@Test
-	void testPreferenceLifecycle() {
+	void testUserAlertsLifecycle() {
 		String id = as(owner)
 			.contentType(ContentType.JSON)
-			.body(preference("Weekly alerts", true, List.of("CREATE", "UPDATE")))
+			.body(userAlertsRequest("Weekly alerts", true, List.of("CREATE", "UPDATE")))
 		.when()
 			.post()
 		.then()
@@ -50,7 +50,7 @@ class UserAlertsInterfaceTest extends RunningServerTest {
 		as(owner)
 			.contentType(ContentType.JSON)
 			.pathParam("id", id)
-			.body(preference("Updated alerts", false, List.of("DELETE")))
+			.body(userAlertsRequest("Updated alerts", false, List.of("DELETE")))
 		.when()
 			.put("/{id}")
 		.then()
@@ -99,7 +99,7 @@ class UserAlertsInterfaceTest extends RunningServerTest {
 			.statusCode(400);
 	}
 
-	private Map<String, Object> preference(String name, boolean enabled, List<String> eventTypes) {
+	private Map<String, Object> userAlertsRequest(String name, boolean enabled, List<String> eventTypes) {
 		return Map.of(
 			"name", name,
 			"userId", "client-supplied-user",

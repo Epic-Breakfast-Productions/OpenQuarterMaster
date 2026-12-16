@@ -14,8 +14,8 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventType;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.ObjectType;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlerts;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlerts;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.EventMetrics;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.ThrottleService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.ConnectionType;
@@ -38,7 +38,7 @@ import static org.mockito.Mockito.when;
 class AlertHandlerTest {
 
 	@Mock
-	UserAlertsService userPreferencesService;
+	UserAlertsService userAlertsService;
 
 	@Mock
 	ConnectionDetailsService connectionDetailsService;
@@ -68,20 +68,20 @@ class AlertHandlerTest {
 			JsonNodeFactory.instance.objectNode());
 	}
 
-	private UserAlerts preference() {
-		UserAlerts preferences = new UserAlerts();
-		preferences.setEnabled(true);
-		preferences.setDatabaseId("database");
-		preferences.setObjectTypes(Set.of(ObjectType.Image));
-		preferences.setEventTypes(Set.of(EventType.CREATE));
-		preferences.setConnectionDetailIds(List.of(new ObjectId()));
-		return preferences;
+	private UserAlerts createUserAlerts() {
+		UserAlerts userAlerts = new UserAlerts();
+		userAlerts.setEnabled(true);
+		userAlerts.setDatabaseId("database");
+		userAlerts.setObjectTypes(Set.of(ObjectType.Image));
+		userAlerts.setEventTypes(Set.of(EventType.CREATE));
+		userAlerts.setConnectionDetailIds(List.of(new ObjectId()));
+		return userAlerts;
 	}
 
-	private UserAlerts throttlePreference() {
-		UserAlerts preferences = preference();
-		preferences.setThrottleTime(Duration.ofMinutes(5));
-		return preferences;
+	private UserAlerts throttledUserAlerts() {
+		UserAlerts userAlerts = createUserAlerts();
+		userAlerts.setThrottleTime(Duration.ofMinutes(5));
+		return userAlerts;
 	}
 
 	@ParameterizedTest
@@ -89,9 +89,9 @@ class AlertHandlerTest {
 	void sendAlert(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
 		List<ConnectionDetails> connections = List.of(connectionOf(type), connectionOf(type), connectionOf(type));
-		UserAlerts preferences = preference();
-		when(userPreferencesService.getEnabled()).thenReturn(List.of(preferences).iterator());
-		when(userPreferencesService.getConnectionDetails(preferences)).thenReturn(connections);
+		UserAlerts userAlerts = createUserAlerts();
+		when(userAlertsService.getEnabled()).thenReturn(List.of(userAlerts).iterator());
+		when(userAlertsService.getConnectionDetails(userAlerts)).thenReturn(connections);
 		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
 
 		alertHandler.sendAlert(event);
@@ -107,9 +107,9 @@ class AlertHandlerTest {
 	void sendAlertSenderThrowsSavesError(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
 		ConnectionDetails connection = connectionOf(type);
-		UserAlerts preferences = preference();
-		when(userPreferencesService.getEnabled()).thenReturn(List.of(preferences).iterator());
-		when(userPreferencesService.getConnectionDetails(preferences)).thenReturn(List.of(connection));
+		UserAlerts userAlerts = createUserAlerts();
+		when(userAlertsService.getEnabled()).thenReturn(List.of(userAlerts).iterator());
+		when(userAlertsService.getConnectionDetails(userAlerts)).thenReturn(List.of(connection));
 		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
 		doThrow(new RuntimeException("exception")).when(sender).send(connection, event);
 
@@ -122,11 +122,11 @@ class AlertHandlerTest {
 	@EnumSource(ConnectionType.class)
 	void sendAlertFilteredByDatabaseSendsNothing(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
-		when(userPreferencesService.getEnabled()).thenReturn(List.of(preference()).iterator());
+		when(userAlertsService.getEnabled()).thenReturn(List.of(createUserAlerts()).iterator());
 
 		alertHandler.sendAlert(message("differentDatabase", ObjectType.Image, EventType.CREATE));
 
-		verify(userPreferencesService, never()).getConnectionDetails(any());
+		verify(userAlertsService, never()).getConnectionDetails(any());
 		verify(sender, never()).send(any(), any());
 		verifyNoInteractions(throttleService, connectionDetailsService);
 	}
@@ -135,11 +135,11 @@ class AlertHandlerTest {
 	@EnumSource(ConnectionType.class)
 	void sendAlertFilteredByEventTypeSendsNothing(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
-		when(userPreferencesService.getEnabled()).thenReturn(List.of(preference()).iterator());
+		when(userAlertsService.getEnabled()).thenReturn(List.of(createUserAlerts()).iterator());
 
 		alertHandler.sendAlert(message("database", ObjectType.Image, EventType.UPDATE));
 
-		verify(userPreferencesService, never()).getConnectionDetails(any());
+		verify(userAlertsService, never()).getConnectionDetails(any());
 		verify(sender, never()).send(any(), any());
 		verifyNoInteractions(throttleService, connectionDetailsService);
 	}
@@ -148,31 +148,31 @@ class AlertHandlerTest {
 	@EnumSource(ConnectionType.class)
 	void sendAlertFilteredByObjectTypeSendsNothing(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
-		when(userPreferencesService.getEnabled()).thenReturn(List.of(preference()).iterator());
+		when(userAlertsService.getEnabled()).thenReturn(List.of(createUserAlerts()).iterator());
 
 		alertHandler.sendAlert(message("database", ObjectType.InventoryItem, EventType.CREATE));
 
-		verify(userPreferencesService, never()).getConnectionDetails(any());
+		verify(userAlertsService, never()).getConnectionDetails(any());
 		verify(sender, never()).send(any(), any());
 		verifyNoInteractions(throttleService, connectionDetailsService);
 	}
 
 	@ParameterizedTest
 	@EnumSource(ConnectionType.class)
-	void sendAlertThrottlesPreferencesWithThrottleSet(ConnectionType type) {
+	void sendAlertThrottlesUserAlertsWithDelay(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
-		UserAlerts throttled = throttlePreference();
-		UserAlerts normal = preference();
+		UserAlerts throttled = throttledUserAlerts();
+		UserAlerts normal = createUserAlerts();
 		ConnectionDetails connection = connectionOf(type);
-		when(userPreferencesService.getEnabled()).thenReturn(List.of(throttled, normal).iterator());
-		when(userPreferencesService.getConnectionDetails(normal)).thenReturn(List.of(connection));
+		when(userAlertsService.getEnabled()).thenReturn(List.of(throttled, normal).iterator());
+		when(userAlertsService.getConnectionDetails(normal)).thenReturn(List.of(connection));
 		EventNotificationWrapper event = message("database", ObjectType.Image, EventType.CREATE);
 
 		alertHandler.sendAlert(event);
 
 		verify(throttleService).throttle(throttled, event);
 		verify(throttleService, never()).throttle(normal, event);
-		verify(userPreferencesService, never()).getConnectionDetails(throttled);
+		verify(userAlertsService, never()).getConnectionDetails(throttled);
 		verify(sender).send(connection, event);
 		verifyNoInteractions(connectionDetailsService);
 	}
@@ -183,7 +183,7 @@ class AlertHandlerTest {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
 		List<ConnectionDetails> connections = List.of(connectionOf(type), connectionOf(type), connectionOf(type));
 		EventMetrics metrics = EventMetrics.builder()
-			.preferenceId(new ObjectId())
+			.userAlertsId(new ObjectId())
 			.sendTime(Instant.now())
 			.eventCountsByDatabaseId(
 				Map.of("database", Map.of("CREATE", 1, "UPDATE", 2))
@@ -201,7 +201,7 @@ class AlertHandlerTest {
 	@Test
 	void sendMetricsWithoutSender() {
 		EventMetrics metrics = EventMetrics.builder()
-			.preferenceId(new ObjectId())
+			.userAlertsId(new ObjectId())
 			.sendTime(Instant.now())
 			.eventCountsByDatabaseId(
 				Map.of("database", Map.of("CREATE", 1, "UPDATE", 2))
@@ -222,7 +222,7 @@ class AlertHandlerTest {
 		AlertSender<ConnectionDetails> sender = senderFor(type);
 		List<ConnectionDetails> connections = List.of(connectionOf(type), connectionOf(type), connectionOf(type));
 		EventMetrics metrics = EventMetrics.builder()
-			.preferenceId(new ObjectId())
+			.userAlertsId(new ObjectId())
 			.sendTime(Instant.now())
 			.eventCountsByDatabaseId(
 				Map.of("database", Map.of("CREATE", 1, "UPDATE", 2))

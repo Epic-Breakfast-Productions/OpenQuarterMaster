@@ -16,7 +16,7 @@ import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsRepositor
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.EncryptionService;
 import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.WebhookConnection;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.EncryptedResetMode;
 
 import java.util.Optional;
@@ -44,7 +44,7 @@ public class EncryptionKeyStartupCheckTest {
 	EncryptionService encryptionService;
 
 	@Mock
-	UserAlertsService userPreferencesService;
+	UserAlertsService userAlertsService;
 
 	@Spy
 	EncryptionKeyState encryptionKeyState = new EncryptionKeyState();
@@ -85,7 +85,7 @@ public class EncryptionKeyStartupCheckTest {
 		encryptionKeyStartupCheck.onStartup(new StartupEvent());
 
 		verify(encryptionKeyState).markInvalid("bad format");
-		verifyNoInteractions(encryptionService, connectionDetailsService, connectionDetailsRepository, userPreferencesService);
+		verifyNoInteractions(encryptionService, connectionDetailsService, connectionDetailsRepository, userAlertsService);
 	}
 
 	@Test
@@ -97,7 +97,7 @@ public class EncryptionKeyStartupCheckTest {
 
 		verify(encryptionService).encrypt(SELF_CHECK_VALUE);
 		verify(encryptionKeyState).markInvalid("Configured encryption key cannot encrypt/decrypt a test value");
-		verifyNoInteractions(connectionDetailsService, connectionDetailsRepository, userPreferencesService);
+		verifyNoInteractions(connectionDetailsService, connectionDetailsRepository, userAlertsService);
 	}
 
 	@Test
@@ -113,7 +113,7 @@ public class EncryptionKeyStartupCheckTest {
 		verify(encryptionKeyState).markValid();
 		assertEquals("OK", encryptionKeyState.getReason());
 		assertTrue(encryptionKeyState.isValid());
-		verifyNoInteractions(connectionDetailsService, userPreferencesService);
+		verifyNoInteractions(connectionDetailsService, userAlertsService);
 	}
 
 	@Test
@@ -129,7 +129,7 @@ public class EncryptionKeyStartupCheckTest {
 		verify(encryptionKeyState).markInvalid("Stored connections cannot be decrypted with the configured key. Set the correct key or use reset-mode=reset/migrate");
 		assertEquals("Stored connections cannot be decrypted with the configured key. Set the correct key or use reset-mode=reset/migrate", encryptionKeyState.getReason());
 		assertFalse(encryptionKeyState.isValid());
-		verifyNoInteractions(connectionDetailsService, userPreferencesService);
+		verifyNoInteractions(connectionDetailsService, userAlertsService);
 	}
 
 	@Test
@@ -146,7 +146,7 @@ public class EncryptionKeyStartupCheckTest {
 		verify(encryptionKeyState).markValid();
 		assertEquals("OK", encryptionKeyState.getReason());
 		assertTrue(encryptionKeyState.isValid());
-		verifyNoInteractions(connectionDetailsService, userPreferencesService);
+		verifyNoInteractions(connectionDetailsService, userAlertsService);
 	}
 
 	@Test
@@ -164,7 +164,7 @@ public class EncryptionKeyStartupCheckTest {
 		encryptionKeyStartupCheck.onStartup(new StartupEvent());
 
 		verify(connectionDetailsService).deleteConnections();
-		verify(userPreferencesService).removeConnectionDetailIds(deletedIds);
+		verify(userAlertsService).removeConnectionDetailIds(deletedIds);
 		verify(encryptionKeyState).markValid();
 		assertEquals("OK", encryptionKeyState.getReason());
 		assertTrue(encryptionKeyState.isValid());
@@ -184,7 +184,7 @@ public class EncryptionKeyStartupCheckTest {
 		verify(encryptionKeyState).markValid();
 		assertEquals("OK", encryptionKeyState.getReason());
 		assertTrue(encryptionKeyState.isValid());
-		verifyNoInteractions(connectionDetailsService, userPreferencesService);
+		verifyNoInteractions(connectionDetailsService, userAlertsService);
 	}
 
 	@Test
@@ -201,7 +201,7 @@ public class EncryptionKeyStartupCheckTest {
 		verify(encryptionKeyState).markInvalid("reset-mode=migrate, but old-encrypted-secret is missing or invalid");
 		assertEquals("reset-mode=migrate, but old-encrypted-secret is missing or invalid", encryptionKeyState.getReason());
 		assertFalse(encryptionKeyState.isValid());
-		verifyNoInteractions(connectionDetailsService, userPreferencesService);
+		verifyNoInteractions(connectionDetailsService, userAlertsService);
 	}
 
 	@Test
@@ -219,7 +219,7 @@ public class EncryptionKeyStartupCheckTest {
 		verify(encryptionKeyState).markInvalid("reset-mode=migrate, but old-encrypted-secret is missing or invalid");
 		assertEquals("reset-mode=migrate, but old-encrypted-secret is missing or invalid", encryptionKeyState.getReason());
 		assertFalse(encryptionKeyState.isValid());
-		verifyNoInteractions(connectionDetailsService, userPreferencesService);
+		verifyNoInteractions(connectionDetailsService, userAlertsService);
 	}
 
 	@Test
@@ -238,6 +238,6 @@ public class EncryptionKeyStartupCheckTest {
 		verify(encryptionKeyState).markValid();
 		assertEquals("OK", encryptionKeyState.getReason());
 		assertTrue(encryptionKeyState.isValid());
-		verifyNoInteractions(userPreferencesService);
+		verifyNoInteractions(userAlertsService);
 	}
 }

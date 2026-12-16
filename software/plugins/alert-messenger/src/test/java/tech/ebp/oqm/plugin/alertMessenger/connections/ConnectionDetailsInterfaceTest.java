@@ -138,7 +138,7 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 		body.put("type", type.name());
 		body.put("userId", "client-supplied-user");
 		switch (type) {
-			case EMAIL -> body.put("destinations", List.of("alerts@example.com"));
+			case EMAIL -> body.put("destinations", List.of("alerts@openquartermaster.com"));
 			case SLACK -> body.put("webhookUrl", "https://hooks.slack.com/services/test");
 			case DISCORD -> body.put("webhookUrl", "https://discord.com/api/webhooks/test");
 		}

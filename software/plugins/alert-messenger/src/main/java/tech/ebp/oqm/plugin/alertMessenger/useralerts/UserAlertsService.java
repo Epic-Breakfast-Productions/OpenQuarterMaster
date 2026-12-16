@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.alertMessenger.preferences;
+package tech.ebp.oqm.plugin.alertMessenger.useralerts;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -36,12 +36,12 @@ public class UserAlertsService {
 
     public UserAlerts get(String id, String userId) {
         return repository.findByObjectIdAndUserId(id, userId)
-            .orElseThrow(() -> new RuntimeException("User preferences not found"));
+            .orElseThrow(() -> new RuntimeException("User alerts settings not found"));
     }
 
     public UserAlerts get(ObjectId id) {
         return repository.findByObjectId(id)
-            .orElseThrow(() -> new NotFoundException("User preferences not found"));
+            .orElseThrow(() -> new NotFoundException("User alerts settings not found"));
     }
 
     public UserAlerts create(UserAlerts entity, String id) {
@@ -78,8 +78,8 @@ public class UserAlertsService {
         return entity;
     }
 
-    public List<ConnectionDetails> getConnectionDetails(UserAlerts preferences) {
-        return connectionDetailsService.getByIds(preferences.connectionDetailIds == null ? List.of() : preferences.connectionDetailIds);
+    public List<ConnectionDetails> getConnectionDetails(UserAlerts userAlerts) {
+        return connectionDetailsService.getByIds(userAlerts.connectionDetailIds == null ? List.of() : userAlerts.connectionDetailIds);
     }
 
     public void deleteById(String id, String userId) {
@@ -105,10 +105,10 @@ public class UserAlertsService {
 
 	public void removeConnectionDetailIds(Set<ObjectId> deletedIds) {
 		for (ObjectId deletedId : deletedIds) {
-			repository.findByConnectionDetailId(deletedId).ifPresent(preferences -> {
-				preferences.connectionDetailIds.remove(deletedId);
+			repository.findByConnectionDetailId(deletedId).ifPresent(userAlerts -> {
+				userAlerts.connectionDetailIds.remove(deletedId);
 				deletedIds.remove(deletedId);
-				repository.update(preferences);
+				repository.update(userAlerts);
 			});
 		}
 	}

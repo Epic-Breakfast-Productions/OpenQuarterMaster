@@ -9,8 +9,8 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventNotificationWrap
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.HistoryEventFilter;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlerts;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlerts;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.EventMetrics;
 import tech.ebp.oqm.plugin.alertMessenger.throttle.ThrottleService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.ConnectionType;
@@ -22,7 +22,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * The AlertHandler class is responsible for managing the sending of alerts based on user preferences.
+ * The AlertHandler class is responsible for managing the sending of alerts based on user alert settings.
  * Filters events according to user-defined criteria.
  * Able to send batch and individual alerts.
  * Channels are defined in ConnectionType enum and implemented in AlertSender interface.
@@ -36,7 +36,7 @@ public class AlertHandler {
     List<AlertSender<? extends ConnectionDetails>> senderInstances;
 
     @Inject
-    UserAlertsService userPreferencesService;
+    UserAlertsService userAlertsService;
 
     @Inject
     ConnectionDetailsService connectionDetailsService;
@@ -56,27 +56,27 @@ public class AlertHandler {
         log.debug("Initialized alert senders: {}", alertSenders.keySet());
     }
 
-    private static boolean filterEvent(EventNotificationWrapper message, UserAlerts preferences) {
+    private static boolean filterEvent(EventNotificationWrapper message, UserAlerts userAlerts) {
         return HistoryEventFilter.filter(message, HistoryEventFilter.FilterOptions.builder()
-            .objectType(preferences.objectTypes)
-            .eventType(preferences.eventTypes)
-            .databaseId(preferences.databaseId)
+            .objectType(userAlerts.objectTypes)
+            .eventType(userAlerts.eventTypes)
+            .databaseId(userAlerts.databaseId)
             .build());
     }
 
     public void sendAlert(EventNotificationWrapper message) {
-        Iterator<UserAlerts> iterator = userPreferencesService.getEnabled();
+        Iterator<UserAlerts> iterator = userAlertsService.getEnabled();
         while (iterator.hasNext()) {
-            UserAlerts preferences = iterator.next();
-            if (filterEvent(message, preferences)) {
-                if (!preferences.isThrottleSet()) {
-                    for (ConnectionDetails connectionDetails : userPreferencesService.getConnectionDetails(preferences)) {
+            UserAlerts userAlerts = iterator.next();
+            if (filterEvent(message, userAlerts)) {
+                if (!userAlerts.isThrottleSet()) {
+                    for (ConnectionDetails connectionDetails : userAlertsService.getConnectionDetails(userAlerts)) {
                         log.debug("Connection details type: {}", connectionDetails.getType());
                         this.sendAlert(connectionDetails, message);
                     }
                 } else {
-                    throttleService.throttle(preferences, message);
-                    log.debug("Throttled connection details: {}", preferences);
+                    throttleService.throttle(userAlerts, message);
+                    log.debug("Throttled connection details: {}", userAlerts);
                 }
             }
         }

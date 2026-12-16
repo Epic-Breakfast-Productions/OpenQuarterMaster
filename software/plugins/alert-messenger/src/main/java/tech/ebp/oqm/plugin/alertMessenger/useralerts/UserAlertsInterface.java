@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.alertMessenger.preferences;
+package tech.ebp.oqm.plugin.alertMessenger.useralerts;
 
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
@@ -22,7 +22,7 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientServ
 
 import java.util.List;
 
-@Path("/api/user-preferences")
+@Path("/api/user-alerts")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Authenticated

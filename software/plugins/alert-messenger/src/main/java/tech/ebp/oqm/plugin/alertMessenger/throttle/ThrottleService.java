@@ -9,15 +9,14 @@ import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventNotificationWrap
 import tech.ebp.oqm.plugin.alertMessenger.alerts.AlertHandler;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlerts;
-import tech.ebp.oqm.plugin.alertMessenger.preferences.UserAlertsService;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlerts;
+import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlertsService;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
-
 @Slf4j
 @ApplicationScoped
 public class ThrottleService {
@@ -26,7 +25,7 @@ public class ThrottleService {
     EventMetricsRepository eventMetricsRepository;
 
     @Inject
-	UserAlertsService userPreferencesService;
+	UserAlertsService userAlertsService;
 
     @Inject
     ConnectionDetailsService connectionDetailsService;
@@ -36,14 +35,14 @@ public class ThrottleService {
 
 
     /**
-     * Throttles the sending of alerts based on user preferences and event metrics.
-     * if there is no existing bucket for the user preference, a new bucket is created and persisted.
+     * Throttles the sending of alerts based on user alert settings and event metrics.
+     * if there is no existing bucket for these alert settings, a new bucket is created and persisted.
      * if there is an existing bucket, the event count for the specific database and event type is incremented and the bucket is updated.
-     * The sendTime of the bucket is set to the current time plus the throttle time specified in the user preferences.
+     * The sendTime of the bucket is set to the current time plus the throttle time specified in the alert settings.
      */
     public void throttle(UserAlerts userAlerts, EventNotificationWrapper message) {
-        log.debug("Throttling alert for user {} with preference {}", userAlerts.userId, userAlerts.id);
-        Optional<EventMetrics> bucket = eventMetricsRepository.findByPreferenceId(userAlerts.id.toHexString());
+        log.debug("Throttling alert for user {} with user alerts ID {}", userAlerts.userId, userAlerts.id);
+        Optional<EventMetrics> bucket = eventMetricsRepository.findByUserAlertsId(userAlerts.id);
         if (bucket.isEmpty()) {
             EventMetrics newBucket = this.fillNewBucket(userAlerts, message);
             eventMetricsRepository.persist(newBucket);
@@ -66,7 +65,7 @@ public class ThrottleService {
 
     private EventMetrics fillNewBucket(UserAlerts userAlerts, EventNotificationWrapper message) {
         EventMetrics bucket = EventMetrics.builder()
-			.preferenceId(userAlerts.id)
+			.userAlertsId(userAlerts.id)
 			.sendTime(calculateSendAfter(userAlerts.throttleTime))
 			.eventCountsByDatabaseId(new HashMap<>())
 			.build();
@@ -92,7 +91,7 @@ public class ThrottleService {
 
     public void process(EventMetrics eventMetrics) {
         log.debug("Processing alert bucket {}", eventMetrics.id);
-        UserAlerts userAlerts = userPreferencesService.get(eventMetrics.getPreferenceId());
+        UserAlerts userAlerts = userAlertsService.get(eventMetrics.getUserAlertsId());
         List<ObjectId> connectionDetailIds = userAlerts.connectionDetailIds;
         log.debug("process. connectionDetailIds: {}", connectionDetailIds);
         for (ConnectionDetails connectionDetails : connectionDetailsService.getByIds(connectionDetailIds)) {

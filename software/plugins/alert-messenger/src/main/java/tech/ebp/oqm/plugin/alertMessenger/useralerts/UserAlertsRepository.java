@@ -1,4 +1,4 @@
-package tech.ebp.oqm.plugin.alertMessenger.preferences;
+package tech.ebp.oqm.plugin.alertMessenger.useralerts;
 
 import io.quarkus.mongodb.panache.PanacheMongoRepository;
 import io.quarkus.mongodb.panache.PanacheQuery;
@@ -16,7 +16,7 @@ public class UserAlertsRepository implements PanacheMongoRepository<UserAlerts> 
         if (!ObjectId.isValid(id)) {
             return Optional.empty();
         }
-        return findByIdOptional(new ObjectId(id)).filter(preferences -> userId.equals(preferences.userId));
+        return findByIdOptional(new ObjectId(id)).filter(userAlerts -> userId.equals(userAlerts.userId));
     }
 
     public Optional<UserAlerts> findByObjectId(ObjectId id) {

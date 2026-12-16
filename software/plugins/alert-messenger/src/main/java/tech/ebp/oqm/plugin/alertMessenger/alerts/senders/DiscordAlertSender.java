@@ -107,7 +107,7 @@ public class DiscordAlertSender extends WebhookSender implements AlertSender<Dis
         return new DiscordEmbed(
             "Event summary",
             "Event counts by database",
-            this.getColor(eventMetrics.getPreferenceId().toHexString()),
+            this.getColor(eventMetrics.getUserAlertsId().toHexString()),
             fields);
     }
 
@@ -125,7 +125,7 @@ public class DiscordAlertSender extends WebhookSender implements AlertSender<Dis
         return key.hashCode() & 0xFFFFFF;
     }
 
-    private int getColor(String preferenceId) {
-        return preferenceId.hashCode() & 0xFFFFFF;
+    private int getColor(String userAlertsId) {
+        return userAlertsId.hashCode() & 0xFFFFFF;
     }
 }

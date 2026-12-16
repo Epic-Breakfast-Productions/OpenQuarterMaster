@@ -21,13 +21,13 @@ import java.util.Map;
 @AllArgsConstructor
 @MongoEntity(collection = "eventMetrics")
 public class EventMetrics extends PanacheMongoEntity {
-    private ObjectId preferenceId;
+    private ObjectId userAlertsId;
     private Instant sendTime;
 
     /*
      * Map of databaseId to a map of EventType to count of events for that type.
      * This allows us to track how many events of each type have been sent for each database.
-     * Map<PreferenceId, Map<EventTypeName, Count>>
+     * Map<DatabaseId, Map<EventTypeName, Count>>
      */
     private Map<String, Map<String, Integer>> eventCountsByDatabaseId;
 }
