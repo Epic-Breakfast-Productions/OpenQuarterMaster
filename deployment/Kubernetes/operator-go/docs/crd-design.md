@@ -1,23 +1,25 @@
 # CRD Design — OQM Kubernetes Operator
 
-Status: draft v0.1 (2026-12-15). Scope: `deployment/Kubernetes/operator-go`.
+Status: draft v0.2 (2026-12-15) — reflects design decisions from maintainer review.
 API group: `quartermaster.oqm.ebp.tech`, version `v1alpha1`.
 
 ## 1. Background: existing deployment surfaces
 
 | Surface | What it runs | Notes |
 |---|---|---|
-| Compose (`deployment/Compose`) | mongo, postgres, keycloak, core-api, base_station | Local/non-prod; direct ports, no TLS, no config management |
+| Compose (`deployment/Compose`) | mongo, postgres, keycloak, core-api, base_station | Local/non-prod; direct ports, no TLS |
 | Single Host (`deployment/Single Host`) | Full kiosk appliance: Station Captain + infra (mongo, postgres, keycloak + `oqm-realm.json`/`kc-realm-manager.py`, kafka-red-panda, traefik, homepage, otel metrics) + snapshot/restore utilities | Recommended production method today |
-| Kubernetes (current) | Helm chart `oqm-core` (core-depot Deployment/Service + MongoDBCommunity CR reference), ArgoCD `standard/` manifests (core-depot), OpenShift flavor (bitnami mongo, routes, secrets), Istio service-mesh manifests | Core-only so far; no lifecycle management |
-| Java operator (`deployment/Kubernetes/operator`) | Quarkus/operator-sdk skeleton | No CRDs or sources defined yet |
+| Kubernetes (current) | Helm chart `oqm-core` + ArgoCD `standard/` manifests — both deploy `oqm-core-depot`, a **dead project**; OpenShift/Istio flavors | Core-only, no lifecycle management; candidates for cleanup (see §8) |
+| Java operator (`deployment/Kubernetes/operator`) | ~~Quarkus/operator-sdk skeleton~~ | **Removed** — superseded by `operator-go` |
 
 Architecture (per `software/README.md`): Core API <-> MongoDB, Kafka, Keycloak;
 Base Station -> Core API; plugins -> Core API + Kafka + Keycloak. Keycloak is
-the auth backbone for every component. Images: `docker.io/ebprod/oqm-core-api`,
-`oqm-core-base_station`, `oqm-core-depot` (k8s manifests), plugins as
-`oqm-plugin-*`. Hardware drivers are marked DEAD in `software/drivers` and are
-out of scope.
+the auth backbone for every component.
+
+**Baseline component set** (decided): `oqm-core-api`, `oqm-core-base_station`,
+`oqm-core-characteristics` (system identification/navigation data service),
+optionally `homepage` (gethomepage.dev splash/nav page). `oqm-core-depot` is
+dead and excluded. Hardware drivers are dead and out of scope.
 
 ## 2. Operator's niche
 
@@ -28,44 +30,47 @@ provisioning (Helm/ArgoCD already cover that). Concretely:
 1. A single CR describes one OQM deployment; the operator reconciles the whole stack.
 2. Version changes to the CR drive rolling upgrades of core components.
 3. Plugins get independent lifecycles and config, attached to an instance.
-4. Stateful infrastructure is *referenced*, never owned (no reinventing DB operators).
+4. Stateful infrastructure is *referenced*, never owned.
 
 ## 3. Design principles
 
 1. **Aggregate-first** — one `QuarterMaster` CR per deployment; components are owned children, not user-managed objects.
-2. **Externalize state** — MongoDB/Keycloak/Kafka are referenced via connection Secrets or existing operators (the Helm chart already references `MongoDBCommunity`); the operator never owns data-plane objects.
-3. **Plugins first-class** — the extension surface of the product; separate CRD for independent RBAC/lifecycle.
-4. **Namespace-scoped instances** — one namespace per OQM instance; clean teardown and multi-tenancy. (Open question Q2.)
-5. **Lifecycle over install** — `spec.version` is the desired state; `status` reports observed reality with standard conditions.
-6. Webhook defaulting/validation added at `v1beta1`; `v1alpha1` stays schema-only.
+2. **Namespace-scoped instances** (decided) — one namespace per OQM instance. Target use case is **many instances on one cluster**; namespace isolation gives clean teardown, per-instance RBAC, and independent upgrade trains.
+3. **Externalize state** (decided) — MongoDB/Keycloak/Kafka are referenced via connection Secrets; the operator never owns data-plane objects. How an instance's infra is provisioned (dedicated database, shared database, or a DB operator like MongoDBCommunity) is the cluster owner's choice. A future "managed mode" (operator generating `MongoDBCommunity`/Strimzi CRs) could be added without CRD changes.
+4. **Plugins first-class** — the extension surface of the product; separate CRD for independent RBAC/lifecycle.
+5. **Kafka optional** (decided) — only plugins that need the message bus require it; core components run without Kafka. v1 focus is the core baseline.
+6. **Lifecycle over install** — `spec.version` is the desired state; `status` reports observed reality with standard conditions.
+7. Webhook defaulting/validation added at `v1beta1`; `v1alpha1` stays schema-only.
 
 ## 4. CRD catalog
 
 ### Phase 1 (`v1alpha1`)
 
-#### 4.1 `QuarterMaster` — the aggregate instance
+#### 4.1 `QuarterMaster` — the aggregate instance (namespace-scoped)
 
 ```yaml
 apiVersion: quartermaster.oqm.ebp.tech/v1alpha1
 kind: QuarterMaster
 metadata:
   name: my-oqm
-  namespace: oqm
+  namespace: oqm-a            # one namespace = one instance; many per cluster
 spec:
   version: "1.1.4"                    # desired stack version; drives upgrades
   imageRegistry: docker.io/ebprod     # default registry for oqm-* images
   imagePullSecrets: []
   core:
-    api:        { enabled: true, replicas: 1, resources: {} }
-    baseStation: { enabled: true, replicas: 1, resources: {} }
+    api:            { enabled: true, replicas: 1, resources: {} }
+    baseStation:    { enabled: true, replicas: 1, resources: {} }
+    characteristics: { enabled: true, replicas: 1 }
+    homepage:       { enabled: false }   # optional splash/nav page
   dependencies:                       # external references; operator never owns these
     mongo:    { connectionSecretRef: { name: oqm-mongo-creds } }
     keycloak: { baseUrl: "https://keycloak.example.com", clientId: oqm,
                 realmSecretRef: { name: oqm-keycloak-realm } }
-    kafka:    { enabled: true, bootstrapSecretRef: { name: oqm-kafka-creds } }
+    kafka:    { enabled: false, bootstrapSecretRef: { name: oqm-kafka-creds } }
   ingress:
     enabled: true
-    className: traefik                # Ingress path in v1alpha1
+    className: traefik                # Ingress path in v1alpha1; Gateway API later
     host: oqm.example.com
     tlsSecretRef: { name: oqm-tls }
   plugins:
@@ -82,6 +87,11 @@ NetworkPolicy, ServiceAccounts. Owned-resource labels:
 `app.kubernetes.io/managed-by: oqm-operator`, `app.kubernetes.io/part-of: <cr>`,
 `app.kubernetes.io/name: <component>`.
 
+Multi-instance notes: instances in different namespaces may share infra
+(e.g. one Keycloak, separate mongo databases) or each run dedicated infra —
+the CR only carries references, so both work. Cross-namespace references are
+rejected (namespaced `SecretRef`s only) to keep isolation airtight.
+
 #### 4.2 `OQMPlugin` — plugin lifecycle
 
 ```yaml
@@ -89,9 +99,9 @@ apiVersion: quartermaster.oqm.ebp.tech/v1alpha1
 kind: OQMPlugin
 metadata:
   name: storagotchi
-  namespace: oqm
+  namespace: oqm-a
 spec:
-  instanceRef: { name: my-oqm }       # QuarterMaster to attach to
+  instanceRef: { name: my-oqm }       # QuarterMaster to attach to (same namespace)
   plugin: storagotchi                 # catalog id
   version: "1.0.0"
   image: ""                           # optional full-image override
@@ -115,8 +125,8 @@ the corresponding `OQMPlugin` CRs (or reconciles them inline) so both styles wor
 ### Explicitly excluded
 
 - **Driver CRDs** — hardware drivers are dead (`software/drivers/README.md`).
-- **Database/infra CRDs** — MongoDB, Keycloak, Kafka have established operators
-  (MongoDBCommunity, etc.); reference them, don't replace them.
+- **Database/infra CRDs** — MongoDB, Keycloak, Kafka have established operators; reference them, don't replace them.
+- **`oqm-core-depot`** — dead project.
 
 ## 5. Mapping: existing artifacts -> operator capability
 
@@ -124,12 +134,11 @@ the corresponding `OQMPlugin` CRs (or reconciles them inline) so both styles wor
 |---|---|
 | `compose.yaml` service set | `spec.core.*` + `spec.dependencies.*` references |
 | Station Captain (single-host lifecycle) | The operator's overall role (k8s analogue) |
-| Helm chart `oqm-core` | Superseded by operator-generated manifests for operator-managed installs; chart stays for pure-Helm users |
-| ArgoCD `standard/` manifests | Complementary: GitOps can deploy the operator + its CRs |
+| Helm chart `oqm-core` / ArgoCD `standard/` | Dead (`oqm-core-depot`); cleanup candidates — chart could be regenerated to install the operator + CRs instead |
 | OpenShift routes / service-mesh YAMLs | `spec.ingress` abstraction (Ingress now; Gateway API later) |
 | `oqm-realm.json` + `kc-realm-manager.py` | `OQMKeycloakRealm` (phase 2) |
 | snapshot-restore utilities | `OQMSnapshot` (phase 2) |
-| Quarkus operator skeleton | To be retired in favor of `operator-go` (open question Q6) |
+| Quarkus operator skeleton | Removed — replaced by `operator-go` |
 
 ## 6. Upgrade flow
 
@@ -138,12 +147,45 @@ the corresponding `OQMPlugin` CRs (or reconciles them inline) so both styles wor
 3. On success: `observedVersion` updated, conditions healthy. On failure: `Degraded` with reason; rollback = revert `spec.version`.
 4. Plugins upgrade independently via their own `version` field.
 
-## 7. Open questions
+## 7. Plugin catalog proposal (open — no registry exists today)
 
-1. **`oqm-core-depot` vs `oqm-core-api` + `oqm-core-base_station`** — k8s manifests deploy `oqm-core-depot`; compose runs core-api and base_station as separate services. Which is the canonical k8s image set? Determines whether `core.api`/`core.baseStation` are one Deployment or two.
-2. **Namespace-scoped vs cluster-scoped** `QuarterMaster` (draft assumes namespace-scoped).
-3. **Managed vs external infra** — should the operator optionally provision mongo/keycloak/kafka (via their operators) for simple installs, or strictly reference existing ones?
-4. **Kafka required or optional?** Core writes plugin messages to Kafka; decide if the stack runs without it.
-5. **Plugin catalog** — is there a machine-readable registry (image + config schema per plugin)? Needed for `OQMPlugin` validation and any future UI.
-6. **Java operator skeleton** — retire in favor of `operator-go`?
-7. **Shared infra across instances** — DB-per-instance vs namespace-per-instance on shared infra.
+No machine-readable plugin catalog exists. Proposal to converge on:
+
+1. **Per-plugin metadata file** — each plugin ships `oqm-plugin.yaml` at its repo root:
+
+```yaml
+id: storagotchi                  # stable catalog id (DNS-1123)
+displayName: Storagotchi
+image: docker.io/ebprod/oqm-plugin-storagotchi
+latest: "1.2.0"
+requires:
+  kafka: false                   # needs the message bus?
+  keycloakClient: true          # needs a dedicated OIDC client?
+  coreApi: ">=1.1.0"            # min core version
+configSchema: config/schema.json   # optional JSON Schema for webhook validation
+```
+
+2. **Central catalog** — a generated index (e.g. `catalog.yaml` in this repo or a
+   GitHub Pages/release artifact) aggregating all plugin metadata files, so the
+   operator can resolve `spec.plugin: <id>` -> image/version/requirements and the
+   `OQMPlugin` webhook can validate `config` against each plugin's schema.
+3. **Distribution** — catalog lives with the source (this monorepo) for official
+   plugins; third-party plugins point at their own metadata URL.
+
+Until this exists, `OQMPlugin` accepts explicit `image` + `version` and treats
+`config` as opaque.
+
+## 8. Decisions log & remaining open items
+
+**Decided (2026-12-15):**
+- `oqm-core-depot` is dead; baseline = core-api + base_station + characteristics (+ optional homepage).
+- Instances are namespace-scoped; target use case is many instances per cluster.
+- Infra is reference-only in v1 (see §3.3); managed mode is a possible later addition.
+- Kafka is optional, driven by plugin needs; v1 focuses on core.
+- Quarkus operator skeleton removed in favor of `operator-go`.
+
+**Remaining open items:**
+1. Plugin catalog shape (§7) — proposal above; needs maintainer sign-off and per-plugin metadata adoption.
+2. Dead k8s artifacts: Helm `oqm-core` chart and ArgoCD `standard/` manifests still deploy dead `oqm-core-depot` — remove them, or repurpose the chart to install the operator?
+3. Gateway API vs Ingress for the ingress abstraction beyond v1alpha1.
+4. Whether `homepage` config is generated by the operator from the instance's component list (it's a nav page — likely yes, and it doubles as instance discovery).
