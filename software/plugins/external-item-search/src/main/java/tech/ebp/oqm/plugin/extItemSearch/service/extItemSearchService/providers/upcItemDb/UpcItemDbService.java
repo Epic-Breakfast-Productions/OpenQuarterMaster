@@ -70,7 +70,7 @@ public class UpcItemDbService extends ItemSearchService {
 	}
 
 	private ExtItemLookupResult jsonToResult(LookupSource source, LookupMethod method, ObjectNode json) {
-		ExtItemLookupResult.Builder<?, ?> resultBuilder = this.setupResponseBuilder(ExtItemLookupResult.builder(), source, method);
+		ExtItemLookupResult.ExtItemLookupResultBuilder<?, ?> resultBuilder = this.setupResponseBuilder(ExtItemLookupResult.builder(), source, method);
 
 		Map<String, String> attributes = new HashMap<>();
 		Map<String, String> identifiers = new HashMap<>();
@@ -146,6 +146,14 @@ public class UpcItemDbService extends ItemSearchService {
 	@WithSpan
 	public Collection<LookupResult> jsonNodeToSearchResults(LookupSource source, LookupMethod type, ObjectNode results) {
 		log.debug("Data from upcitemdb: {}", results.toPrettyString());
+
+		if(results.get("total").asInt() == 0){
+			return List.of(
+				this.setupResponseBuilder(LookupResultNoResults.builder(), source, type)
+					.detail("No items found.")
+					.build()
+			);
+		}
 
 		ArrayNode resultsAsArr = (ArrayNode) results.get("items");
 		List<LookupResult> resultList = new ArrayList<>(resultsAsArr.size());

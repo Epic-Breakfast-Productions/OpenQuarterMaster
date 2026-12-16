@@ -1,13 +1,83 @@
-greeting:
-  message: "hello"
+service:
+    gitLink: https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster
+
+quarkus:
+    container-image:
+        name: oqm-plugin-image_search
+        group: ebprod
+    http:
+        port: 8080
+        ssl-port: 8443
+    log:
+        level: "INFO"
+        console:
+            format: "%d{HH:mm:ss:SSS} [%-7p][%-32X{traceId}|%-2X{parentId}|%-21X{spanId}|%-5X{sampled}][%-48c{2.}|%-26t] %s%e%n"
+    mongodb:
+        database: "oqm-plugin-image_search"
+        tracing:
+            enabled: true
+    keycloak:
+        devservices:
+            port: 9328
+            realm-path: "dev/oqm-realm.json"
+            realm-name: oqm
+    kafka:
+        devservices:
+            enabled: true
+            port: 9192
+    otel:
+        metrics:
+            enabled: true
+        traces:
+            enabled: true
+        logs:
+            enabled: true
+    smallrye-openapi:
+        info-title: Open QuarterMaster - Plugin - Image Search
+        info-version: ${service.apiVersion}
+        info-description:
+        #    info-terms-of-service: <url>
+        info-contact-email: greg@epic-breakfast-productions.tech
+        info-contact-name: EBP
+        info-contact-url: ${service.gitLink}
+        info-license-name: GNU General Public License v3.0
+        info-license-url: ${service.gitLink}/blob/main/LICENSE
+        security-scheme: jwt
+        security-scheme-name: JwtAuth
+
+    swagger-ui:
+        always-include: true
+        title: ${quarkus.smallrye-openapi.info-title} v${service.apiVersion}
+        theme: flattop
+        footer: With ❤️, EBP
+        urls:
+#            "Single Node Host Deployed": /plugin/image-search/q/openapi/
+            dev: /q/openapi/
+
+models:
+    location:
+        rootDir: ./models
+        resnetv2: ${models.location.rootDir}/resnetV2
+
+
 mp:
-  messaging:
-    outgoing:
-      words-out:
-        topic: "words"
-    incoming:
-      words-in:
-        auto:
-          offset:
-            reset: "earliest"
-        topic: "words"
+    messaging:
+        incoming:
+            oqm-events:
+                topic: "oqm-core-all-events"
+                failure-strategy: fail
+#        auto:
+#          offset:
+#            reset: "earliest"
+
+
+"%dev":
+    quarkus:
+        http:
+            port: 8080
+            ssl-port: 8443
+        oidc:
+            # TODO:: remove when https://github.com/quarkusio/quarkus/issues/47581
+            client-id: oqm-app
+            credentials:
+                secret: "**********"

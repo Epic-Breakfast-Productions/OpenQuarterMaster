@@ -1,6 +1,5 @@
 package tech.ebp.oqm.core.baseStation.interfaces.ui.pages;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.quarkus.qute.Location;
 import io.quarkus.qute.Template;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
@@ -20,13 +19,12 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.eclipse.microprofile.openapi.annotations.tags.Tags;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
-import tech.ebp.oqm.core.baseStation.service.ExternalItemSearchClient;
+import tech.ebp.oqm.core.baseStation.service.plugin.extItemSearch.ExternalItemSearchPluginClient;
 import tech.ebp.oqm.core.baseStation.service.modelTweak.SearchResultTweak;
 import tech.ebp.oqm.core.baseStation.utils.Roles;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.InventoryItemSearch;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.ItemCategorySearch;
-import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.searchObjects.StorageBlockSearch;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -38,32 +36,32 @@ import java.util.Map;
 @RequestScoped
 @Produces(MediaType.TEXT_HTML)
 public class InventoryItemUi extends UiProvider {
-	
+
 	@Getter
 	@Inject
 	@Location("webui/pages/items")
 	Template pageTemplate;
-	
+
 	@RestClient
 	OqmCoreApiClientService coreApiClient;
-	
+
 	@Getter(onMethod = @__(@Override))
 	@ConfigProperty(name="ui.inventoryItem.search.defaultPageSize")
 	int defaultPageSize;
-	
+
 	@Inject
 	SearchResultTweak searchResultTweak;
-	
+
 	@ConfigProperty(name = "quarkus.rest-client.externalItemSearch.url", defaultValue = " ")
 	String extSearchUrl;
-	
+
 	@GET
 	@Path("items")
 	@RolesAllowed(Roles.INVENTORY_VIEW)
 	public Uni<Response> itemsPage(@BeanParam InventoryItemSearch search) throws MalformedURLException {
 		boolean extSearchEnabled = !this.extSearchUrl.isBlank();
 		this.ensureSearchDefaults(search);
-		
+
 		return this.getUni(
 			this.setupPageTemplate()
 				.data("showSearch", false),
@@ -75,10 +73,10 @@ public class InventoryItemUi extends UiProvider {
 				"extSearchMethods", extSearchEnabled ?
 										QuarkusRestClientBuilder.newBuilder()
 											.baseUrl(new URL(this.extSearchUrl))
-											.build(ExternalItemSearchClient.class).allMethodInfo()
+											.build(ExternalItemSearchPluginClient.class).allMethodInfo()
 										: Uni.createFrom().nullItem()
 			)
 		);
 	}
-	
+
 }

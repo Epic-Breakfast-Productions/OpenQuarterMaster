@@ -1,6 +1,7 @@
 import {Rest} from "../../../Rest.js";
 import {PageMessageUtils} from "../../../PageMessageUtils.js";
 import {PageUtility} from "../../../utilClasses/PageUtility.js";
+import {FileInput} from "../../../input/FileInput.js";
 
 // TODO:: #1149 editing
 export class FileAttachmentAddEdit extends PageUtility {
@@ -10,7 +11,7 @@ export class FileAttachmentAddEdit extends PageUtility {
 	static descriptionInput = $("#fileAttachmentAddEditFormDescriptionInput");
 
 	static resetForm(){
-		this.fileInput.val(null);
+		this.fileInput.trigger("reset");
 		this.descriptionInput.val("");
 	}
 	static setupForAdd(){

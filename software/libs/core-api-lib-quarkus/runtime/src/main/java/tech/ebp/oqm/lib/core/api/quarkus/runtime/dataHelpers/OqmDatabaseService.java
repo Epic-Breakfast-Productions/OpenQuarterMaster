@@ -1,23 +1,19 @@
 package tech.ebp.oqm.lib.core.api.quarkus.runtime.dataHelpers;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.microprofile.config.ConfigProvider;
-import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.Constants;
-import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
-import tech.ebp.oqm.lib.core.api.quarkus.runtime.sso.KcClientAuthService;
 
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Service to cache oqm db entries.
- *
+ * <p>
  * Maybe move to core api extension?
  */
 @Named("OqmDatabaseService")
@@ -30,8 +26,8 @@ public class OqmDatabaseService extends DataHelperService {
 	private boolean enabled = false;
 
 	@PostConstruct
-	public void setup(){
-		if(!oidcSetup()){
+	public void setup() {
+		if (!oidcSetup()) {
 			log.info("No OIDC creds. Disabled.");
 			return;
 		}
@@ -43,8 +39,8 @@ public class OqmDatabaseService extends DataHelperService {
 
 	//TODO:: instead of this, watch for message? Both?
 	@Scheduled(every = "{" + Constants.CONFIG_ROOT_NAME + ".caching.oqmDatabase.refreshFrequencyEvery}")
-	public void refreshCache(){
-		if(!enabled){
+	public void refreshCache() {
+		if (!enabled) {
 			return;
 		}
 		log.info("Refreshing cache of OQM databases.");
@@ -58,6 +54,10 @@ public class OqmDatabaseService extends DataHelperService {
 		}
 	}
 
+	/**
+	 * Gets the cached list of OQM databases.
+	 * @return the cached list of OQM databases.
+	 */
 	public ArrayNode getDatabases() {
 		log.info("Getting cached OQM databases.");
 		try {
@@ -66,5 +66,33 @@ public class OqmDatabaseService extends DataHelperService {
 		} finally {
 			this.mutex.unlock();
 		}
+	}
+
+	/**
+	 * Given an oqm db id or name, returns just the id
+	 *
+	 * @param oqmDbIdOrName The oqm db id or name
+	 * @return The oqm db id. The same value given if nnot
+	 */
+	public String getNormalizedOqmId(String oqmDbIdOrName, boolean exceptIfNotFound) {
+		ArrayNode dbs = this.getDatabases();
+
+		for (JsonNode curDb : dbs) {
+			String curDbId = curDb.get("id").asText();
+			String curDbName = curDb.get("name").asText();
+
+			if (
+				curDbName.equals(oqmDbIdOrName) ||
+					curDbId.equals(oqmDbIdOrName)
+			) {
+				return curDbId;
+			}
+		}
+
+		if(exceptIfNotFound){
+			throw new IllegalArgumentException("OQM DB Not recognized: " + oqmDbIdOrName);
+		}
+
+		return oqmDbIdOrName;
 	}
 }

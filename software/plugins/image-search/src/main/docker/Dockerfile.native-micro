@@ -20,13 +20,22 @@
 # To use UBI 8, switch to `quay.io/quarkus/quarkus-micro-image:2.0`.
 ###
 FROM quay.io/quarkus/quarkus-micro-image:2.0
+
+# Copy models. This layer should very rarely change.
+COPY --chown=1001:root models/ /deployments/lib/models/
+
 WORKDIR /work/
 RUN chown 1001 /work \
     && chmod "g+rwX" /work \
     && chown 1001:root /work
 COPY --chown=1001:root --chmod=0755 build/*-runner /work/application
 
-EXPOSE 8080
+EXPOSE 8080/tcp
+EXPOSE 8443/tcp
 USER 1001
+ENV MODELS_LOCATION_ROOTDIR="/deployments/lib/models"
 
 ENTRYPOINT ["./application", "-Dquarkus.http.host=0.0.0.0"]
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --start-interval=5s --retries=20 \
+	CMD curl -sSkL --fail http://localhost:8080/q/health

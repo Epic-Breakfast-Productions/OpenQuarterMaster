@@ -42,6 +42,7 @@ public final class ImageHelper extends CoreApiLibClientHelper {
 				   .pathParam("db", oqmDbIdOrName)
 				   .post(CoreApiLibTestUtils.getCoreApiBaseUri() + "/api/v1/db/{db}/media/image")
 				   .then()
+				   .onFailMessage("Failed to upload/add image: " + upload.fileName)
 				   .statusCode(200)
 				   .extract().body().as(ObjectNode.class);
 	}

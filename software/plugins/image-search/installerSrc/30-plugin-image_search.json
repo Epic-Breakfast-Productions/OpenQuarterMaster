@@ -1,0 +1,21 @@
+{
+	"plugin": {
+		"imageSearch": {
+			"internalHost": "oqm-plugin-image-search",
+			"internalHttpPort": 8080,
+			"internalHttpsPort": 8443,
+			"internalBaseUri": "https://#{plugin.imageSearch.internalHost}:#{plugin.imageSearch.internalHttpsPort}",
+			"mongodb": {
+				"user": "plugin_imgsearch_user",
+				"pass": "<secret>",
+				"database": "oqmPluginImageSearch"
+			},
+			"resourceLimits": {
+				"mem": {
+					"min": 1,
+					"max": "none"
+				}
+			}
+		}
+	}
+}

@@ -58,7 +58,6 @@
 {/modals}
 
 {#scripts}
-    <script src="{rootPrefix}/lib/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><!-- doesn't play nice with import -->
 {/scripts}
 {#pageScript}
 <script type="module">
@@ -79,6 +78,7 @@
 	import { ItemStoredSearchSelect } from '{rootPrefix}/res/js/obj/itemStored/ItemStoredSearchSelect.js';
 	import { CodeScanner } from '{rootPrefix}/res/js/CodeScanner.js';
 	import { ItemCategoryInput } from '{rootPrefix}/res/js/obj/itemCategory/ItemCategoryInput.js';
+	import { PluginImageSearch } from '{rootPrefix}/res/js/plugins/imageSearch/PluginImageSearch.js';
 
 	SearchUtils.init();
 	ItemSearchSelect.init();
@@ -97,6 +97,7 @@
 	CodeScanner.init();
 	ItemCategoryInput.init();
 	HistorySearchUtils.init();
+	PluginImageSearch.init();
 
 	Main.pageModulesLoaded();
 </script>

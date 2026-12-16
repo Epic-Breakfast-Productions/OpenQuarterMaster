@@ -1,5 +1,6 @@
 import {DselectUtils} from "./DselectUtils.js";
 import {PageUtility} from "./utilClasses/PageUtility.js";
+import {IdInput} from "./input/IdInput.js";
 
 export class SearchUtils extends PageUtility {
 	static mainPageSearch = $('#mainPageSearch');
@@ -51,47 +52,66 @@ export class SearchUtils extends PageUtility {
 			});
 		}
 
-
-		let keywordAddButton = queryForm.find(".keywordAddButton");
-		if (keywordAddButton) {
-			getParams.getAll("keyword").forEach(function (curKeyword) {
-				console.log("Keyword: " + curKeyword);
-				keywordAddButton.trigger('click');
-				queryForm.find(".keywordInputDiv").find(":input.keywordInput").last().val(curKeyword);
-			});
-		} else {
-			console.log("no keywords in search");
+		{
+			let keywordAddButton = queryForm.find(".keywordAddButton");
+			if (keywordAddButton) {
+				getParams.getAll("keyword").forEach(function (curKeyword) {
+					console.log("Keyword: " + curKeyword);
+					keywordAddButton.trigger('click');
+					queryForm.find(".keywordInputDiv").find(":input.keywordInput").last().val(curKeyword);
+				});
+			} else {
+				console.log("no keywords in search");
+			}
 		}
-		let attributeAddButton = queryForm.find(".attributeAddButton");
-		if (attributeAddButton) {
-			let attKeys = getParams.getAll("attributeKey");
-			let attVals = getParams.getAll("attributeValue");
-
-			attKeys.forEach(function (curKeyword, i) {
-				console.log("attribute: " + curKeyword);
-				attributeAddButton.trigger('click');
+		{
+			let attributeAddButton = queryForm.find(".attributeAddButton");
+			if (attributeAddButton) {
+				let attKeys = getParams.getAll("attributeKey");
+				let attVals = getParams.getAll("attributeValue");
 				let attInputDiv = queryForm.find(".attInputDiv");
-				attInputDiv.find(":input.attInputKey").last().val(curKeyword);
-				attInputDiv.find(":input.attInputValue").last().val(attVals[i]);
-			});
-		} else {
-			console.log("No attributes in search");
-		}
-		let capacityAddButton = queryForm.find(".capacityAddButton");
-		if (attributeAddButton) {
-			let capacities = getParams.getAll("capacity");
-			let units = getParams.getAll("unit");
 
-			capacities.forEach(function (curCapacity, i) {
-				let curUnit = units[i];
-				console.log("Capacity: " + curCapacity + curUnit);
-				capacityAddButton.trigger('click');
+				attKeys.forEach(function (curKeyword, i) {
+					console.log("attribute: " + curKeyword);
+					attributeAddButton.trigger('click');
+					attInputDiv.find(":input.attInputKey").last().val(curKeyword);
+					attInputDiv.find(":input.attInputValue").last().val(attVals[i]);
+				});
+			} else {
+				console.log("No attributes in search");
+			}
+		}
+		{
+			let capacityAddButton = queryForm.find(".capacityAddButton");
+			if (capacityAddButton) {
+				let capacities = getParams.getAll("capacity");
+				let units = getParams.getAll("unit");
 				let capacityInputDiv = queryForm.find(".capacityInputDiv");
-				capacityInputDiv.find(":input.capacityInput").last().val(curCapacity);
-				capacityInputDiv.find(":input.unitSelect").last().val(curUnit);
-			});
-		} else {
-			console.log("No attributes in search");
+
+				capacities.forEach(function (curCapacity, i) {
+					let curUnit = units[i];
+					console.log("Capacity: " + curCapacity + curUnit);
+					capacityAddButton.trigger('click');
+					capacityInputDiv.find(":input.capacityInput").last().val(curCapacity);
+					capacityInputDiv.find(":input.unitSelect").last().val(curUnit);
+				});
+			} else {
+				console.log("No attributes in search");
+			}
+		}
+
+		{
+			let idAddButton = queryForm.find(".idAddButton");
+			if (idAddButton) {
+				let ids = getParams.getAll("id");
+
+				ids.forEach(function (curId, i) {
+					console.log("id: " + curId);
+					IdInput.addNewIdInput(idAddButton, curId);
+				});
+			} else {
+				console.log("No ID's in search");
+			}
 		}
 
 		console.log("DONE filling in query form from page query.");
@@ -100,6 +120,28 @@ export class SearchUtils extends PageUtility {
 	static resetPageToOne(pageNumInputId) {
 		console.log("page num input reset to 1");
 		$("#" + pageNumInputId).val(1);
+	}
+
+	static resetSearch(queryFormJq){
+		queryFormJq.find("input[name=pageNum").val(1);
+		{
+			let idIds = queryFormJq.find(".objectIdSearchIds");
+			if (idIds) {
+				idIds.html("");
+			}
+		}
+		{
+			let attributes = queryFormJq.find(".attInputDiv");
+			if (attributes) {
+				attributes.html("");
+			}
+		}
+		{
+			let keywords = queryFormJq.find(".keywordInputDiv");
+			if (keywords) {
+				keywords.html("");
+			}
+		}
 	}
 
 	static sortFieldClicked(clickedSortSelector, formId, field){
@@ -138,14 +180,18 @@ export class SearchUtils extends PageUtility {
 			Main.processStop();
 		});
 
-		$(".pagingSearchForm").each(function (i, form) {
-			let pageNumInputId = $(form).find('input[name="pageNum"]').get(0).id;
-			$(form).find(":input").each(function (i2, input) {
+		$(".pagingSearchForm").each(function (i, formJs) {
+			let formJq = $(formJs);
+			let pageNumInputId = formJq.find('input[name="pageNum"]').get(0).id;
+			formJq.find(":input").each(function (i2, input) {
 				if (input.name != "pageNum") {
 					input.addEventListener('change', function () {
 						SearchUtils.resetPageToOne(pageNumInputId);
 					});
 				}
+			});
+			formJs.addEventListener("reset", function (e) {
+				SearchUtils.resetSearch($(e.target));
 			});
 		});
 
