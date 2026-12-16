@@ -15,12 +15,17 @@ quarkus:
             split-tokens: true
         logout:
             path: /logout
+    keycloak:
+        devservices:
+            port: 9328
+            realm-path: "dev/oqm-realm.json"
+            realm-name: oqm
 
-    rest-client:
-        "oqm.core.api":
-            url: "${oqm.core.api.baseUri}"
-        "oqm.core.api-oidc":
-            url: "${quarkus.oidc.auth-server-url}"
+#    rest-client:
+#        "oqm.core.api":
+#            url: "${oqm.core.api.baseUri}"
+#        "oqm.core.api-oidc":
+#            url: "${quarkus.oidc.auth-server-url}"
 
     mongodb:
         database: oqm-plugin-alert-messenger
@@ -38,10 +43,10 @@ quarkus:
 #        password: "${SMTP_PASSWORD}"
 #        mock: false
 
-oqm:
-    core:
-        api:
-            baseUri: "http://localhost:8080"
+#oqm:
+#    core:
+#        api:
+#            baseUri: "http://localhost:8080"
 
 service:
     favicon-url: "https://openquartermaster.com/public/res/media/logo/Quarter%20Master%20Logo%20Symbol%20Outlined%20Square.png"
@@ -75,34 +80,36 @@ smallrye:
 
 
 "%dev":
+    service:
+        encryption-secret: "****************"
     quarkus:
-        devservices:
-            enabled: false
-        http:
-            port: 5010
-            ssl-port: 8443
+#        devservices:
+#            enabled: false
+#        http:
+#            port: 5010
+#            ssl-port: 8443
         oidc:
             client-id: oqm-app
             credentials:
                 secret: "**********"
-            auth-server-url: "${KEYCLOAK_AUTH_SERVER_URL:http://localhost:8100/realms/oqm}"
-        mongodb:
-            connection-string: mongodb://${MONGO_ROOT_USERNAME:oqmadmin}:${MONGO_ROOT_PASSWORD:superSecretPassword}@localhost:27017
-            database: ${MONGO_DATABASE:oqm}
-            devservices:
-                enabled: false
-        messaging:
-            incoming:
-                oqm-core-all-events:
-                    bootstrap:
-                        servers: localhost:19092
-            log:
-                category:
-                    "io.quarkus.mailer":
-                        level: DEBUG
-                    "io.vertx.ext.mail":
-                        level: DEBUG
-                level: DEBUG
+#            auth-server-url: "${KEYCLOAK_AUTH_SERVER_URL:http://localhost:8100/realms/oqm}"
+#        mongodb:
+#            connection-string: mongodb://${MONGO_ROOT_USERNAME:oqmadmin}:${MONGO_ROOT_PASSWORD:superSecretPassword}@localhost:27017
+#            database: ${MONGO_DATABASE:oqm}
+#            devservices:
+#                enabled: false
+#        messaging:
+#            incoming:
+#                oqm-core-all-events:
+#                    bootstrap:
+#                        servers: localhost:19092
+#            log:
+#                category:
+#                    "io.quarkus.mailer":
+#                        level: DEBUG
+#                    "io.vertx.ext.mail":
+#                        level: DEBUG
+#                level: DEBUG
         log:
             level: DEBUG
 "%test":
