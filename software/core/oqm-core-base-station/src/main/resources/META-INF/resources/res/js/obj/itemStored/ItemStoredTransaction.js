@@ -80,6 +80,45 @@ export class ItemStoredTransaction extends PageUtility {
 			return output;
 		}
 	}
+
+	static Common = class {
+		static ItemSelect = class {
+
+			static getItemInputContainer(inputContainerJq){
+				return inputContainerJq.find(".transactionItemSelectItemInputContainer");
+			}
+			static getSelectedDisplayContainer(inputContainerJq){
+				return inputContainerJq.find(".transactionItemSelectItemDisplayContainer");
+			}
+
+			static findIn(transactionFormJq){
+				return transactionFormJq.find(".transactionItemSelectContainer");
+			}
+
+			static reset(inputContainerJq, itemId = null){
+				console.log("Resetting transaction item select: ", inputContainerJq, itemId);
+
+				//reset
+				ItemStoredTransaction.Common.ItemSelect.getItemInputContainer(inputContainerJq).show();
+				ItemStoredTransaction.Common.ItemSelect.getSelectedDisplayContainer(inputContainerJq).hide();
+				ItemSearchSelect.resetInput(inputContainerJq.find(".itemSelectInputContainer"));
+
+				if(itemId){
+					ItemStoredTransaction.Common.ItemSelect.selectItem(inputContainerJq, itemId);
+				}
+			}
+
+			static selectItem(inputContainerJq, itemId){
+				ItemStoredTransaction.Common.ItemSelect.getItemInputContainer(inputContainerJq).hide();
+				ItemStoredTransaction.Common.ItemSelect.getSelectedDisplayContainer(inputContainerJq).show();
+
+				//TODO
+
+			}
+
+		}
+	}
+
 	static Add = class {
 		static modal = $("#itemStoredTransactionAddModal");
 		static messages = $("#itemStoredTransactionAddMessages");
