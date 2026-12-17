@@ -1,0 +1,58 @@
+# Default values for oqm-operator.
+
+# -- Operator manager image
+image:
+  repository: docker.io/ebprod/oqm-k8s-operator
+  # -- Image tag (defaults to Chart.appVersion)
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# -- Secrets used to pull the operator image
+imagePullSecrets: []
+
+# -- Override the chart name part of resource names
+nameOverride: ""
+# -- Fully override resource names (default: <release>-oqm-operator)
+fullnameOverride: ""
+
+# -- Operator replicas (leader election keeps a single active manager)
+replicaCount: 1
+
+# -- Run the manager with --leader-elect
+leaderElect: true
+
+serviceAccount:
+  # -- Create a service account for the operator
+  create: true
+  # -- Use an existing service account by name (takes precedence over create)
+  name: ""
+
+# -- Create the ClusterRoles/RoleBindings the operator needs
+rbac:
+  create: true
+
+metrics:
+  service:
+    # -- ClusterIP service exposing operator metrics
+    enabled: true
+    port: 8443
+
+crds:
+  # -- Keep CRDs on `helm uninstall` (protects existing custom resources).
+  # CRDs are still upgraded on `helm upgrade`.
+  keep: true
+
+# -- Extra args for the manager (e.g. --zap-log-level=debug)
+extraArgs: []
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
