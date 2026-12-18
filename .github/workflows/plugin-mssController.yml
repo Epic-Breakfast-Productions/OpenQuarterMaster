@@ -1,6 +1,13 @@
 name: CI - Plugin - MSS Controller
 
 on:
+  push:
+    branches:
+      - main
+      - development
+    paths:
+      - "software/plugins/mss-controller/**"
+      - ".github/workflows/plugin-mssController.yml"
   pull_request:
     paths:
       - "software/plugins/mss-controller/**"
@@ -16,7 +23,9 @@ jobs:
   CI-Pipeline:
     uses: Epic-Breakfast-Productions/ebp-ci/.github/workflows/quarkus-ci-pipeline.yml@main
     with:
+      project-name: Plugin - MSS Controller
       path: "software/plugins/mss-controller/"
       java-version: "25"
       run-int-tests: true
       container-based-int-tests: false
+      install-system-packages: socat
