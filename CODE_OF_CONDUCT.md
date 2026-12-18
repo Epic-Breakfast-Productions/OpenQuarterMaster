@@ -55,7 +55,7 @@ parties. To us, this is a requirement to follow the "demonstrating empathy and k
 toward other people" example above. An exception to this would be for clearly marked
 and conceptualized excerpts within a larger communication that is written by a human.
 
-Acceptable uses:
+#### Acceptable uses:
 
 * Code generation
 * Code comments
@@ -63,13 +63,35 @@ Acceptable uses:
 * Clearly marked snippets in an issue
 * Finding issues and bugs or other improvements to make
 
-Unacceptable uses:
+#### Unacceptable uses:
 
 * Generating issues
 * Generating security advisories
 * Generated discussions/responses to
 * Reviews as the entire review process
-* Reporting issues/bugs/etc found with AI tooling using AI tooling
+* Reporting issues/bugs/etc using AI tooling
+
+#### Addendum:: Why not outright ban AI contributions?
+
+In short, we don't see an outright ban as enforceable. While there are generally tells that can give AI generated content away, nothing is for certain. We would rather be open to quality contributions than
+spend a large amount of time sleuthing, and turning away real contributions if we think they could be AI.
+
+Additionally, the line is quite blurry these days. The way we research and find solutions has changed and morphed to where LLMs just output solutions, and search tools have made it more difficult
+to get traditional answers. If I copy/ paste an output from google (as one did in the before-times, with Stack Overflow), and heavily modify it for the context of the program, does that still count as AI
+coding? At what point does it become AI coding?
+
+The nature of coding has changed, and we simply can't spend the cycles to chase this and have any meaningful velocity in the development of the system. This is obviously an imperfect take, especially when considering
+the ethical ramifications of the source material of AI training data, but ultimately we choose to move ahead as best we can. We still obviously prefer human crafted contributions, and outright ban AI communications, as well
+as making sure to keep output standards high.
+
+#### Addendum:: How much of OQM is AI generated code?
+
+In short, a vanishingly small amount. This project was started and mainly written before the advent of LLM code generation. The main developer (Greg) also continues working without large scale generative
+coding tools. He uses AI to research (as stated, hard not to these days), generate generalized code examples, and review, but a very large portion of what is actually written is done by hand.
+
+There might be some outliers to this, and for varying reasons, but for the vast majority of the codebase, it is hand written. We are all trying to make our way into the future, and in many ways, this
+is just the state of computing for the moment. We do our best to preserve the knowledge and ingenuity of humans in the frame of these tools existing. By all means, if you have opinions on this feel free to
+reach out. We strive to be community-driven, and your participation and perspective helps.
 
 ## Enforcement Responsibilities
 
