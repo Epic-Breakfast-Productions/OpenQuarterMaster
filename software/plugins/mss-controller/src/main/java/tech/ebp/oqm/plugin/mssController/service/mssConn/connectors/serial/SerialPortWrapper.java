@@ -139,7 +139,7 @@ public class SerialPortWrapper implements AutoCloseable {
 		return output;
 	}
 
-	public Optional<CommandResponse> getCommandresponse() {
+	public Optional<CommandResponse> getCommandResponse() {
 		return this.getSetCommandResponse(Optional.empty());
 	}
 

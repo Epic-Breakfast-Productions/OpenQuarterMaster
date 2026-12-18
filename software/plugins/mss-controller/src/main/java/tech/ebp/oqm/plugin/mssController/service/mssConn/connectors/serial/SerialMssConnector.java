@@ -14,6 +14,7 @@ import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialPor
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.Command;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.response.CommandResponse;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.message.Message;
+import tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.ConnState;
 import tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.MssConnector;
 
 import java.nio.file.Path;
@@ -25,13 +26,12 @@ import java.util.concurrent.locks.ReentrantLock;
 
 @Getter(AccessLevel.PRIVATE)
 @Slf4j
-public class SerialMssConnector extends MssConnector implements AutoCloseable {
+public class SerialMssConnector extends MssConnector {
 
 	private final ObjectMapper objectMapper;
-	private final ReentrantLock lock = new ReentrantLock();
+//	private final ReentrantLock lock = new ReentrantLock();
 	private final ModuleConfig.SerialConfig.SerialModuleConfig moduleConfig;
 	private final ModuleConfig.SerialConfig.Timings timings;
-
 
 	/**
 	 * The actual serial port to interact with.
@@ -78,7 +78,7 @@ public class SerialMssConnector extends MssConnector implements AutoCloseable {
 
 			Instant timeoutTime = Instant.now().plus(this.getTimings().commandResponseTimeout());
 			do{
-				Optional<CommandResponse> responseOp = this.getPort().getCommandresponse();
+				Optional<CommandResponse> responseOp = this.getPort().getCommandResponse();
 
 				if(responseOp.isPresent()){
 					return responseOp.get();
@@ -101,6 +101,7 @@ public class SerialMssConnector extends MssConnector implements AutoCloseable {
 		if(this.port != null){
 			this.port.close();
 		}
+		this.setConnState(ConnState.CLOSED);
 	}
 
 	public Path getPortPath(){

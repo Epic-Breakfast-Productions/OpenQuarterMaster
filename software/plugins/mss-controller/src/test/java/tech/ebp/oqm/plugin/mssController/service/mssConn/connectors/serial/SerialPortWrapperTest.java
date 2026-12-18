@@ -256,7 +256,7 @@ class SerialPortWrapperTest {
 				await()
 					.atMost(Duration.ofSeconds(2))
 					.until(()->{
-						 responseOp.set(serialPortWrapper.getCommandresponse());
+						 responseOp.set(serialPortWrapper.getCommandResponse());
 						 return responseOp.get().isPresent();
 					});
 

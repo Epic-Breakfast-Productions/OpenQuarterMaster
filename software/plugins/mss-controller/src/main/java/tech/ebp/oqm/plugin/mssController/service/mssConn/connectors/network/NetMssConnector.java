@@ -11,6 +11,7 @@ import tech.ebp.oqm.plugin.mssController.model.exception.module.ModuleSetupFaile
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.Command;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.response.CommandResponse;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.message.Message;
+import tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.ConnState;
 import tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.MssConnector;
 
 import java.nio.charset.StandardCharsets;
@@ -59,5 +60,11 @@ public class NetMssConnector extends MssConnector {
 			this.getAuthorization(),
 			command
 		);
+	}
+
+	@Override
+	public void close() throws Exception {
+		//TODO:: anything?
+		this.setConnState(ConnState.CLOSED);
 	}
 }

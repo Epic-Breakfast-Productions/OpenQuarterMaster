@@ -55,6 +55,7 @@ public class MssConnectionService {
 	@Inject
 	ModuleRecordRepository mrr;
 
+	/** Module Serial ID -> the connector to use to communicate with it. */
 	@Getter
 	private Map<String, MssConnector> activeConnections = new ConcurrentHashMap<>();
 
@@ -64,23 +65,37 @@ public class MssConnectionService {
 
 	public void cullDisconnectedModules() {
 		for(MssConnector curConn : this.getActiveConnections().values()){
+			log.info("Connector for MSS module {} marked as {}", curConn.getModuleInfo().getSerialId(), curConn.getConnState());
+
 			switch (curConn.getConnState()){
 				case DEGRADED -> {
-					log.warn("Connector for MSS module {} marked as {}", curConn.getModuleInfo().getSerialId(), curConn.getConnState());
-
-					//TODO:: do what?
+					log.warn("WARN: connector for MSS module {} as marked as {}", curConn.getModuleInfo().getSerialId(), curConn.getConnState());
+					//TODO:: do what? anything
 				}
 				case FAIL -> {
-					//TODO:: do anything?
+					log.warn("REMOVING connector for MSS module {} as marked as {}", curConn.getModuleInfo().getSerialId(), curConn.getConnState());
+
+					try {
+						curConn.close();
+					} catch (Exception e) {
+						log.warn("FAILED to close failing connector: ");
+					}
+
+					this.activeConnections.remove(curConn.getModuleInfo().getSerialId());
+				}
+				case CLOSED -> {
+					log.info("REMOVING connector for MSS module {} as marked as {}", curConn.getModuleInfo().getSerialId(), curConn.getConnState());
+					this.activeConnections.remove(curConn.getModuleInfo().getSerialId());
 				}
 			}
 		}
 	}
 
 	public void scanModules(boolean rescan) {
-		for (ModuleConfig.SerialConfig.SerialModuleConfig module : this.moduleConfig.serial().modules()) {
 
-			if(
+		//TODO:: serial scanning
+		for (ModuleConfig.SerialConfig.SerialModuleConfig module : this.moduleConfig.serial().modules()) {
+			if(//if we are rescanning for configured direct serial ports, and if the port already exists in connections.
 				rescan &&
 				this.getActiveConnections().values().stream()
 					.filter((m)->m instanceof SerialMssConnector)
@@ -104,10 +119,7 @@ public class MssConnectionService {
 			}
 		}
 
-		//TODO:: serial scanning
-
-		//TODO:: net modules
-		//TODO:: net scanning
+		//TODO:: net modules / scanning
 
 		for(MssConnector curConn : this.getActiveConnections().values()){
 			this.getMrr().ensurePresent(curConn);
@@ -135,13 +147,13 @@ public class MssConnectionService {
 		log.debug("Done managing modules.");
 	}
 
-	public CommandResponse sendCommand(String serialId, @Valid Command command) throws MssModuleNotFoundException, ModuleConnectionNotOkException, MssCommandError {
-		log.info("Sending command to module: {} - {}", serialId, command);
+	public CommandResponse sendCommand(String moduleSerialId, @Valid Command command) throws MssModuleNotFoundException, ModuleConnectionNotOkException, MssCommandError {
+		log.info("Sending command to module: {} - {}", moduleSerialId, command);
 
-		MssConnector connector = this.getActiveConnections().get(serialId);
+		MssConnector connector = this.getActiveConnections().get(moduleSerialId);
 
 		if(connector == null){
-			throw new MssModuleNotFoundException(serialId);
+			throw new MssModuleNotFoundException(moduleSerialId);
 		}
 
 		if(!ConnState.OK.equals(connector.getConnState())){
@@ -168,7 +180,7 @@ public class MssConnectionService {
 		return this.getActiveConnections().values();
 	}
 
-	public MssConnector getConnector(String serialId){
-		return this.getActiveConnections().get(serialId);
+	public MssConnector getConnector(String moduleSerialId){
+		return this.getActiveConnections().get(moduleSerialId);
 	}
 }
