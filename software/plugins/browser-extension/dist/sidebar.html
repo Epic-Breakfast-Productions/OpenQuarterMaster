@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OQM inventory sidebar</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="sidebar.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to products</a>
+    <header>
+      <div class="banner">
+        <img class="symbol logo-light" src="icons/icon-32.png" alt="Open QuarterMaster" />
+        <img class="symbol logo-dark" src="icons/icon-inverted-32.png" alt="Open QuarterMaster" />
+        <h1 class="sr-only">OQM inventory sidebar</h1>
+        <!-- Login state and the OQM address and database, or a Login button. -->
+        <div class="connection">
+          <p id="connection"></p>
+          <button id="login" type="button" class="small" title="Log in to OQM">Login</button>
+        </div>
+        <div class="menu-wrap">
+          <button
+            id="settings"
+            type="button"
+            class="icon-button"
+            aria-label="Settings"
+            aria-expanded="false"
+            aria-controls="settings-menu"
+            title="Quick settings"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7 7 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7 7 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96a7 7 0 0 0 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7 7 0 0 0 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+              />
+            </svg>
+          </button>
+          <!-- Quick settings; the rest are on the full settings page. -->
+          <div id="settings-menu" class="menu" hidden>
+            <label title="Checked first when looking for a product, and where new items go">
+              Database
+              <select id="quick-database"></select>
+            </label>
+            <label class="check" title="Open the sidebar automatically on sites you used it on">
+              <input id="quick-auto-open" type="checkbox" />
+              Auto-open sidebar
+            </label>
+            <label class="check">
+              <input id="quick-search-menu" type="checkbox" />
+              Right-click Search OQM
+            </label>
+            <hr />
+            <button
+              id="refresh"
+              type="button"
+              class="menu-item"
+              title="Ask OQM again for this page's items"
+            >
+              Refresh inventory from OQM
+            </button>
+            <button id="open-connection" type="button" class="menu-item">
+              Connection Settings
+            </button>
+            <button id="all-settings" type="button" class="menu-item">All settings</button>
+            <button id="quick-help" type="button" class="menu-item">Help</button>
+            <button id="feedback" type="button" class="menu-item">Send feedback</button>
+            <button id="logout" type="button" class="menu-item" hidden>Log out</button>
+          </div>
+        </div>
+        <button
+          id="close-sidebar"
+          type="button"
+          class="icon-button close-button"
+          aria-label="Close the sidebar"
+          title="Close"
+        >
+          ✕
+        </button>
+      </div>
+      <!-- Items shows by default; Connection settings opens from the Settings menu. -->
+      <div class="tabs" role="tablist" aria-label="Sidebar sections">
+        <button
+          id="tab-item"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-item"
+        >
+          Items
+        </button>
+        <button
+          id="tab-inbox"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-inbox"
+          tabindex="-1"
+        >
+          Purchase Inbox
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <!-- On every tab while an order number is repeated. -->
+      <div id="duplicate-banner" class="callout warning" role="status" hidden>
+        <span></span>
+        <button id="duplicate-review" type="button" class="small">Take a Look</button>
+      </div>
+      <p id="status" role="status" aria-live="polite">Reading the current tab…</p>
+      <p id="error" role="alert"></p>
+      <section id="panel-item" role="tabpanel" aria-labelledby="tab-item">
+        <!-- No item could be read from the page: what to do, and asking for the store. -->
+        <section id="unread" hidden>
+          <p id="unread-message"></p>
+          <div class="actions">
+            <button
+              id="request-integration"
+              type="button"
+              class="secondary"
+              title="Email a request for the extension to read this website"
+            >
+              Can't read an item?
+            </button>
+            <button
+              id="teach"
+              type="button"
+              class="secondary"
+              title="Show the extension how to read this store, by clicking parts of its pages"
+            >
+              Teach this store
+            </button>
+          </div>
+        </section>
+        <div class="tabs subtabs" role="tablist" aria-label="Item pages">
+          <button
+            id="subtab-product"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="page-product"
+          >
+            This item
+          </button>
+          <button
+            id="subtab-search"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="page-search"
+            tabindex="-1"
+          >
+            Search OQM
+          </button>
+        </div>
+        <div id="page-product" role="tabpanel" aria-labelledby="subtab-product">
+          <section id="details" aria-label="This page's products"></section>
+        </div>
+        <div id="page-search" role="tabpanel" aria-labelledby="subtab-search" hidden>
+          <form id="oqm-search-form">
+            <label for="oqm-search" id="oqm-search-label">Search OQM by item name</label>
+            <div class="inline">
+              <input
+                id="oqm-search"
+                minlength="2"
+                maxlength="150"
+                required
+                placeholder="e.g. pencils"
+              />
+              <button>Search OQM</button>
+            </div>
+            <label class="switch" title="Off: search item names. On: search IDs and codes.">
+              <input id="oqm-search-by-id" type="checkbox" role="switch" />
+              Search by ID (OQM item ID, UPC, ASIN or other code)
+            </label>
+          </form>
+          <ul id="oqm-search-results"></ul>
+        </div>
+      </section>
+      <section id="panel-inbox" role="tabpanel" aria-labelledby="tab-inbox" hidden>
+        <div class="actions">
+          <button id="purchases" type="button" title="Open the purchase inbox in a full page">
+            Full page
+          </button>
+          <button
+            id="add-receipt"
+            type="button"
+            class="secondary"
+            title="Type in an order the extension didn't read"
+          >
+            Add Receipt by Hand
+          </button>
+          <button
+            id="import-csv"
+            type="button"
+            class="secondary"
+            title="Add orders from a file made by Export Purchase Inbox"
+          >
+            Import Purchase Inbox
+          </button>
+          <button
+            id="export-csv"
+            type="button"
+            class="secondary"
+            title="Download your purchase inbox as a spreadsheet"
+          >
+            Export Purchase Inbox
+          </button>
+          <input id="import-file" type="file" accept=".csv,text/csv" hidden />
+        </div>
+        <p class="muted">
+          Open an order's details page on a store to review the order here, then choose Add to OQM.
+          Receipts added by hand go to OQM by themselves. Full page shows every order: pending,
+          completed and received.
+        </p>
+        <div id="order-note" class="callout" role="status" hidden></div>
+        <p id="inbox-empty" class="muted">No orders waiting.</p>
+        <div id="inbox-list"></div>
+      </section>
+      <!-- Teach this store: opened from the Items tab; see src/ui/teach.ts. -->
+      <section id="panel-teach" aria-labelledby="teach-heading" hidden>
+        <h2 id="teach-heading">Teach this store</h2>
+        <div id="teach-body"></div>
+      </section>
+      <section id="panel-connection" aria-labelledby="connection-heading" hidden>
+        <h2 id="connection-heading">Connection Settings</h2>
+        <form id="connection-form" novalidate>
+          <label>
+            Server address
+            <input id="origin" type="url" required placeholder="e.g. https://10.1.6.27" />
+          </label>
+          <label>
+            Default database
+            <small class="muted">Leave blank to choose a database each time.</small>
+            <select id="database"></select>
+          </label>
+          <label id="default-block-field" hidden>
+            Default storage block
+            <select id="defaultBlock"></select>
+          </label>
+          <label class="check">
+            <input id="remember" type="checkbox" />
+            Stay signed in on this browser
+          </label>
+          <div class="actions">
+            <button type="submit">Save</button>
+            <button id="save-login" type="button" class="secondary">Save and log in</button>
+            <button id="close-connection" type="button" class="secondary">Done</button>
+          </div>
+          <button id="open-help" type="button" class="link-button">
+            Help: first-time setup and certificates
+          </button>
+        </form>
+      </section>
+    </main>
+    <script src="sidebar.js"></script>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2rOIFTyD74LiTFx36K4J7Su9ACzKCcZjmTS5y1Pv48BySSUsQNOfL2g9RpGLmI7dv6s44bsZwmg1wHDLk7dJ3bHno1omoT+83yi3PqoePhgHO0m2ZXDCHMajB+b6yZ5+UfPnsoquetXGgTesngEQdZVD4ZqAX1eale+90MUJ3eNa+L2du43uwZr8m67nRVSfX3bgNbnMnk1dsn+EvPAtTTWypblMYfMyIV5/val5G0YNchtdUHoAD4KbTF+xcsKq2btaNwaSC1Y4Eh0NXAZhVriNapyOiUhlbKCpLC+prizSHrkUbzNd0iL5hNHUHxt0cnr+EdkZ4pZrWF6g39od2QIDAQAB",
+  "name": "OQM Browser Extension",
+  "version": "1.0.0",
+  "minimum_chrome_version": "121",
+  "description": "Check OQM stock while you shop, link products to items, and review incoming purchases.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "activeTab",
+    "sidePanel",
+    "contextMenus",
+    "scripting",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://10.1.6.27/*",
+    "https://*.media-amazon.com/*",
+    "https://*.ssl-images-amazon.com/*",
+    "https://*.images-amazon.com/*",
+    "https://*.ebayimg.com/*",
+    "https://*.thdstatic.com/*",
+    "https://*.mobileimages.lowes.com/*",
+    "https://*.images.lowes.com/*",
+    "https://*.lowescdn.com/*",
+    "https://*.alicdn.com/*",
+    "https://*.aliexpress-media.com/*",
+    "https://*.walmartimages.com/*",
+    "https://*.target.scene7.com/*",
+    "https://*.kwcdn.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Open the OQM inventory sidebar",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "commands": {
+    "toggle-sidebar": {
+      "description": "Open or close the inventory sidebar"
+    },
+    "toggle-app": {
+      "description": "Open or close the extension's full page"
+    }
+  },
+  "options_ui": {
+    "page": "app.html",
+    "open_in_tab": true
+  },
+  "side_panel": {
+    "default_path": "sidebar.html"
+  },
+  "sidebar_action": {
+    "default_panel": "sidebar.html",
+    "default_title": "OQM inventory",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.com/*",
+        "https://amazon.com/*",
+        "https://www.ebay.com/*",
+        "https://ebay.com/*",
+        "https://cart.ebay.com/*",
+        "https://pay.ebay.com/*",
+        "https://order.ebay.com/*",
+        "https://www.homedepot.com/*",
+        "https://homedepot.com/*",
+        "https://www.lowes.com/*",
+        "https://lowes.com/*",
+        "https://*.aliexpress.com/*",
+        "https://*.aliexpress.us/*",
+        "https://www.walmart.com/*",
+        "https://walmart.com/*",
+        "https://www.target.com/*",
+        "https://target.com/*",
+        "https://www.temu.com/*",
+        "https://temu.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "oqm-browser-extension@openquartermaster",
+      "strict_min_version": "128.0"
+    }
+  }
+}

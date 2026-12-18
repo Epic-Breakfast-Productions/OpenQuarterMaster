@@ -1,0 +1,32 @@
+// Temu. Item pages are checked by hand, order pages are not. Temu's class names are generated,
+// so nothing here relies on them: search results and order lines are found from product links.
+{
+  "id": "temu",
+  "marketplace": "temu.com",
+  "name": "Temu",
+  "hosts": ["www.temu.com", "temu.com"],
+  "imageHosts": ["kwcdn.com"],
+  "productId": {
+    // The goods ID in every product link, e.g. /cordless-drill-g-601099512345678.html.
+    "label": "goods ID",
+    "pattern": "\\d{10,20}",
+    "example": "601099512345678",
+    "fromUrl": ["-g-(\\d{10,20})\\.html$", { "param": "goods_id", "path": "/goods\\.html$" }],
+    "link": "https://www.temu.com/goods.html?goods_id={id}",
+  },
+  "itemPage": {
+    "title": ["h1"],
+    "titleInDocument": true,
+  },
+  "orders": {
+    "idPattern": "PO-\\d{3}-\\d{8,20}",
+    "example": "PO-211-01234567890123456",
+    "link": "https://www.temu.com/bgt_order_detail.html?parent_order_sn={id}",
+    "cart": ["/shopping_cart\\.html$"],
+    // bgt_orders.html is the history list; only the details page belongs to one order.
+    "detail": ["/bgt_order_detail\\.html$"],
+    "idInUrl": [{ "param": "parent_order_sn" }],
+    "idInText": "\\bPO-\\d{3}-\\d{8,20}\\b",
+    "price": ["[data-type=\"price\"], [aria-label*=\"price\" i], [class*=\"price\"]"],
+  },
+}

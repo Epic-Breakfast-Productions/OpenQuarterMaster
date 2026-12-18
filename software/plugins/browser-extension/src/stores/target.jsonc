@@ -1,0 +1,45 @@
+// Target. Item pages are checked by hand, order pages are not; the product-link fallbacks
+// cover gaps. Target changes its markup often: each list holds the known variants, so add new
+// ones rather than replacing old ones.
+{
+  "id": "target",
+  "marketplace": "target.com",
+  "name": "Target",
+  "hosts": ["www.target.com", "target.com"],
+  "imageHosts": ["target.scene7.com"],
+  "productId": {
+    // The TCIN after "A-" in every product link, e.g. /p/cordless-drill/-/A-12345678.
+    "label": "TCIN",
+    "pattern": "\\d{6,10}",
+    "example": "12345678",
+    "fromUrl": ["^/p/(?:.+/)?A-(\\d{6,10})/?$"],
+    // Target redirects /p/-/A-<tcin> to the product's full URL.
+    "link": "https://www.target.com/p/-/A-{id}",
+  },
+  "itemPage": {
+    "title": ["h1[data-test=\"product-title\"]", "h1"],
+    "price": ["[data-test=\"product-price\"]"],
+  },
+  "listings": {
+    "rows": [
+      "[data-test*=\"ProductCardWrapper\"], [data-test*=\"cartItem\"], [data-test*=\"cart-item\"]",
+    ],
+    "title": ["[data-test=\"product-title\"], [data-test*=\"item-title\"]"],
+  },
+  "orders": {
+    "idPattern": "\\d{12,15}",
+    "example": "912001234567890",
+    "link": "https://www.target.com/orders/{id}",
+    "cart": ["^/cart(?:/|$)"],
+    // Order details live at /orders/<order number>; /orders alone is the history list.
+    "detail": ["^/(?:account/)?orders/(\\d{12,15})/?$"],
+    "idInUrl": ["^/(?:account/)?orders/(\\d{12,15})/?$"],
+    // Only labeled numbers: unlabeled digit runs on a receipt are often TCINs or UPCs.
+    "idInText": "\\bOrder\\s*(?:#|No\\.?|Number)\\s*:?\\s*(\\d{12,15})\\b",
+    "rows": [
+      "[data-test*=\"orderItem\"], [data-test*=\"order-item\"], [data-test*=\"cartItem\"], [data-test*=\"cart-item\"]",
+    ],
+    "title": ["[data-test=\"product-title\"], [data-test*=\"item-title\"]"],
+    "price": ["[data-test*=\"price\"]"],
+  },
+}

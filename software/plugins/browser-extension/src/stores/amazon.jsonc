@@ -1,0 +1,37 @@
+// Amazon. Search, cart and order pages use the custom reader in src/adapters/custom/amazon.ts,
+// because Amazon puts the ASIN on each row instead of only in its links.
+{
+  "id": "amazon",
+  "marketplace": "amazon.com",
+  "reader": "amazon",
+  "name": "Amazon",
+  "hosts": ["www.amazon.com", "amazon.com"],
+  "imageHosts": ["media-amazon.com", "ssl-images-amazon.com", "images-amazon.com"],
+  "productId": {
+    "label": "ASIN",
+    // B0 and eight letters or digits, or a book's ISBN-10 (see src/adapters/id-types.ts).
+    "type": "asin",
+    "pattern": "[A-Z0-9]{10}",
+    "example": "B012345678",
+    "fromUrl": ["/(?:dp|gp/product)/([A-Z0-9]{10})(?:/|$)"],
+    "link": "https://www.amazon.com/dp/{id}",
+    // Amazon updates this input when a variation changes; the URL can lag behind.
+    "selected": "#ASIN, input[name=\"ASIN\"]",
+  },
+  "itemPage": {
+    "title": ["#productTitle"],
+    // The price to pay; other prices nearby are struck-through list prices.
+    "price": [
+      ".priceToPay",
+      "#tp_price_block_total_price_ww .a-offscreen",
+      "#corePrice_feature_div .a-offscreen",
+    ],
+    "image": ["#landingImage"],
+    "variant": ["#variation_size_name .selection, #variation_color_name .selection"],
+  },
+  "orders": {
+    "idPattern": "\\d{3}-\\d{7}-\\d{7}",
+    "example": "123-1234567-1234567",
+    "link": "https://www.amazon.com/gp/your-account/order-details?orderID={id}",
+  },
+}
