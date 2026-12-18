@@ -1,0 +1,55 @@
+// Walmart. Item pages are checked by hand, order pages are not; the product-link fallbacks
+// cover gaps. Walmart changes its markup often: each list holds the known variants, so add new
+// ones rather than replacing old ones.
+{
+  "id": "walmart",
+  "marketplace": "walmart.com",
+  "name": "Walmart",
+  "hosts": ["www.walmart.com", "walmart.com"],
+  "imageHosts": ["walmartimages.com"],
+  "productId": {
+    // The number at the end of every /ip/ product link, e.g. /ip/Hyper-Tough-Drill/123456789.
+    "label": "item ID",
+    "pattern": "\\d{6,12}",
+    "example": "123456789",
+    "fromUrl": ["^/ip/(?:.+/)?(\\d{6,12})/?$"],
+    // Walmart redirects /ip/<id> to the product's full URL.
+    "link": "https://www.walmart.com/ip/{id}",
+  },
+  "itemPage": {
+    "title": ["h1#main-title", "h1[itemprop=\"name\"]", "h1"],
+    "price": ["[itemprop=\"price\"]", "[data-testid=\"price-wrap\"]"],
+  },
+  "listings": {
+    "rows": ["[data-item-id], [data-testid*=\"cart-item\"], [data-automation-id*=\"cart-item\"]"],
+    "title": ["[data-automation-id=\"product-title\"], [data-testid*=\"product-title\"]"],
+  },
+  "orders": {
+    // Shown as 2000123-45678901 or 200012345678901; saved without the dash.
+    "idPattern": "\\d{13,15}",
+    "example": "200012345678901",
+    "link": "https://www.walmart.com/orders/{id}",
+    "cart": ["^/cart(?:/|$)"],
+    // Order details live at /orders/<order number>; /orders alone is the history list.
+    "detail": ["^/orders/(\\d{13,15})/?$"],
+    "idInUrl": ["^/orders/(\\d{13,15})/?$"],
+    // Only labeled numbers.
+    "idInText": "\\bOrder\\s*(?:#|No\\.?|Number)\\s*:?\\s*(\\d{7}-?\\d{6,8})\\b",
+    "exclude": ["[data-testid^=\"horizontal-scroller\"], [data-testid^=\"product-tile\"]"],
+    "rows": [
+      "[data-testid=\"itemtile-stack\"]",
+      "[data-testid*=\"order-item\"], [data-automation-id*=\"order-item\"], [data-testid*=\"cart-item\"], [data-automation-id*=\"cart-item\"]",
+    ],
+    "title": [
+      "[data-testid=\"productName\"]",
+      "[data-automation-id=\"product-title\"], [data-testid*=\"product-title\"]",
+    ],
+    // This box also holds the unit price, such as "2.8¢/ea".
+    "variant": [".//*[@data-testid='productDescription']/div[contains(., ':')]"],
+    // The price of one comes first: the line price is for the whole quantity.
+    "price": [
+      "[data-testid=\"item-price\"]",
+      "[data-automation-id*=\"price\"], [data-testid*=\"price\"], [itemprop=\"price\"]",
+    ],
+  },
+}

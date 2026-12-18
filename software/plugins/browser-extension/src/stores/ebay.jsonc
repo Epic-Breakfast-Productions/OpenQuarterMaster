@@ -1,0 +1,31 @@
+// eBay. Search, cart and order pages use the custom reader in src/adapters/custom/ebay.ts,
+// because eBay's cart and order lines are found by their structure, not by names.
+{
+  "id": "ebay",
+  "marketplace": "ebay.com",
+  "reader": "ebay",
+  "name": "eBay",
+  "hosts": ["www.ebay.com", "ebay.com", "cart.ebay.com", "pay.ebay.com", "order.ebay.com"],
+  "imageHosts": ["ebayimg.com"],
+  "productId": {
+    "label": "item number",
+    "pattern": "\\d{9,15}",
+    "example": "123456789012",
+    // Listing links look like /itm/123456789012 or /itm/some-title/123456789012.
+    "fromUrl": ["^/itm/(?:[^/]+/)?(\\d{9,15})(?:/|$)"],
+    "link": "https://www.ebay.com/itm/{id}",
+  },
+  "itemPage": {
+    "title": ["h1.x-item-title__mainTitle", "[data-testid=\"x-item-title\"] h1"],
+    "price": [".x-price-primary"],
+    "image": [".ux-image-carousel-item.active img", ".ux-image-carousel-item img"],
+    // Multi-variation listings share one item number; the chosen options tell them apart.
+    "variant": ["select.x-msku__select-box"],
+  },
+  "orders": {
+    // eBay order numbers look like 12-34567-89012.
+    "idPattern": "\\d{2}-\\d{5}-\\d{5}",
+    "example": "12-34567-89012",
+    "link": "https://order.ebay.com/ord/show?orderId={id}",
+  },
+}

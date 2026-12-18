@@ -1,0 +1,158 @@
+// ============================================================================================
+//  OQM Browser Extension: store file template
+// ============================================================================================
+//
+//  A store file tells the extension how to read one online store. The quickest way to make one
+//  is Teach this store in the sidebar: you click the product's name, price and so on, on two
+//  product pages, and the extension writes this file for you. Use this template when you'd
+//  rather write it by hand, or to fix up a file the extension made.
+//
+//  To use a finished file: Settings → Stores → Import a store file.
+//
+//  HOW TO FILL IT IN
+//  - Replace every "example" value. Delete any section or line you don't need: everything
+//    except "name", "hosts" and "productId.fromUrl" (or "productId.onPage" with "pages") is
+//    optional. Lines starting with // are notes and are ignored, so you can leave them or
+//    delete them.
+//  - Anything you leave out is found automatically where possible: most stores publish the
+//    product's name, price and picture in standard page data, so try the file with only the
+//    required fields first, then add selectors for whatever comes out wrong.
+//
+//  SELECTORS: how to point at part of a page
+//  - Each one is XPath (starts with / or ./) or CSS. Lists are tried in order, best first.
+//  - In Chrome, right-click the thing on the page → Inspect. In the panel that opens, look for
+//    an attribute that names it: id="productTitle", data-testid="price", itemprop="name".
+//    Those make good selectors: //*[@id='productTitle'], //*[@data-testid='price'].
+//  - Test a selector: press Esc in the Inspect panel to open the Console, then type
+//      $x("//*[@data-testid='price']")        for XPath, or
+//      $$("[data-testid='price']")            for CSS
+//    and press Enter. It should list exactly the element you want.
+//  - Avoid Inspect's "Copy full XPath" (/html/body/div[3]/div[2]/...): it breaks as soon as the
+//    store changes its page. Avoid class names full of random letters (class="x9f2k_a"), too.
+//  - Inside "rows", start selectors with .// to search only inside that row.
+//
+//  PATTERNS: how to match an ID
+//  - Patterns are regular expressions. In this file every backslash is written twice:
+//    \d (any digit) is written "\\d", and \. (a real dot) is written "\\.".
+//  - ( ) marks the part to keep. In "/p/(\\d+)" the digits after /p/ are the product ID.
+//  - Handy pieces: \\d+ digits, [A-Z0-9]+ capital letters and digits, [^/]+ anything up to the
+//    next /, (?:a|b) either a or b, ? makes the thing before it optional, $ is the end.
+//
+//  QUOTES: text goes in "double quotes". To put a double quote inside, write \" — or use
+//  'single quotes' inside selectors instead, as below.
+// ============================================================================================
+{
+  // The store's name, as people should see it.
+  "name": "Example Store",
+
+  // Every web address the store uses, without https://. "*.example.com" covers example.com and
+  // all of its subdomains (shop.example.com, m.example.com …). The first one names the store.
+  "hosts": ["www.example.com", "example.com"],
+
+  // Optional: sites the store's product pictures come from (right-click a picture → Copy image
+  // address to see it). Each also covers its subdomains. The store's own site is always allowed.
+  "imageHosts": ["images.example-cdn.com"],
+
+  // ------------------------------------------------------------------------------------------
+  //  PRODUCT ID: the store's own number or code for a product, which is how the extension
+  //  links a product to your OQM item. It must come from the page's web address.
+  // ------------------------------------------------------------------------------------------
+  "productId": {
+    // What the store calls it, e.g. "SKU", "item number" or "model #".
+    "label": "SKU",
+
+    // Optional: a kind of ID with strict rules, used instead of "pattern" below. Barcodes, checked
+    // by their check digit, which also lets OQM match the product at other stores:
+    //   "upc", "ean13", "ean8", "gtin14", "isbn13", "isbn10"
+    // Well-known stores' own IDs: "asin" (Amazon), "homedepot" (Internet #), "bestbuy" (SKU),
+    // "newegg" (item #). With a type, "label" defaults to its name (UPC, ASIN…).
+    //   "type": "upc",
+
+    // What an ID looks like: digits, letters, - and _ only, up to 80 characters.
+    "pattern": "[A-Za-z0-9-]{4,20}",
+
+    // One real ID, used as a hint in forms.
+    "example": "AB-12345",
+
+    // REQUIRED. Where the product page's address holds the ID. Look at a product's address:
+    //   https://www.example.com/products/cordless-drill/AB-12345
+    // matches "/products/(?:[^/]+/)?([A-Za-z0-9-]+)$" with AB-12345 kept. If the ID is a
+    // query parameter instead (…/product?sku=AB-12345), write { "param": "sku" }. Several
+    // entries are tried in order.
+    "fromUrl": ["/products/(?:[^/]+/)?([A-Za-z0-9-]+)$", { "param": "sku" }],
+
+    // Optional: where the product page shows the ID ("Item # AB-12345"). When given, product
+    // pages read the ID there rather than from the address; the ID is the first word there
+    // that fits "pattern". "pages" says which addresses are product pages. "fromUrl" is then
+    // only needed for carts and orders (their links name products), so a store whose
+    // addresses don't hold the ID can leave it out, but its lists and orders can't be read.
+    //   "onPage": ["//*[@itemprop='sku']", "//*[contains(@class,'item-number')]"],
+    //   "pages": ["^/products/[^/]+/?$"],
+
+    // Optional: the product's address, with {id} where the ID goes. Leave it out and the
+    // extension keeps the address of the page the product was seen on.
+    "link": "https://www.example.com/products/{id}",
+  },
+
+  // ------------------------------------------------------------------------------------------
+  //  PRODUCT PAGE: where to find each detail. All optional; leave out what reads right already.
+  // ------------------------------------------------------------------------------------------
+  "itemPage": {
+    "title": ["//h1[@itemprop='name']", "//h1"],
+    "price": ["//*[@itemprop='price']", "//*[contains(@class,'price')]"],
+    "image": ["//img[@id='main-image']"],
+    // The size, color and other choices picked. Every match is shown, joined together.
+    "variant": ["//select[@name='size']", "//*[contains(@class,'selected-color')]"],
+  },
+
+  // ------------------------------------------------------------------------------------------
+  //  CART: the page that lists several products in the sidebar. Optional. Search results
+  //  are not read.
+  // ------------------------------------------------------------------------------------------
+  "listings": {
+    // One product's box in the results or cart. It must contain a link to the product.
+    // Leave "rows" out and every product link on the page is used instead.
+    "rows": ["//*[@data-testid='product-card']", "//li[contains(@class,'cart-item')]"],
+    // The product's name inside a row (start with .// to search only inside the row).
+    "title": [".//h2", ".//*[contains(@class,'product-name')]"],
+    // Boxes to skip, such as "You may also like". Ads and recommendations are already skipped.
+    "exclude": ["//*[@id='recently-viewed']"],
+  },
+
+  // ------------------------------------------------------------------------------------------
+  //  ORDERS: read order details pages into the purchase inbox. Optional;
+  //  leave the whole section out if you only need product pages.
+  // ------------------------------------------------------------------------------------------
+  "orders": {
+    // REQUIRED in this section: what an order number looks like, and one real example.
+    "idPattern": "\\d{8,12}",
+    "example": "1234567890",
+
+    // Optional: the order's address, with {id} where the order number goes.
+    "link": "https://www.example.com/account/orders/{id}",
+
+    // Which addresses are which kind of page (patterns on the address's path, or
+    // { "param": "name" } for a query parameter). A cart is read for its quantities only.
+    "cart": ["^/cart"],
+    "detail": ["^/account/orders/\\d+"],
+
+    // Where the order number is: in the address (keep it with ( )), and/or in the page's text.
+    // Prefer a labeled number ("Order #1234567890"), so other numbers aren't mistaken for it.
+    "idInUrl": ["^/account/orders/(\\d+)"],
+    "idInText": "Order\\s*(?:#|number)\\s*:?\\s*(\\d{8,12})",
+
+    // Optional: the part of the page holding the order (defaults to <main>), and the cart's.
+    "scope": ["//*[@id='order-summary']"],
+    "cartScope": ["//*[@id='cart']"],
+
+    // One line of the order. Leave out to use the box around each product link.
+    "rows": ["//*[contains(@class,'order-line')]"],
+    // Inside a line (start with .//). Quantity can be an input box or text such as "Qty: 2".
+    "title": [".//*[contains(@class,'product-name')]"],
+    "price": [".//*[contains(@class,'price')]"],
+    "quantity": [".//input[@name='quantity']", ".//*[contains(@class,'qty')]"],
+    "image": [".//img"],
+    "variant": [".//*[contains(@class,'options')]"],
+    "exclude": ["//*[@id='recommended']"],
+  },
+}

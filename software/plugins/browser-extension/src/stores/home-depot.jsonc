@@ -1,0 +1,59 @@
+// Home Depot. Item pages are checked by hand, order pages are not; the product-link fallbacks
+// cover gaps. Home Depot changes its markup often: each list holds the known variants, so add
+// new ones rather than replacing old ones.
+{
+  "id": "homedepot",
+  "marketplace": "homedepot.com",
+  "name": "Home Depot",
+  "hosts": ["www.homedepot.com", "homedepot.com"],
+  "imageHosts": ["thdstatic.com"],
+  "productId": {
+    // The 9-digit "Internet #" at the end of every /p/ product link.
+    "label": "Internet #",
+    "type": "homedepot",
+    "pattern": "\\d{9}",
+    "example": "204279858",
+    "fromUrl": ["^/p/(?:.+/)?(\\d{9})/?$"],
+    "link": "https://www.homedepot.com/p/{id}",
+  },
+  "itemPage": {
+    "title": ["h1"],
+    "price": ["[data-testid=\"price\"]", ".price-format__main-price"],
+  },
+  "listings": {
+    "rows": [
+      "[data-testid=\"product-pod\"], [data-testid=\"cart-item\"], [data-automation-id=\"cartItem\"]",
+    ],
+    "title": [
+      "[data-testid=\"product-header\"], [data-automation-id=\"productTitle\"], .product-header__title",
+    ],
+  },
+  "orders": {
+    // Online orders look like W123456789; store and phone orders use other letter prefixes.
+    "idPattern": "[A-Z]{1,2}\\d{8,10}",
+    "example": "W123456789",
+    // Home Depot has no per-order link that works without the account's session.
+    "link": "https://www.homedepot.com/order/view/summary",
+    "cart": ["^/(?:mycart|cart)(?:/|$)"],
+    // The order history list shares the order-details prefix but lists every order, so it
+    // counts only when the address names an order.
+    "detail": [
+      "^(?!/(?:order/view/summary|myaccount/orders?)/?$)/(?:order/view|myaccount/orders?)(?:/|$)",
+      { "param": "orderId", "path": "^/(?:order/view|myaccount/orders?)(?:/|$)" },
+      { "param": "orderNumber", "path": "^/(?:order/view|myaccount/orders?)(?:/|$)" },
+    ],
+    "idInUrl": [{ "param": "orderId" }, { "param": "orderNumber" }],
+    "idInText": "\\b[A-Z]{1,2}\\d{8,10}\\b",
+    "scope": ["[data-testid=\"order-details\"], [data-automation-id=\"orderDetails\"]"],
+    "cartScope": ["[data-testid=\"cart-items\"], [data-automation-id=\"cartItems\"]"],
+    "rows": [
+      "[data-testid=\"order-item\"], [data-automation-id=\"orderItem\"], [data-testid=\"cart-item\"], [data-automation-id=\"cartItem\"]",
+    ],
+    "title": [
+      "[data-testid=\"product-header\"], [data-automation-id=\"productTitle\"], .product-header__title",
+    ],
+    "price": [
+      "[data-testid=\"price\"], [data-automation-id=\"itemPrice\"], .price-format__main-price",
+    ],
+  },
+}

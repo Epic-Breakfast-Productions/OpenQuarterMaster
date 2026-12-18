@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OQM Browser Extension</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body>
+    <div class="layout">
+      <aside>
+        <a class="brand" href="#review">
+          <img class="logo-light" src="logo.svg" alt="Open QuarterMaster" />
+          <img class="logo-dark" src="logo-inverted.svg" alt="Open QuarterMaster" />
+        </a>
+        <!-- Who is logged in, or Not logged in with a Log in button. -->
+        <div id="login-status" class="login-status" role="status"></div>
+        <!-- Search settings: results open under the box, wider than the menu when needed. -->
+        <div id="settings-search-box" class="settings-search" role="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M15 15l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input
+            id="settings-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Search settings"
+            aria-label="Search settings"
+            aria-controls="settings-results"
+          />
+          <ul id="settings-results" class="settings-results" hidden></ul>
+        </div>
+        <nav aria-label="Main navigation">
+          <a href="#review">Purchase Inbox</a>
+          <a href="#settings">Connection Settings</a>
+          <a href="#preferences">User Preferences</a>
+          <a href="#stores">Stores</a>
+          <a href="#data">Local Data</a>
+          <a href="#privacy">Privacy</a>
+        </nav>
+        <a class="help-link" href="#help" aria-label="Help" title="Help">?</a>
+        <a id="send-feedback" class="feedback-link" href="#">Send feedback</a>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <h1 id="title" tabindex="-1" aria-describedby="summary">Purchase Inbox</h1>
+            <p id="summary" class="sr-only"></p>
+          </div>
+          <button id="refresh" class="secondary icon-only" aria-label="Refresh" title="Refresh">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <!-- On every page while an order number is repeated. -->
+        <div id="duplicate-banner" class="callout warning" role="status" hidden>
+          <span></span>
+          <a href="#review">Take a look</a>
+        </div>
+        <div id="feedback" role="status" aria-live="polite"></div>
+        <div id="error" role="alert"></div>
+        <div id="content"><p>Loading your workspace…</p></div>
+        <dialog id="settings-dialog" aria-labelledby="settings-title">
+          <!-- Hidden: it names the settings for screen readers; the page title shows it. -->
+          <h2 id="settings-title" hidden>Connection Settings</h2>
+          <div class="tabs" role="tablist" aria-label="Connection settings sections">
+            <button
+              type="button"
+              role="tab"
+              id="tab-connection"
+              aria-controls="panel-connection"
+              data-action="settings-tab"
+              data-tab="connection"
+            >
+              Connection
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-items"
+              aria-controls="panel-items"
+              data-action="settings-tab"
+              data-tab="items"
+            >
+              Item management
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-help"
+              aria-controls="panel-help"
+              data-action="settings-tab"
+              data-tab="help"
+            >
+              Help
+            </button>
+          </div>
+          <div id="dialog-feedback" role="status" aria-live="polite"></div>
+          <div id="dialog-error" role="alert"></div>
+          <div id="settings-body"></div>
+        </dialog>
+      </main>
+    </div>
+    <!-- Asks before Clear all extension data deletes everything. -->
+    <dialog id="clear-dialog" aria-labelledby="clear-title">
+      <form id="clear-form" method="dialog" novalidate>
+        <h2 id="clear-title">Clear all extension data?</h2>
+        <p>This deletes, from this browser:</p>
+        <ul>
+          <li>Your purchase inbox and recorded orders</li>
+          <li>Links between store products and OQM items</li>
+          <li>Connection settings and your sign-in</li>
+          <li>Preferences, theme colors and remembered websites</li>
+        </ul>
+        <p>Items already in OQM are not changed.</p>
+        <label>
+          Type yes to confirm
+          <input id="clear-confirm" autocomplete="off" aria-describedby="clear-error" />
+        </label>
+        <p id="clear-error" class="field-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="clear-yes">Clear all data</button>
+          <button type="button" id="clear-cancel" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
