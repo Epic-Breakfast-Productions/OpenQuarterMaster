@@ -8,8 +8,8 @@
 Description=Open QuarterMaster Core API server for Open Quartermaster. Version ${version}.
 Documentation=https://github.com/Epic-Breakfast-Productions/OpenQuarterMaster/tree/main/software/core/oqm-core-api
 Wants=network-online.target
-Wants=oqm-infra-kafka_red_panda.service
-After=docker.service oqm-infra-mongodb.service oqm-infra-keycloak.service oqm-infra-kafka_red_panda.service
+Wants=oqm-infra-kafka.service
+After=docker.service oqm-infra-mongodb.service oqm-infra-keycloak.service oqm-infra-kafka.service
 Requires=docker.socket oqm-infra-mongodb.service oqm-infra-keycloak.service
 
 [Install]
@@ -56,7 +56,7 @@ ExecStart=/bin/bash -c "/usr/bin/docker run --rm --name $CONTAINER_NAME \
                                         --add-host $(oqm-config g system.hostname):host-gateway \
                                         --env-file $MAIN_CONFIG_FILE \
                                         --env-file $USER_CONFIG_FILE \
-                                        --memory 2G \
+                                        --memory \"$(oqm-captain u calcRamLimit --min core.api.resourceLimits.mem.min --max core.api.resourceLimits.mem.max)\" \
                                         $IMAGE_NAME:$IMAGE_VERSION"
 # Ensure is up, healthy
 ExecStartPost=/bin/bash -c "running=\"false\"; \
