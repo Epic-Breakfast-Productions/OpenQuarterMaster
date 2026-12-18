@@ -36,8 +36,9 @@ dependencies {
 	implementation 'io.quarkus:quarkus-flyway'
 	implementation 'org.flywaydb:flyway-database-postgresql'
 
-	implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-characteristics-lib-quarkus:1.1.1'
-	implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus:6.0.0'
+	implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-characteristics-lib-quarkus:1.1.2'
+	implementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus:6.6.1'
+	testImplementation 'tech.epic-breakfast-productions.openquartermaster.lib.core:core-api-lib-quarkus-test-support:6.6.1'
 
 	implementation 'org.jboss.slf4j:slf4j-jboss-logmanager'
 
