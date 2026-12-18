@@ -1,18 +1,18 @@
 # Docs
 
 
-## DB tips n tricks
-
-## Getting schema
-
-Get table names:
+## Python Virtual env
 
 ```
-$ psql -U quarkus
-
-# \dt+
+$ python3 -m venv ./.venv
+$ source .venv/bin/activate
+$ pip install -r requirements.txt
 ```
 
-Dump table schema creation script:
+## Building Docs
 
-`pg_dump -U quarkus -t public.modulerecord --schema-only`
+(in virtual environment)
+
+```
+make clean html
+```
