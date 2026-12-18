@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 @Slf4j
 public abstract class RunningServerTest {
 
-	private static final Path IMAGE_OUTPUT_DIR = Path.of("build/test-results/addendum/outputFiles/");
+	private static final Path IMAGE_OUTPUT_DIR = Path.of("build/test-results/addendum/");
 
 	@Getter
 	protected TestInfo testInfo;
