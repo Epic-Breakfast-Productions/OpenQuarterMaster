@@ -81,9 +81,11 @@ public class CheckoutBumper3 extends ObjectSchemaVersionBumper<ItemCheckout> {
 			UpgradingUtils.normalizeObjectId(checkedOutObject, "item");
 			UpgradingUtils.deserializeJsonField(checkedOutObject, "amount");
 
-			ObjectNode state = checkedOutObject.putObject("state");
-			state.put("type", "STORED");
-			state.set("storageBlock", oldObj.get("fromBlock"));
+			if(!checkedOutObject.has("state")) {
+				ObjectNode state = checkedOutObject.putObject("state");
+				state.put("type", "STORED");
+				state.set("storageBlock", oldObj.get("fromBlock"));
+			}
 		} else {
 			UpgradingUtils.deserializeJsonField(oldObj, "checkedOut");
 		}

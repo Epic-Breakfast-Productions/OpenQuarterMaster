@@ -84,6 +84,9 @@ public class UpgradingUtils {
 		if(!object.has(field)){
 			return object;
 		}
+		if(!object.get(field).isTextual()){
+			return object;
+		}
 
 		String objectStr = object.get(field).asText();
 
@@ -140,6 +143,10 @@ public class UpgradingUtils {
 	 * @param monetaryAmount
 	 */
 	public static void monetaryAmountMongoToJackson(ObjectNode monetaryAmount) {
+		if(monetaryAmount.has("amount")) {
+			return;
+		}
+
 		JsonNode valueStrNode = monetaryAmount.remove("valueStr");
 		JsonNode valueDoubleNode = monetaryAmount.remove("valueDouble");
 		JsonNode currency = monetaryAmount.remove("currency");
