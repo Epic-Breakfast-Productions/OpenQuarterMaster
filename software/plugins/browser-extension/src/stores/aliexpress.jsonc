@@ -1,0 +1,49 @@
+// AliExpress. Search and cart pages use the custom reader in src/adapters/custom/aliexpress.ts,
+// because AliExpress product cards have generated class names. Receipts are not read yet.
+{
+  "id": "aliexpress",
+  "marketplace": "aliexpress.com",
+  "reader": "aliexpress",
+  "name": "AliExpress",
+  // Regional storefronts (es., fr., de., m. …) all serve the same catalog.
+  "hosts": ["*.aliexpress.com", "*.aliexpress.us"],
+  "imageHosts": ["alicdn.com", "aliexpress-media.com"],
+  "productId": {
+    "label": "product ID",
+    "pattern": "\\d{6,20}",
+    "example": "1005001234567890",
+    // /item/<id>.html, /i/<id>.html, /item/some-slug/<id>.html, legacy /store/product/x/1_<id>.html
+    "fromUrl": [
+      "/(?:item|i)/(?:[^/]+/)?(\\d{6,20})(?:\\.html?)?/?$",
+      "/store/product/[^/]*/\\d+_(\\d{6,20})\\.html?$",
+      { "param": "productId" },
+      { "param": "itemId" },
+    ],
+    // Regional storefronts redirect to the shopper's own locale, so one canonical link serves all.
+    "link": "https://www.aliexpress.com/item/{id}.html",
+    "inPageLinks": true,
+    "listParam": "productIds",
+  },
+  "itemPage": {
+    "title": ["h1[data-pl=\"product-title\"]", "h1"],
+    "price": ["[class*=\"price-default--current\"]", "[class*=\"product-price-current\"]"],
+    "image": [
+      "[class*=\"magnifier--image\"]",
+      "[class*=\"magnifier\"] img",
+      "[class*=\"slider--img\"] img",
+    ],
+    // The product view's wrapper on item pages. Seen outside an item URL, it is an open overlay.
+    "overlay": ".pdp-page-wrap, .pdp-body",
+    "titleInScript": "\"subject\"\\s*:\\s*(\"(?:[^\"\\\\]|\\\\.)*\")",
+    "titleInDocument": true,
+    "junk": ["^20\\d\\d\\s+new\\s+"],
+  },
+  "orders": {
+    // AliExpress order numbers are long digit runs, usually 16 digits.
+    "idPattern": "\\d{12,20}",
+    "example": "8123456789012345",
+    "link": "https://www.aliexpress.com/p/order/detail.html?orderId={id}",
+    "detail": [{ "param": "orderId", "path": "^/p/order/detail\\.html$" }],
+    "idInUrl": [{ "param": "orderId" }],
+  },
+}

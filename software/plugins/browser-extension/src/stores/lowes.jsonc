@@ -1,0 +1,57 @@
+// Lowe's. Item pages are checked by hand, order pages are not; the product-link fallbacks
+// cover gaps.
+// Lowe's changes its markup often: each list holds the known variants, so add new ones.
+{
+  "id": "lowes",
+  "marketplace": "lowes.com",
+  "name": "Lowe's",
+  "hosts": ["www.lowes.com", "lowes.com"],
+  "imageHosts": ["mobileimages.lowes.com", "images.lowes.com", "lowescdn.com"],
+  "productId": {
+    // The number at the end of every /pd/ product link, e.g. /pd/Kobalt-Drill/5013207487.
+    // Not the shorter "Item #" printed on the page.
+    "label": "product ID",
+    "pattern": "\\d{5,12}",
+    "example": "5013207487",
+    "fromUrl": ["^/pd/(?:.+/)?(\\d{5,12})/?$"],
+    // Lowe's redirects /pd/item/<id> to the product's full URL. /pd/<id> alone is a 404.
+    "link": "https://www.lowes.com/pd/item/{id}",
+  },
+  "itemPage": {
+    "title": ["h1"],
+    "price": ["[data-selector*=\"price\"]"],
+  },
+  "listings": {
+    "rows": [
+      "[data-selector=\"prd-description-zone\"], [data-selector*=\"cart-item\"], [data-testid*=\"cart-item\"]",
+    ],
+    "title": [
+      "[data-selector=\"splp-prd-ttl\"], [data-selector*=\"prd-title\"], [data-testid*=\"title\"]",
+    ],
+  },
+  "orders": {
+    // Lowe's asks for an order number of at least 9 digits.
+    "idPattern": "\\d{9,12}",
+    "example": "200123456",
+    // Lowe's has no per-order link that works without the account's session.
+    "link": "https://www.lowes.com/mylowes/orders",
+    "cart": ["^/cart(?:/|$)"],
+    // The order history list shares the order-details prefix but lists every order, so it
+    // counts only when the address names an order.
+    "detail": [
+      "^(?!/(?:mylowes/orders|orders?)/?$)/(?:mylowes/orders|order-?status|orders?)(?:/|$)",
+      { "param": "orderNumber", "path": "^/(?:mylowes/orders|order-?status|orders?)(?:/|$)" },
+      { "param": "orderId", "path": "^/(?:mylowes/orders|order-?status|orders?)(?:/|$)" },
+    ],
+    "idInUrl": [{ "param": "orderNumber" }, { "param": "orderId" }],
+    // Only labeled numbers: unlabeled 9–12 digit runs on a receipt are often product IDs.
+    "idInText": "\\bOrder\\s*(?:#|No\\.?|Number)\\s*:?\\s*(\\d{9,12})\\b",
+    "rows": [
+      "[data-selector*=\"order-item\"], [data-testid*=\"order-item\"], [data-selector*=\"cart-item\"], [data-testid*=\"cart-item\"]",
+    ],
+    "title": [
+      "[data-selector=\"splp-prd-ttl\"], [data-selector*=\"prd-title\"], [data-testid*=\"title\"]",
+    ],
+    "price": ["[data-selector*=\"price\"], [data-testid*=\"price\"]"],
+  },
+}

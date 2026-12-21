@@ -1,0 +1,73 @@
+/*
+ * Shared colors for every extension page, built around the Open QuarterMaster brand colors:
+ * near-black #101115, sage #94b17b and off-white #fefbf8. theme.js sets data-theme on <html>.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f7f6f1;
+  --surface: #ffffff;
+  --surface-alt: #f0f2eb;
+  --border: #dde3d6;
+  --border-strong: #c3ceb9;
+  --text: #1a1d19;
+  --muted: #5e6a5a;
+  --accent: #4d6b3a;
+  --accent-hover: #3d5630;
+  --on-accent: #ffffff;
+  --accent-soft: #e6eedc;
+  --accent-line: #94b17b;
+  --link: #44602f;
+  --focus: #b35e28;
+  --ok-text: #3f6a2c;
+  --warn-bg: #fdf0e3;
+  --warn-border: #e2b48a;
+  --warn-text: #8a4318;
+  --shadow: 0 2px 4px #10111510;
+  --aside-bg: #eceee6;
+  --aside-text: #1a1d19;
+  --aside-muted: #4f5a4b;
+  --aside-active: #94b17b4d;
+  --aside-hover: #94b17b26;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121411;
+  --surface: #1b1e1a;
+  --surface-alt: #222620;
+  --border: #30362c;
+  --border-strong: #464e40;
+  --text: #ece9e3;
+  --muted: #a3ad9c;
+  --accent: #94b17b;
+  --accent-hover: #a8c290;
+  --on-accent: #101115;
+  --accent-soft: #263021;
+  --accent-line: #94b17b;
+  --link: #b1cc98;
+  --focus: #e0955f;
+  --ok-text: #b1cc98;
+  --warn-bg: #3a2618;
+  --warn-border: #7a4a28;
+  --warn-text: #f3c39d;
+  --shadow: 0 2px 4px #00000040;
+  --aside-bg: #0b0c0e;
+  --aside-text: #fefbf8;
+  --aside-muted: #b9c4b0;
+  --aside-active: #94b17b38;
+  --aside-hover: #94b17b1f;
+}
+/* Logos with dark lettering are swapped for the light-lettered version in dark mode. */
+.logo-dark {
+  display: none;
+}
+:root[data-theme='dark'] .logo-light {
+  display: none;
+}
+:root[data-theme='dark'] .logo-dark {
+  display: block;
+}
+/* An error message's link to its explanation on the Help page. */
+.read-more {
+  text-decoration: underline;
+  white-space: nowrap;
+}

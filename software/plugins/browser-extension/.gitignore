@@ -1,0 +1,7 @@
+# Dependencies, test artifacts, and local configuration are not committed.
+node_modules/
+artifacts/
+*.local.*
+.env*
+!.env.example
+.DS_Store

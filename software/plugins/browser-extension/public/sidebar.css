@@ -1,0 +1,777 @@
+/* Sizes are in rem so the browser's text size and the Text size preference scale them. */
+:root {
+  font:
+    100%/1.5 system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font-size: 0.875rem;
+  margin: 0;
+  min-width: 260px;
+}
+body.popup {
+  width: 380px;
+}
+header,
+main {
+  padding: 8px 10px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding-bottom: 0;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+/* The top row: OQM symbol and title. */
+.banner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.symbol {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+/* Read by screen readers but not shown on screen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The Settings gear at the right of the banner, reachable from either tab. */
+.icon-button {
+  display: flex;
+  padding: 6px;
+  color: var(--text);
+  background: none;
+  border-color: transparent;
+}
+.icon-button:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--accent-soft);
+}
+/* The gear's drop-down of quick settings, over the page below it. */
+.menu-wrap {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 10;
+  width: 220px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+}
+.menu label.check {
+  margin: 4px 0;
+}
+/* Radio buttons grouped under a small legend. */
+.radio-group {
+  border: 0;
+  padding: 0;
+  margin: 4px 0;
+}
+.radio-group legend {
+  font-weight: 600;
+  padding: 0;
+}
+.menu hr {
+  margin: 6px 0;
+}
+.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border-color: transparent;
+  padding: 4px 6px;
+}
+.menu-item:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+button.small {
+  padding: 3px 8px;
+  font-size: 0.75rem;
+}
+#panel-inbox .actions {
+  margin-bottom: 6px;
+}
+#panel-inbox .actions button {
+  padding: 3px 8px;
+  font-size: 0.75rem;
+}
+/* A text box with its button beside it. */
+.inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.inline input {
+  flex: 1;
+}
+/* Search OQM's database and storage block choices, side by side under the search box. */
+.search-filters {
+  margin-top: 6px;
+}
+.search-filters select {
+  flex: 1;
+  min-width: 0;
+}
+/* This item and Search OQM, inside the Items tab. */
+.subtabs {
+  margin: 0 0 6px;
+  border-bottom: 1px solid var(--border);
+}
+.subtabs button {
+  padding: 3px 6px;
+  font-size: 0.8125rem;
+}
+/* This item, grayed out while no item can be read from the page. */
+.subtabs button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* No item read: the message, then Can't read an item? and Teach this store. */
+#unread {
+  margin: 4px 0 8px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+}
+#unread p {
+  margin: 0 0 6px;
+}
+#unread button {
+  padding: 3px 8px;
+  font-size: 0.75rem;
+}
+/* The ✕ at the right of the banner that closes the sidebar. */
+.close-button {
+  font-size: 1rem;
+  line-height: 1;
+}
+/* View in OQM: a link to the item on the OQM server. */
+.button-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* An item in OQM: what Add to stock will add, with the fields to change it behind Edit. */
+.stock-summary {
+  margin: 2px 0;
+}
+#stock-form:has(.stock-edit[open]) .stock-summary {
+  display: none;
+}
+.stock-edit summary,
+.stored-in summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.stock-edit {
+  margin-bottom: 6px;
+}
+/* An on/off switch: Search by ID. */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  font-size: 0.75rem;
+  margin: 2px 0 6px;
+  cursor: pointer;
+}
+.switch input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  /* Invisible normally; outlines the slider in Windows High Contrast mode. */
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.switch input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 0.15s;
+}
+.switch input[type='checkbox']:checked {
+  background: var(--accent);
+}
+.switch input[type='checkbox']:checked::before {
+  transform: translateX(14px);
+}
+@media (forced-colors: active) {
+  .switch input[type='checkbox']::before {
+    background: CanvasText;
+  }
+  .switch input[type='checkbox']:checked {
+    background: Highlight;
+  }
+}
+/* Login state with the Login button beside it, then the OQM address and database. */
+.connection {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#connection {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.link-button:hover:not(:disabled, [aria-disabled='true']) {
+  background: none;
+  text-decoration: underline;
+}
+#connection .state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+#connection .state::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+#connection[data-logged-in='true'] .state::before {
+  background: var(--accent-line);
+}
+#connection .server {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  padding-left: 14px;
+}
+h2 {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  margin: 0 0 4px;
+}
+h3 {
+  font-size: 0.875rem;
+  margin: 8px 0 2px;
+}
+p {
+  margin: 4px 0 6px;
+}
+/* Item and Connection Settings tabs: one row under the logo. */
+.tabs {
+  display: flex;
+  width: 100%;
+  margin-top: 4px;
+}
+.tabs button {
+  flex: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  font-weight: 600;
+}
+.tabs button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.tabs button[aria-selected='true'] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+button,
+input,
+select {
+  font: inherit;
+  max-width: 100%;
+}
+button {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+button:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--accent-hover);
+}
+button.secondary {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+button.secondary:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--accent-soft);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+/* Unavailable but still focusable, so screen readers can find it. */
+button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+/* Hidden until focused, so keyboard and screen-reader users can jump past the header. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.skip-link:focus {
+  top: 8px;
+}
+/* Headings focused for screen readers after an update are not controls. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+input:not([type='checkbox']),
+select {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 5px 7px;
+  margin: 2px 0 6px;
+}
+label {
+  display: block;
+  font-weight: 600;
+}
+label.confirm {
+  font-weight: 400;
+  margin: 14px 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+article,
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+#details {
+  margin-top: 4px;
+}
+.tag {
+  display: inline-block;
+  /* Invisible normally; shows the shape in Windows High Contrast mode. */
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  background: var(--accent-soft);
+  border-radius: 20px;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+}
+.number {
+  font-size: 1.125rem;
+  font-weight: 750;
+  margin: 0;
+}
+.warning,
+#error {
+  border: 1px solid transparent;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+#status:empty,
+#error:empty {
+  display: none;
+}
+[aria-invalid='true'] {
+  outline: 2px solid var(--warn-text);
+  outline-offset: 1px;
+}
+.field-error {
+  display: block;
+  color: var(--warn-text);
+  margin: -6px 0 12px;
+}
+a {
+  color: var(--link);
+}
+ul {
+  padding-left: 20px;
+}
+li {
+  margin: 6px 0;
+}
+.page-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+/* Each order in the purchase inbox: its number and status, then its items, as on the full page. */
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+.order h2 {
+  font-size: 0.95rem;
+  margin: 0 0 2px;
+}
+.line {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.line h3 {
+  font-size: 0.875rem;
+  margin: 0 0 2px;
+}
+.line p {
+  margin: 0 0 4px;
+}
+.metadata,
+.order small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.inline-error,
+.callout.warning {
+  color: var(--warn-text);
+}
+/* An order's status, as on the full page. */
+.pill {
+  flex: none;
+  white-space: nowrap;
+  /* Invisible normally; shows the shape in Windows High Contrast mode. */
+  border: 1px solid transparent;
+  background: var(--accent-soft);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.pill.review,
+.pill.error {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+/* As on the full page (styles.css): each item's data sent to OQM: a drop-down of each field's name and value, read-only, with a
+   pencil at the top that turns them into an edit form. */
+.order-item {
+  margin: 6px 0;
+  font-size: 0.8125rem;
+}
+.order-item summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.item-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+}
+.item-fields dt {
+  color: var(--muted);
+}
+.item-fields dd {
+  margin: 0;
+  max-height: 9em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+/* Codes and attributes keep one per line. */
+.item-fields .field-text {
+  white-space: pre-line;
+}
+.item-tools {
+  display: flex;
+  justify-content: flex-end;
+}
+.item-editor label {
+  display: block;
+  margin: 6px 0;
+}
+.item-editor input,
+.item-editor textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.icon-edit {
+  background: none;
+  color: var(--muted);
+  border: 0;
+  cursor: pointer;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+@media (forced-colors: active) {
+  button:disabled,
+  button[aria-disabled='true'] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}
+/* Connection Settings tab. */
+#connection-form small {
+  display: block;
+  font-weight: 400;
+  margin: -4px 0 8px;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  margin: 4px 0 12px;
+}
+#connection-form .actions {
+  margin-bottom: 10px;
+}
+/* Teach this store: each part of the page on its own line, with its Pick button. */
+#panel-teach h3 {
+  margin: 10px 0 4px;
+  font-size: 0.875rem;
+}
+#panel-teach h4 {
+  margin: 14px 0 2px;
+  font-size: 0.8125rem;
+}
+/* Step 2's must-do: like the app's .callout, so it stands out from the grey instructions. */
+.teach-callout {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.875rem;
+}
+.teach-callout ol {
+  margin: 0;
+  padding-left: 20px;
+  font-weight: 600;
+}
+.teach-callout p {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+}
+/* Step 4's address rules, in plain words. */
+.teach-addresses {
+  padding-left: 18px;
+  font-size: 0.8125rem;
+}
+.teach-addresses code {
+  overflow-wrap: anywhere;
+}
+.teach-fields {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.teach-fields li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.teach-fields li > button {
+  margin-left: auto;
+}
+.teach-status {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+}
+/* The new item form's longer fields, and the purchase details under each stock choice. */
+#details textarea {
+  width: 100%;
+  font: inherit;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 5px 7px;
+  margin: 2px 0 6px;
+}
+#details label small {
+  display: block;
+  font-weight: 400;
+}
+#details fieldset.purchase {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 6px 0;
+  padding: 4px 8px;
+}
+/* The new item form's Other Information, and its lists with one box per entry. */
+#details details.other-info {
+  margin: 8px 0;
+}
+#details details.other-info summary {
+  cursor: pointer;
+  color: var(--link);
+  font-weight: 600;
+}
+#details fieldset.rows-field {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 6px 0;
+  padding: 4px 8px;
+}
+#details .rows-field .row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+#details .rows-field .row input {
+  flex: 1;
+  min-width: 0;
+}
+/* An identifier: its type and name on one line, its code under them, so each is readable. */
+#details .identifiers-row {
+  flex-wrap: wrap;
+}
+#details .identifiers-row select,
+#details .identifiers-row input {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+#details .identifiers-row input[name='identifierValue'] {
+  flex: 1 1 calc(100% - 40px);
+}
+#details .rows-field > small {
+  display: block;
+  margin-bottom: 4px;
+}
+#details .add-row {
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 0;
+}
+/* A stock form's purchase details and the new item's own details, set clearly apart. */
+#details fieldset.purchase,
+#details fieldset.item-info {
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  margin: 10px 0;
+  padding: 6px 10px 8px;
+}
+#details fieldset.purchase {
+  background: var(--accent-soft);
+}
+#details fieldset.purchase > legend,
+#details fieldset.item-info > legend {
+  font-weight: 700;
+  padding: 0 4px;
+}
+#details .other-info summary .muted {
+  font-weight: 400;
+}
+/* Search OQM results that can be linked to the selected product are cards, not a list. */
+#oqm-search-results:has(.link-form) {
+  list-style: none;
+  padding-left: 0;
+}
+/* A repeated order number: each copy with its trash can. A copy marked to delete is struck out. */
+.duplicate-copies {
+  list-style: none;
+  padding: 0;
+}
+.duplicate-copy {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.duplicate-copy.to-delete > div {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.duplicate-trash[aria-pressed='true'] {
+  background: var(--warn-border);
+  border-radius: 4px;
+}

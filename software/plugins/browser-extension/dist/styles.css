@@ -1,0 +1,1133 @@
+/* Sizes are in rem so the browser's text size and the Text size preference scale them. */
+:root {
+  /* Everything is drawn at 80%, as if the browser were zoomed out to 80%. Heights of the whole
+     window divide by it, since the zoom shrinks 100vh too. */
+  --zoom: 0.8;
+  zoom: var(--zoom);
+  font-family:
+    Inter,
+    Segoe UI,
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.55;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font-size: 0.9375rem;
+  margin: 0;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px 17px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--accent-hover);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.secondary:hover {
+  background: var(--accent-soft);
+}
+.small {
+  padding: 6px 10px;
+  font-size: 0.8125rem;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: auto;
+  accent-color: var(--accent);
+  margin-right: 8px;
+}
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+[aria-invalid='true'] {
+  outline: 2px solid var(--warn-text);
+  outline-offset: 1px;
+}
+.field-error {
+  display: block;
+  color: var(--warn-text);
+  margin: -8px 0 14px;
+}
+/* Headings focused for screen readers after a page change are not controls. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+/* Read by screen readers but not shown on screen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  margin-bottom: 10px;
+}
+label input,
+label select,
+label textarea {
+  margin-top: 5px;
+}
+label small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 4px;
+}
+small,
+.muted {
+  color: var(--muted);
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1 {
+  font-size: 1.5rem;
+  letter-spacing: -1px;
+  line-height: 1.25;
+  margin-bottom: 0;
+}
+h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.4px;
+}
+h3 {
+  font-size: 1rem;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  min-height: calc(100vh / var(--zoom));
+}
+aside {
+  background: var(--aside-bg);
+  color: var(--aside-text);
+  border-right: 1px solid var(--border);
+  padding: 22px 16px;
+  position: sticky;
+  top: 0;
+  /* Search settings' results reach out over the page. */
+  z-index: 5;
+  height: calc(100vh / var(--zoom));
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.brand img {
+  width: 100%;
+  max-width: 190px;
+}
+/* Under the logo: who is logged in and to which server, or a Log in button. */
+.login-status {
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.login-status small {
+  display: block;
+  color: var(--aside-muted);
+}
+.login-status button {
+  margin-top: 6px;
+}
+nav {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+nav a {
+  color: var(--aside-muted);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+nav a.active {
+  background: var(--aside-active);
+  color: var(--aside-text);
+}
+nav a:hover {
+  background: var(--aside-hover);
+}
+main {
+  padding: 22px 28px 40px;
+  width: 100%;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+#feedback:not(:empty),
+#error:not(:empty),
+#dialog-feedback:not(:empty),
+#dialog-error:not(:empty) {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  margin-bottom: 20px;
+  white-space: pre-wrap;
+}
+/* As specific as the rule above, so errors keep their warning colors. */
+#error:not(:empty),
+#dialog-error:not(:empty) {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  margin-bottom: 14px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+/* Settings pages lay their cards side by side when there is room. */
+#content[data-page='preferences'],
+#content[data-page='stores'],
+#content[data-page='data'],
+#content[data-page='help'] {
+  columns: 340px 3;
+  column-gap: 14px;
+}
+#content[data-page='preferences'] .card,
+#content[data-page='help'] .card,
+#content[data-page='stores'] .card,
+#content[data-page='data'] .card {
+  break-inside: avoid;
+}
+/* Stores page: one line per added store, its buttons at the end. */
+.store-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.store-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.store-list li > .actions {
+  margin-top: 0;
+}
+/* Theme colors has many pickers, so it takes the full width. */
+.card.wide {
+  column-span: all;
+}
+/* The Help page's link: a question mark in a circle, under the menu. */
+.help-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 12px 0 0 12px;
+  border: 2px solid var(--aside-muted);
+  border-radius: 50%;
+  color: var(--aside-muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+.help-link:hover,
+.help-link.active {
+  background: var(--aside-hover);
+  color: var(--aside-text);
+  border-color: var(--aside-text);
+}
+/* Send feedback, small, at the bottom of the left-hand menu. */
+.feedback-link {
+  margin-top: auto;
+  font-size: 0.75rem;
+  color: var(--aside-muted);
+  padding: 6px 12px;
+}
+/* Search settings in the side menu: a magnifier with its box to the right. The matching settings
+   open under it, reaching across the page when the menu is too narrow for them. */
+.settings-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--aside-muted);
+}
+.settings-search svg {
+  flex: none;
+}
+#settings-search {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 0.8125rem;
+}
+.settings-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: min(420px, calc(100vw - 32px));
+  z-index: 10;
+  color: var(--text);
+  font-size: 0.875rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  list-style: none;
+  padding: 8px 12px;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.settings-results li {
+  padding: 4px 0;
+}
+/* Clear all extension data's confirmation: a small popup over the page. */
+dialog#clear-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  height: fit-content;
+  box-shadow: var(--shadow);
+}
+dialog#clear-dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+#clear-error:empty {
+  display: none;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+}
+.card-head h2 {
+  margin-bottom: 5px;
+}
+.card-head > button {
+  flex-shrink: 0;
+}
+.pill {
+  display: inline-block;
+  /* Keeps a status like Not matched on one line beside a long title at any width. */
+  flex: none;
+  white-space: nowrap;
+  /* Invisible normally; shows the shape in Windows High Contrast mode. */
+  border: 1px solid transparent;
+  background: var(--accent-soft);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pill.review,
+.pill.error {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.pill.done {
+  background: var(--accent-soft);
+  color: var(--ok-text);
+}
+.callout {
+  padding: 13px 15px;
+  border-left: 3px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 18px;
+  font-size: 0.8125rem;
+}
+.callout.warning {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+.line {
+  padding: 19px 0;
+  border-top: 1px solid var(--border);
+}
+.line:first-of-type {
+  margin-top: 15px;
+}
+.line h3 {
+  margin-bottom: 5px;
+}
+.line p {
+  margin-bottom: 10px;
+  font-size: 0.8125rem;
+}
+/* Each item's data sent to OQM: a drop-down of each field's name and value, read-only, with a
+   pencil at the top that turns them into an edit form. */
+.order-item {
+  margin: 6px 0;
+  font-size: 0.8125rem;
+}
+.order-item summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.item-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+}
+.item-fields dt {
+  color: var(--muted);
+}
+.item-fields dd {
+  margin: 0;
+  max-height: 9em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+/* Codes and attributes keep one per line. */
+.item-fields .field-text {
+  white-space: pre-line;
+}
+.item-tools {
+  display: flex;
+  justify-content: flex-end;
+}
+.item-editor label {
+  display: block;
+  margin: 6px 0;
+}
+.item-editor input,
+.item-editor textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.icon-edit {
+  padding: 2px 6px;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  cursor: pointer;
+}
+.icon-edit:hover {
+  background: var(--accent-soft);
+}
+.line .metadata {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.row > * {
+  margin-bottom: 0;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+}
+.form-grid .full {
+  grid-column: 1/-1;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.actions.page-actions {
+  margin: 0 0 16px;
+}
+.actions.form-actions {
+  margin-top: 20px;
+}
+select.fit {
+  width: auto;
+}
+.resolve {
+  margin: 15px 0 0;
+  padding: 17px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+}
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.search-row input {
+  flex: 1;
+  min-width: 0;
+}
+.results {
+  margin: 10px 0;
+}
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 7px 0;
+}
+.result small {
+  display: block;
+}
+.setting-card {
+  max-width: 780px;
+}
+#content[data-page='preferences'] .setting-card,
+#content[data-page='help'] .setting-card,
+#content[data-page='stores'] .setting-card,
+#content[data-page='data'] .setting-card,
+#content[data-page='privacy'] .setting-card {
+  max-width: none;
+}
+/* The Privacy page: PRIVACY.md's tables, ruled like the file reads on GitHub. */
+.privacy-policy table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 14px;
+  font-size: 0.875rem;
+}
+.privacy-policy th,
+.privacy-policy td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.privacy-policy th {
+  background: var(--surface-alt);
+}
+/* Connection settings: an ordinary page under the page title. */
+dialog {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 16px 20px;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.tabs button {
+  background: none;
+  color: var(--muted);
+  border-radius: 8px 8px 0 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px 14px;
+}
+.tabs button:hover {
+  background: var(--accent-soft);
+}
+.tabs button[aria-selected='true'] {
+  color: var(--text);
+  border-bottom-color: var(--accent-line);
+}
+[role='tabpanel'] li {
+  margin-bottom: 6px;
+}
+.restore {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+/* A button that reads as a link within a sentence. */
+button.link {
+  background: none;
+  color: var(--link);
+  border: 0;
+  padding: 0;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+.color-grid label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+input[type='color'] {
+  width: 44px;
+  height: 32px;
+  padding: 2px;
+  margin-top: 0;
+  cursor: pointer;
+}
+.check {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  display: flex;
+  align-items: start;
+  gap: 4px;
+}
+.check input {
+  margin-top: 5px;
+}
+/* Radio buttons grouped under a heading-like legend. */
+.radio-group {
+  border: 0;
+  padding: 0;
+  margin: 0 0 6px;
+}
+.radio-group legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+/* A checkbox drawn as an on/off slider. */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+.switch input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  /* Invisible normally; outlines the slider in Windows High Contrast mode. */
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.switch input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 0.15s;
+}
+.switch input[type='checkbox']:checked {
+  background: var(--accent);
+}
+.switch input[type='checkbox']:checked::before {
+  transform: translateX(18px);
+}
+@media (forced-colors: active) {
+  .switch input[type='checkbox']::before {
+    background: CanvasText;
+  }
+  .switch input[type='checkbox']:checked {
+    background: Highlight;
+  }
+}
+.receipt-row {
+  position: relative;
+  padding: 16px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.receipt-row .form-grid {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+#manual-form label[hidden] {
+  display: none;
+}
+.id-check {
+  display: block;
+  margin: -4px 0 10px;
+}
+.id-error {
+  color: var(--warn-text);
+}
+.id-check a {
+  text-decoration: underline;
+}
+/* The same error, already shown under the box by a submit. */
+.field-error + .id-check .id-error {
+  display: none;
+}
+/* The lists under Other Information: each entry on one line. */
+.rows-field {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 10px 0;
+  padding: 8px 12px;
+}
+.rows-field .row {
+  flex-wrap: nowrap;
+  margin: 6px 0;
+}
+.rows-field .row input {
+  flex: 1;
+  min-width: 0;
+}
+.rows-field .row select {
+  width: auto;
+}
+.rows-field .add-row {
+  color: var(--link);
+}
+details {
+  margin-top: 10px;
+}
+/* Groups the OQM sign-in fields without drawing a box around them. */
+#oqm-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 0.8125rem;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  background: var(--surface-alt);
+  padding: 12px;
+  border-radius: 8px;
+}
+code {
+  font-size: 0.9em;
+}
+.inline-error {
+  color: var(--warn-text);
+  font-size: 0.8125rem;
+}
+.mapping {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 15px 0;
+}
+.mapping:last-child {
+  border: 0;
+}
+.mapping strong,
+.mapping small {
+  display: block;
+}
+.mapping .pill {
+  margin-top: 8px;
+}
+.mapping .actions {
+  flex-shrink: 0;
+  align-self: center;
+  margin-top: 0;
+}
+footer {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 25px;
+}
+#content {
+  overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+  /* The current page is otherwise shown only by a background color. */
+  nav a.active,
+  .tabs button[aria-selected='true'] {
+    outline: 2px solid Highlight;
+  }
+  button:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}
+/* 640px of window is 800px of the page at the 80% zoom above. */
+@media (max-width: 640px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    position: static;
+    height: auto;
+    padding: 17px 22px;
+  }
+  nav {
+    margin-top: 20px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  nav a {
+    padding: 7px;
+    font-size: 0.75rem;
+  }
+  .feedback-link {
+    margin-top: 8px;
+  }
+  main {
+    padding: 18px 16px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .receipt-row .form-grid {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    font-size: 1.375rem;
+  }
+  .card {
+    padding: 17px;
+  }
+}
+.error-group {
+  margin: 8px 0;
+  break-inside: avoid;
+}
+.error-group summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.error-help {
+  border-left: 3px solid var(--border);
+  margin: 10px 0;
+  padding: 2px 10px;
+}
+.error-help h4 {
+  margin: 4px 0;
+}
+/* The code a Read more link led to. */
+.error-help.highlight {
+  border-left-color: var(--link);
+  background: var(--accent-soft);
+}
+/* User Preferences' New items field checkboxes. */
+.check-list {
+  border: 0;
+  margin: 4px 0 8px;
+  padding: 0 0 0 12px;
+}
+/* User Preferences and Help: tighter cards, so more fits on screen. */
+#content[data-page='preferences'] .card,
+#content[data-page='help'] .card {
+  padding: 12px 16px;
+  margin-bottom: 10px;
+}
+#content[data-page='preferences'] h2,
+#content[data-page='help'] h2 {
+  font-size: 1.125rem;
+  margin-bottom: 6px;
+}
+#content[data-page='preferences'] h3,
+#content[data-page='help'] h3 {
+  margin: 10px 0 4px;
+}
+#content[data-page='preferences'] small,
+#content[data-page='help'] p,
+#content[data-page='help'] ul,
+#content[data-page='help'] ol {
+  margin-top: 0;
+  margin-bottom: 6px;
+}
+#content[data-page='preferences'] .mapping {
+  padding: 6px 0;
+}
+#content[data-page='help'] li {
+  margin-bottom: 2px;
+}
+#content[data-page='help'] details {
+  margin: 4px 0;
+}
+#content[data-page='help'] summary {
+  cursor: pointer;
+}
+/* Help topics: a row of links, each a rounded button. */
+.help-nav h2 {
+  display: inline;
+  margin-right: 10px;
+}
+.help-topics {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+}
+#content[data-page='help'] .help-topics li {
+  margin: 0;
+}
+.help-topics a {
+  display: inline-block;
+  padding: 3px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* For administrators, on a line of its own and a little smaller. */
+.help-admin-topic {
+  display: flex;
+  margin-top: 8px;
+}
+.help-admin-topic a {
+  padding: 2px 10px;
+  font-size: 0.75rem;
+}
+.help-topics a:hover,
+.help-topics a:focus-visible {
+  background: var(--surface);
+  text-decoration: underline;
+}
+/* Blocked sites, under the sidebar's selected sites. */
+.blocklist {
+  margin-top: 8px;
+}
+.blocklist summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.check-list .check {
+  margin: 0;
+  padding: 1px 0;
+}
+.check-list .check input {
+  margin-top: 3px;
+}
+/* Refresh, as an icon in the page header. */
+.icon-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+/* Test connection's results: one line per step, ✓ passed, ✗ failed, – not checked. */
+.connection-checks {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.connection-checks li {
+  margin: 4px 0;
+}
+.connection-checks li > span {
+  display: inline-block;
+  width: 1.2em;
+  font-weight: 700;
+}
+.connection-checks .check-ok > span {
+  color: var(--ok-text);
+}
+.connection-checks .check-failed > span,
+.connection-checks .check-failed strong {
+  color: var(--warn-text);
+}
+.connection-checks .check-skipped {
+  color: var(--muted);
+}
+#advanced-connection {
+  margin-top: 14px;
+}
+#advanced-connection summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+/* Purchase inbox: search box, Orders heading and the Purchase history drop-down. */
+.inbox-search {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.section-heading {
+  margin: 18px 0 8px;
+}
+.completed summary {
+  cursor: pointer;
+}
+.completed summary h2 {
+  display: inline;
+  margin: 0;
+}
+/* Local data: one row per part, with Export and Import. */
+.part-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.part-table th {
+  text-align: left;
+  font-weight: 600;
+}
+.part-table th,
+.part-table td {
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.part-table td {
+  text-align: right;
+  white-space: nowrap;
+}
+/* User Preferences: the sidebar's websites, checked while it opens there by itself. */
+#site-filter {
+  width: 100%;
+  margin: 6px 0;
+}
+.site-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+/* Stores page: every store in one table, Built-in or Custom. */
+.table-scroll {
+  overflow-x: auto;
+}
+.store-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.store-table th,
+.store-table td {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+.store-table thead th {
+  border-top: none;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.store-table .actions {
+  margin-top: 0;
+  flex-wrap: nowrap;
+}
+.store-table .tag {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 1px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 0.75rem;
+}
+/* Rows hidden by a filter, and the hidden Refresh button, even where a rule sets their display. */
+[data-search][hidden],
+[data-site-row][hidden],
+#refresh[hidden] {
+  display: none;
+}
+/* A repeated order number: each copy with its trash can. A copy marked to delete is struck out. */
+.duplicate-copies {
+  list-style: none;
+  padding: 0;
+}
+.duplicate-copy {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.duplicate-copy.to-delete > div {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.duplicate-trash[aria-pressed='true'] {
+  background: var(--warn-border);
+  border-radius: 4px;
+}
