@@ -121,9 +121,11 @@ public abstract class ObjectSchemaUpgrader<T extends Versionable> {
 	}
 
 	public ObjectUpgradeResult<T> upgrade(ObjectNode oldObj){
+		ObjectId objectId = this.getObjectId(oldObj);
 		int curVersion = oldObj.get("schemaVersion").asInt(1);
+
 		ObjectUpgradeResult.ObjectUpgradeResultBuilder<T> resultBuilder = (ObjectUpgradeResult.ObjectUpgradeResultBuilder<T>) ObjectUpgradeResult.builder();
-		resultBuilder.objectId(this.getObjectId(oldObj));
+		resultBuilder.objectId(objectId);
 		resultBuilder.oldVersion(curVersion);
 		UpgradeCreatedObjectsResults upgradeCreatedObjects = new UpgradeCreatedObjectsResults();
 		resultBuilder.upgradeCreatedObjects(upgradeCreatedObjects);
@@ -166,8 +168,8 @@ public abstract class ObjectSchemaUpgrader<T extends Versionable> {
 			try {
 				upgradedObj = MAPPER.treeToValue(upgradedJson, this.objClass);
 			} catch(JsonProcessingException e) {
-				log.error("Failed to deserialize upgraded object of class {}: {}", this.objClass, upgradedJson.toPrettyString(), e);
-				throw new UpgradeFailedException(e, this.getObjClass());
+				log.error("Failed to deserialize upgraded object of class {}: {}", this.objClass.getSimpleName(), upgradedJson.toPrettyString(), e);
+				throw new UpgradeFailedException(e, this.getObjClass(), objectId, curVersion);
 			}
 			log.debug("Object successfully deserialized: {}", upgradedObj);
 			resultBuilder.upgradedObject(Optional.of(upgradedObj));

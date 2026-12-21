@@ -13,7 +13,7 @@ import javax.measure.Unit;
 import static tech.ebp.oqm.core.api.model.object.ObjectUtils.OBJECT_MAPPER;
 
 public class UpgradingUtils {
-	
+
 	public static ArrayNode normalizeObjectList(ArrayNode list, String bsonInnerField) {
 		if(list == null || list.isNull()){
 			return list;
@@ -26,11 +26,11 @@ public class UpgradingUtils {
 		}
 		return list;
 	}
-	
+
 	public static ArrayNode normalizeObjectIdList(ArrayNode list) {
 		return normalizeObjectList(list, "$oid");
 	}
-	
+
 	public static ObjectNode normalizeObject(ObjectNode object, String oldField, String newField, String bsonInnerField) {
 		if(!object.has(oldField)){
 			return object;
@@ -42,57 +42,61 @@ public class UpgradingUtils {
 				(object.get(oldField).isObject())
 			)
 		) {
-			
+
 			if(object.get(oldField).isObject()){
 				object.set(newField, object.get(oldField).get(bsonInnerField));
 			} else {
 				object.set(newField, object.get(oldField));
 			}
 		}
-		
+
 		if (
 			!oldField.equals(newField) &&
 			object.has(oldField)
 		) {
 			object.remove(oldField);
 		}
-		
+
 		return object;
 	}
-	
+
 	public static ObjectNode normalizeObjectId(ObjectNode object, String oldField, String newField) {
 		return normalizeObject(object, oldField, newField, "$oid");
 	}
-	
+
 	public static ObjectNode normalizeObjectId(ObjectNode object, String field) {
 		return normalizeObjectId(object, field, field);
 	}
-	
+
 	public static ObjectNode normalizeObjectId(ObjectNode object) {
 		return normalizeObjectId(object, "_id", "id");
 	}
-	
+
 	public static ObjectNode dequoteString(ObjectNode object, String field) {
 		if (object.has(field)) {
 			object.put(field, object.get(field).asText().replaceAll("^\"|\"$", ""));
 		}
-		
+
 		return object;
 	}
-	
+
 	public static ObjectNode deserializeJsonField(ObjectNode object, String field) {
+		if(!object.has(field)){
+			return object;
+		}
+
 		String objectStr = object.get(field).asText();
-		
+
 		try {
 			object.set(field, ObjectUtils.OBJECT_MAPPER.readTree(objectStr));
 		} catch(JsonProcessingException e) {
 			throw new RuntimeException("Failed to deserialize a field stored as json: " + field, e);
 		}
-		
+
 		return object;
 	}
-	
-	
+
+
 	/**
 	 *
 	 * @param json
@@ -119,8 +123,8 @@ public class UpgradingUtils {
 		}
 		return json;
 	}
-	
-	
+
+
 	/**
 	 * {
 	 *     "valueStr": "75.00",
@@ -138,16 +142,16 @@ public class UpgradingUtils {
 	public static void monetaryAmountMongoToJackson(ObjectNode monetaryAmount){
 		JsonNode valueStr = monetaryAmount.remove("valueStr");
 		JsonNode currency = monetaryAmount.remove("currency");
-		
+
 		monetaryAmount.remove("valueStr");
 		monetaryAmount.remove("valueDouble");
-		
+
 		monetaryAmount.set("amount", valueStr);
 		monetaryAmount.set("currency", currency);
-		
+
 		monetaryAmount.remove("valueDouble");
 	}
-	
+
 	public static void monetaryAmountMongoToJackson(ArrayNode priceArray){
 		if(priceArray == null || priceArray.isNull()){
 			return;
@@ -165,7 +169,7 @@ public class UpgradingUtils {
 				);
 				UpgradingUtils.stringToConvertedTree((ObjectNode) priceNode.get("pricePerUnit"), "unit", Unit.class);
 			}
-			
+
 		}
 	}
 }
