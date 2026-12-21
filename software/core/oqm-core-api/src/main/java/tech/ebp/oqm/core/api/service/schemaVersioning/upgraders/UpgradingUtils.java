@@ -139,17 +139,13 @@ public class UpgradingUtils {
 	 *
 	 * @param monetaryAmount
 	 */
-	public static void monetaryAmountMongoToJackson(ObjectNode monetaryAmount){
-		JsonNode valueStr = monetaryAmount.remove("valueStr");
+	public static void monetaryAmountMongoToJackson(ObjectNode monetaryAmount) {
+		JsonNode valueStrNode = monetaryAmount.remove("valueStr");
+		JsonNode valueDoubleNode = monetaryAmount.remove("valueDouble");
 		JsonNode currency = monetaryAmount.remove("currency");
 
-		monetaryAmount.remove("valueStr");
-		monetaryAmount.remove("valueDouble");
-
-		monetaryAmount.set("amount", valueStr);
+		monetaryAmount.put("amount", valueStrNode.asText().replace(",",""));
 		monetaryAmount.set("currency", currency);
-
-		monetaryAmount.remove("valueDouble");
 	}
 
 	public static void monetaryAmountMongoToJackson(ArrayNode priceArray){
