@@ -15,6 +15,13 @@ import javax.money.MonetaryAmountFactory;
 import java.text.NumberFormat;
 import java.text.ParseException;
 
+/**
+ * MonetaryAmount -> {
+ *             "valueDouble": 5000000.75,
+ *             "valueStr": "5,000,000.75",
+ *             "currency": "USD"
+ *           }
+ */
 @Slf4j
 @Singleton
 public class MonetaryAmountCodec implements Codec<MonetaryAmount> {
