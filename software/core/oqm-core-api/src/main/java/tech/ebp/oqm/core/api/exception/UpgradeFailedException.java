@@ -1,6 +1,7 @@
 package tech.ebp.oqm.core.api.exception;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.bson.types.ObjectId;
 
 public class UpgradeFailedException extends RuntimeException {
 
@@ -21,9 +22,9 @@ public class UpgradeFailedException extends RuntimeException {
 		super(message);
 	}
 
-	public UpgradeFailedException(JsonProcessingException e, Class<?> clazz){
+	public UpgradeFailedException(JsonProcessingException e, Class<?> clazz, ObjectId objectId, int curVersion) {
 		super(
-			"Failed to parse resulting json to " + clazz.getCanonicalName() + ". Error: " + e.getMessage(),
+			"Failed to parse upgraded json of " + clazz.getSimpleName() + " from version "+curVersion+" to latest. Object id: "+objectId.toHexString()+". Error: " + e.getMessage(),
 			e
 		);
 	}
