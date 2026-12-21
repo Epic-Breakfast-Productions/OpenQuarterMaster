@@ -13,25 +13,25 @@ import javax.measure.Unit;
 import java.time.Duration;
 
 public class StoredItemBumper5 extends ObjectSchemaVersionBumper<Stored> {
-	
+
 	public StoredItemBumper5() {
 		super(5);
 	}
-	
-	
+
+
 	@Override
 	protected SingleUpgradeResult bumpObjectSchema(ObjectNode oldObj) {
 		UpgradeCreatedObjectsResults createdObjectsResults = new UpgradeCreatedObjectsResults();
 		SingleUpgradeResult.SingleUpgradeResultBuilder resultBuilder = SingleUpgradeResult.builder()
 														.upgradedObject(oldObj)
 														.createdObjects(createdObjectsResults);
-		
+
 		UpgradingUtils.normalizeObjectId(oldObj, "storageBlock");
 		String storageBlockId = oldObj.remove("storageBlock").asText();
 		ObjectNode state = oldObj.putObject("state");
 		state.put("type", "STORED");
 		state.put("storageBlock", storageBlockId);
-		
+
 		//normal stuff
 		UpgradingUtils.normalizeObjectId(oldObj, "item");
 		UpgradingUtils.stringToConvertedTree(oldObj, "expiryWarningThreshold", Duration.class);
@@ -39,13 +39,12 @@ public class StoredItemBumper5 extends ObjectSchemaVersionBumper<Stored> {
 		UpgradingUtils.normalizeObjectIdList((ArrayNode) oldObj.get("imageIds"));
 		UpgradingUtils.normalizeObjectIdList((ArrayNode) oldObj.get("attachedFiles"));
 		UpgradingUtils.dequoteString(oldObj, "expires");
-		
+
 		if(oldObj.has("amount") && !oldObj.get("amount").isNull() && !oldObj.get("amount").isObject()){
 			UpgradingUtils.deserializeJsonField(oldObj, "amount");
 		}
 		UpgradingUtils.monetaryAmountMongoToJackson((ArrayNode) oldObj.get("prices"));
-		
-		
+
 		return resultBuilder.build();
 	}
 }
