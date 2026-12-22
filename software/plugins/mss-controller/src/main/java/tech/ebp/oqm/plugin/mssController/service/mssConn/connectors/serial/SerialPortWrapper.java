@@ -25,38 +25,84 @@ import tech.ebp.oqm.plugin.mssController.service.mssConn.MssConnectionService;
 
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.ZonedDateTime;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Thread-safe wrapper around a serial port for JSON communication with an MSS module.
+ * <p>
+ * We use a separate thread to read data from the serial device. This is opposed to using the available
+ * `SerialPort.LISTENING_EVENT_DATA_RECEIVED`, which seemed to have issues in reliability and proper full
+ * object reads.
+ * <p>
+ * Need to set the module serial id after initialization for this connector to properly send messages received from
+ * the device. Command responses work either way.
  */
 @Getter(AccessLevel.PRIVATE)
 @Slf4j
 public class SerialPortWrapper implements AutoCloseable {
 
+	/**
+	 * The module serial id used to send received messages.
+	 */
 	@Setter
 	@Getter
 	private String moduleSerialId = null;
+	/**
+	 * The path of the serial port this instance connects to.
+	 */
 	@Getter
 	private final Path portPath;
+	/**
+	 * Lock to synchronize communications with the serial device
+	 */
 	private final ReentrantLock lock = new ReentrantLock();
+	/**
+	 * Mapper to assist in json wrangling
+	 */
 	private final ObjectMapper objectMapper;
+	/**
+	 * How long to wait between sending commands, to not overload the serial device.
+	 */
 	private final Duration commSpacing;
+	/**
+	 * How long to wait for a command response.
+	 */
 	private final Duration commandResponseTimeout;
+	/**
+	 * Timeout for reads
+	 */
+	private final Duration readTimeout;
+	/**
+	 * The serial port interface
+	 */
 	private final SerialPort port;
+	/**
+	 * The thread to use to read data from the serial device
+	 */
 	private final Thread readingThread;
 
-	private ZonedDateTime noCommBefore = null;
+	/**
+	 * A marker used to specify that no comms should take place before the specified time.
+	 */
+	private Instant noCommBefore = null;
 
+	/**
+	 * Used by the read thread to send received messages to the handler.
+	 */
 	@Getter
 	private final EventBus eventBus;
 
+	/**
+	 * The current response received from sending a command.
+	 */
 	private CommandResponse returnedResponse = null;
 
 
-	/** Opens the port and configures timeouts. */
+	/**
+	 * Opens the port and configures timeouts.
+	 */
 	public SerialPortWrapper(
 		ObjectMapper objectMapper,
 		Path portPath,
@@ -73,11 +119,12 @@ public class SerialPortWrapper implements AutoCloseable {
 		this.objectMapper = objectMapper;
 		this.commSpacing = commSpacing;
 		this.commandResponseTimeout = commandResponseTimeout;
+		this.readTimeout = readTimeout;
 
 		SerialPort newPort;
 		try {
 			newPort = SerialPort.getCommPort(portPath.toString());
-		} catch(SerialPortInvalidPortException e) {
+		} catch (SerialPortInvalidPortException e) {
 			throw new SerialPortSetupFailedException(portPath, e);
 		}
 
@@ -88,7 +135,7 @@ public class SerialPortWrapper implements AutoCloseable {
 			public int getListeningEvents() {
 				return
 //					SerialPort.LISTENING_EVENT_DATA_RECEIVED |
-				       SerialPort.LISTENING_EVENT_PORT_DISCONNECTED;
+					SerialPort.LISTENING_EVENT_PORT_DISCONNECTED;
 			}
 
 			@Override
@@ -111,14 +158,14 @@ public class SerialPortWrapper implements AutoCloseable {
 			if (!newPort.openPort((int) commSpacing.toMillis())) {
 				int errCode = newPort.getLastErrorCode();
 
-				if(tries >= 3) {
+				if (tries >= 3) {
 					log.error("FAILED to connect to serial port {}: {}", portPath, errCode);
 					throw new SerialPortSetupFailedException(portPath.toString() + " - Error: " + errCode);
 				}
 				tries++;
 				try {
 					Thread.sleep(100);
-				} catch(InterruptedException e) {
+				} catch (InterruptedException e) {
 					throw new RuntimeException(e);
 				}
 			}
@@ -137,6 +184,12 @@ public class SerialPortWrapper implements AutoCloseable {
 		this.readingThread = Thread.startVirtualThread(this::readThreadMain);
 	}
 
+	/**
+	 * An atomic get/set the command response to pass a response from the reading thread and the one that sent a command and is waiting for a response.
+	 *
+	 * @param newResponse The optional response to set. Supply an empty to just get and unset.
+	 * @return The optional command response held.
+	 */
 	private synchronized Optional<CommandResponse> getSetCommandResponse(Optional<CommandResponse> newResponse) {
 		Optional<CommandResponse> output = Optional.ofNullable(this.returnedResponse);
 
@@ -147,31 +200,38 @@ public class SerialPortWrapper implements AutoCloseable {
 
 	/**
 	 * Gets the last command response received from a sent command.
+	 *
 	 * @return An optional holding a response
 	 */
 	public Optional<CommandResponse> getCommandResponse() {
 		return this.getSetCommandResponse(Optional.empty());
 	}
 
-	/** Updates the comm-spacing deadline to now + configured spacing. */
+	/**
+	 * Updates the comm-spacing deadline to now + configured spacing.
+	 */
 	public void updateNoCommBefore() {
-		this.noCommBefore = ZonedDateTime.now().plus(this.getCommSpacing());
+		this.noCommBefore = Instant.now().plus(this.getCommSpacing());
 	}
 
-	/** Returns true if the minimum inter-message spacing has elapsed. */
+	/**
+	 * Returns true if the minimum inter-message spacing has elapsed.
+	 */
 	public boolean pastCommSpacing() {
 		if (this.getNoCommBefore() == null) {
 			return true;
 		}
-		return !ZonedDateTime.now().isBefore(this.getNoCommBefore());
+		return !Instant.now().isBefore(this.getNoCommBefore());
 	}
 
-	/** Blocks until the minimum inter-message spacing has elapsed. */
+	/**
+	 * Blocks until the minimum inter-message spacing has elapsed.
+	 */
 	public void waitForCommSpacing() {
 		if (this.noCommBefore == null) {
 			return;
 		}
-		ZonedDateTime now = ZonedDateTime.now();
+		Instant now = Instant.now();
 
 		if (!this.pastCommSpacing()) {
 			Duration waitTime = Duration.between(
@@ -180,14 +240,16 @@ public class SerialPortWrapper implements AutoCloseable {
 			);
 			try {
 				Thread.sleep(waitTime.toMillis() + 1); //plus one to ensure clear threshold
-			} catch(InterruptedException e) {
+			} catch (InterruptedException e) {
 				throw new RuntimeException("Failed to wait for comm spacing.", e);
 			}
 		}
 	}
 
 
-	/** Asserts the current thread holds the serial lock; throws otherwise. */
+	/**
+	 * Asserts the current thread holds the serial lock; throws otherwise.
+	 */
 	public void assertLockAcquired() throws SerialModuleLockRequiredException {
 		if (!this.getLock().isHeldByCurrentThread()) {
 			throw new SerialModuleLockRequiredException();
@@ -207,18 +269,24 @@ public class SerialPortWrapper implements AutoCloseable {
 
 		@Override
 		public void close() {
-			this.wrapper.getLock().unlock();
 			this.wrapper.updateNoCommBefore();
+			this.wrapper.getLock().unlock();
 		}
 	}
 
-	/** Acquires the serial lock and returns a scoped {@link CommAction} token. */
+	/**
+	 * Acquires the serial lock and returns a scoped {@link CommAction} token.
+	 * <p>
+	 * Will block until acquired.
+	 */
 	public CommAction acquireLock() {
 		this.lock.lock();
 		return new CommAction(this);
 	}
 
-	/** Returns true if the underlying port is still open. */
+	/**
+	 * Returns true if the underlying port is still open.
+	 */
 	public boolean isOpen() {
 		return this.port.isOpen() && this.readingThread.isAlive();
 	}
@@ -236,7 +304,7 @@ public class SerialPortWrapper implements AutoCloseable {
 		byte[] buff;
 		try {
 			buff = this.getObjectMapper().writeValueAsBytes(object);
-		} catch(JsonProcessingException e) {
+		} catch (JsonProcessingException e) {
 			throw new RuntimeException("Somehow failed to write json of command.", e);
 		}
 		log.debug("Writing json to serial port: {}", new String(buff));
@@ -247,7 +315,6 @@ public class SerialPortWrapper implements AutoCloseable {
 	 * Begins a serial transaction: waits for spacing (if requested), checks port is open, and acquires the lock.
 	 *
 	 * @param waitForCommSpacing if true, blocks until inter-message spacing elapses
-	 *
 	 * @return a scoped {@link CommAction} that releases the lock on close
 	 */
 	public CommAction startComm(boolean waitForCommSpacing) throws SerialPortClosedException {
@@ -261,23 +328,31 @@ public class SerialPortWrapper implements AutoCloseable {
 		return this.acquireLock();
 	}
 
-	/** Begins a serial transaction, waiting for inter-message spacing. Shorthand for {@link #startComm(boolean)} with {@code true}. */
+	/**
+	 * Begins a serial transaction, waiting for inter-message spacing. Shorthand for {@link #startComm(boolean)} with {@code true}.
+	 */
 	public CommAction startComm() throws SerialPortClosedException {
 		return this.startComm(true);
 	}
 
-	private void readThreadMain(){
+	/**
+	 * The main thread method for reading from the serial port.
+	 * <p>
+	 * Constantly listens for data to read. Reads data as it comes, and sends it to either the
+	 * command response or the event bus depending on the data received.
+	 */
+	private void readThreadMain() {
 		log.info("Starting port listening thread.");
 		int bytesAvail = 0;
-		while(this.isOpen()){
+		while (this.isOpen()) {
 			bytesAvail = this.getPort().bytesAvailable();
 
-			if(bytesAvail != 0){
+			if (bytesAvail != 0) {
 				log.info("Listening thread got bytes to read.");
 				ObjectNode json;
 				try {
 					json = this.readJson();
-				} catch(ModuleDataReceiveFailedException e) {
+				} catch (ModuleDataReceiveFailedException e) {
 					log.error("Failed to read in json: ", e);
 					continue;
 				}
@@ -286,7 +361,7 @@ public class SerialPortWrapper implements AutoCloseable {
 					if (json.has("msgType")) {
 						log.info("Message received from module: {}", json);
 
-						if(this.moduleSerialId == null){
+						if (this.moduleSerialId == null) {
 							log.warn("Recorded Module ID is null. Skipping.");
 							continue;
 						}
@@ -306,7 +381,7 @@ public class SerialPortWrapper implements AutoCloseable {
 					} else {
 						log.warn("Received unknown data from module: {}", json);
 					}
-				} catch(JsonProcessingException e) {
+				} catch (JsonProcessingException e) {
 					log.error("Failed to parse json to object: ", e);
 					continue;
 				}
@@ -314,7 +389,7 @@ public class SerialPortWrapper implements AutoCloseable {
 
 			try {
 				Thread.sleep(50);
-			} catch(InterruptedException e) {
+			} catch (InterruptedException e) {
 				break;
 			}
 		}
@@ -339,8 +414,13 @@ public class SerialPortWrapper implements AutoCloseable {
 			int braceDepth = 0;
 			boolean inString = false;
 			boolean escaped = false;
+			Instant timeout = Instant.now().plus(this.getReadTimeout());
 
 			while (!complete) {
+				if (timeout.isBefore(Instant.now())) {
+					throw new ModuleDataReceiveFailedException("Timeout hit for reading from a module.");
+				}
+
 				// Drain any bytes already buffered (bulk read)
 				int avail = this.port.bytesAvailable();
 				if (avail > 0) {
@@ -349,6 +429,8 @@ public class SerialPortWrapper implements AutoCloseable {
 					if (read <= 0) {
 						continue;
 					}
+					//update timeout to reset, since we read
+					timeout = Instant.now().plus(this.getReadTimeout());
 
 					for (int i = 0; i < read && !complete; i++) {
 						char c = (char) buffer[i];
@@ -413,14 +495,16 @@ public class SerialPortWrapper implements AutoCloseable {
 			throw new ModuleDataReceiveFailedException("Failed to parse json from data received: " + e.getMessage(), e);
 		}
 
-		if(!outJson.isObject()){
+		if (!outJson.isObject()) {
 			throw new ModuleDataReceiveFailedException("Failed to parse json from serial port; parsed json was not an object.");
 		}
 
 		return (ObjectNode) outJson;
 	}
 
-	/** Closes the underlying serial port under the lock. */
+	/**
+	 * Closes the underlying serial port under the lock.
+	 */
 	@Override
 	public void close() {
 		try (
