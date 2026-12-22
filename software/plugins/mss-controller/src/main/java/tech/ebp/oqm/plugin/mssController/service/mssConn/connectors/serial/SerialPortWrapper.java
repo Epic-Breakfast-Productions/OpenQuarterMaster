@@ -1,31 +1,30 @@
 package tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.serial;
 
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fazecast.jSerialComm.SerialPort;
 import com.fazecast.jSerialComm.SerialPortDataListener;
 import com.fazecast.jSerialComm.SerialPortEvent;
 import com.fazecast.jSerialComm.SerialPortInvalidPortException;
+import io.vertx.mutiny.core.eventbus.EventBus;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialModuleLockRequiredException;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialPortClosedException;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialPortSetupFailedException;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.response.CommandResponse;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.message.Message;
+import tech.ebp.oqm.plugin.mssController.model.utils.ReceivedMessage;
+import tech.ebp.oqm.plugin.mssController.service.mssConn.MssConnectionService;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.Optional;
-import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -35,6 +34,9 @@ import java.util.concurrent.locks.ReentrantLock;
 @Slf4j
 public class SerialPortWrapper implements AutoCloseable {
 
+	@Setter
+	@Getter
+	private String moduleSerialId = null;
 	@Getter
 	private final Path portPath;
 	private final ReentrantLock lock = new ReentrantLock();
@@ -47,7 +49,7 @@ public class SerialPortWrapper implements AutoCloseable {
 	private ZonedDateTime noCommBefore = null;
 
 	@Getter
-	private Queue<Message> receivedMessages = new ConcurrentLinkedQueue<>();
+	private final EventBus eventBus;
 
 	private CommandResponse returnedResponse = null;
 
@@ -56,6 +58,7 @@ public class SerialPortWrapper implements AutoCloseable {
 	public SerialPortWrapper(
 		ObjectMapper objectMapper,
 		Path portPath,
+		EventBus eventBus,
 		Optional<Integer> baudRate,
 		Duration commSpacing,
 		Duration readTimeout,
@@ -64,6 +67,7 @@ public class SerialPortWrapper implements AutoCloseable {
 	) throws SerialPortSetupFailedException {
 		log.info("Setting up connection to MSS serial port: {}", portPath);
 		this.portPath = portPath;
+		this.eventBus = eventBus;
 		this.objectMapper = objectMapper;
 		this.commSpacing = commSpacing;
 		this.commandResponseTimeout = commandResponseTimeout;
@@ -143,40 +147,6 @@ public class SerialPortWrapper implements AutoCloseable {
 		return this.getSetCommandResponse(Optional.empty());
 	}
 
-	private void handleDataReceived(SerialPortEvent event) {
-		try {
-			log.debug("Received data from module: {} / {}", event, new String(event.getReceivedData()));
-
-			//TODO:: read from stream, not received data.
-
-
-			try (JsonParser parser = this.getObjectMapper().getFactory().createParser(event.getReceivedData())) {
-				while (parser.nextToken() != null) {
-					if (parser.currentToken() == JsonToken.START_OBJECT) {
-						ObjectNode json = parser.readValueAsTree();
-						if (json.has("msgType")) {
-							log.info("Message received from module: {}", json);
-							Message m = this.getObjectMapper().treeToValue(json, Message.class);
-							this.receivedMessages.add(m);
-							//TODO:: send message
-						} else if (json.has("status")) {
-							log.info("Command response received from module: {}", json);
-							CommandResponse r = this.getObjectMapper().treeToValue(json, CommandResponse.class);
-							this.getSetCommandResponse(Optional.of(r));
-						} else {
-							log.warn("Received unknown data from module: {}", json);
-						}
-					}
-				}
-			}
-
-		} catch(IOException e) {
-			//TODO:: handle this.
-			throw new RuntimeException("Failed to deserialize data received from model.", e);
-		}
-	}
-
-
 	/** Updates the comm-spacing deadline to now + configured spacing. */
 	public void updateNoCommBefore() {
 		this.noCommBefore = ZonedDateTime.now().plus(this.getCommSpacing());
@@ -217,6 +187,7 @@ public class SerialPortWrapper implements AutoCloseable {
 			throw new SerialModuleLockRequiredException();
 		}
 	}
+
 
 	/**
 	 * Scoped lock token for a serial transaction.
@@ -316,9 +287,20 @@ public class SerialPortWrapper implements AutoCloseable {
 				try {
 					if (json.has("msgType")) {
 						log.info("Message received from module: {}", json);
+
+						if(this.moduleSerialId == null){
+							log.warn("Recorded Module ID is null. Skipping.");
+							continue;
+						}
 						Message m = this.getObjectMapper().treeToValue(json, Message.class);
-						this.receivedMessages.add(m);
-						//TODO:: send message
+
+						this.getEventBus().send(
+							MssConnectionService.MSS_INCOMING_EVENT_BUS,
+							ReceivedMessage.builder()
+								.storageModuleId(this.getModuleSerialId())
+								.message(m)
+								.build()
+						);
 					} else if (json.has("status")) {
 						log.info("Command response received from module: {}", json);
 						CommandResponse r = this.getObjectMapper().treeToValue(json, CommandResponse.class);
@@ -339,20 +321,6 @@ public class SerialPortWrapper implements AutoCloseable {
 			}
 		}
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 	/**

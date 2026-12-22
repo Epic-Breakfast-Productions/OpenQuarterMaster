@@ -52,6 +52,7 @@ public class SerialMssConnector extends MssConnector {
 		this.port = new SerialPortWrapper(
 			mapper,
 			moduleConfig.portPath(),
+			eventBus,
 			moduleConfig.baudRate(),
 			timings.commSpacing(),
 			timings.rwTimeout(),
@@ -60,11 +61,8 @@ public class SerialMssConnector extends MssConnector {
 		);
 
 		super(validator, mapper, eventBus, moduleConfig);
-	}
 
-	@Override
-	public Queue<Message> getIncomingMessages() {
-		return this.getPort().getReceivedMessages();
+		this.port.setModuleSerialId(this.getModuleInfo().getSerialId());
 	}
 
 	@Override

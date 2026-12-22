@@ -71,17 +71,6 @@ public abstract class MssConnector implements AutoCloseable{
 	@Setter(AccessLevel.PROTECTED)
 	private ConnState connState;
 
-	public abstract Queue<Message> getIncomingMessages();
-
-	public Optional<Message> getNextMessage(){
-		try{
-			return Optional.of(this.getIncomingMessages().remove());
-		} catch(NoSuchElementException e) {
-			return Optional.empty();
-		}
-	}
-
-
 	protected void resetErrsSinceLastComm(){
 		this.errsSinceLastComm = new ArrayList<>();
 	}
@@ -146,6 +135,7 @@ public abstract class MssConnector implements AutoCloseable{
 
 		log.info("Module initialized. Module info: {}", this.moduleInfo);
 	}
+
 
 	protected abstract CommandResponse sendCommandImpl(Command command) throws Exception;
 

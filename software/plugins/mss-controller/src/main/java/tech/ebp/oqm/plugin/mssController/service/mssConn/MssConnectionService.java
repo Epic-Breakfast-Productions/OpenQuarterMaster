@@ -13,13 +13,12 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import tech.ebp.oqm.plugin.mssController.config.ModuleConfig;
 import tech.ebp.oqm.plugin.mssController.model.exception.command.MssCommandError;
-import tech.ebp.oqm.plugin.mssController.model.exception.command.MssCommandReturnedError;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.ModuleConnectionNotOkException;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.ModuleSetupFailedException;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.MssModuleNotFoundException;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.Command;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.response.CommandResponse;
-import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.response.CommandResponseType;
+import tech.ebp.oqm.plugin.mssController.model.utils.ReceivedMessage;
 import tech.ebp.oqm.plugin.mssController.service.db.ModuleRecordRepository;
 import tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.ConnState;
 import tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.MssConnector;
@@ -29,13 +28,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Getter(AccessLevel.PRIVATE)
 @ApplicationScoped
 public class MssConnectionService {
+	public static final String MSS_INCOMING_EVENT_BUS = "module-event-msg-received";
 
 	@Getter
 	private boolean setUp = false;
@@ -168,9 +167,9 @@ public class MssConnectionService {
 	}
 
 
-	@ConsumeEvent("module-event-msg-received")
-	void handleMsgReceivedEvent(String moduleSerialId){
-		log.info("Received an event that a module has a new message: {}", moduleSerialId);
+	@ConsumeEvent(MSS_INCOMING_EVENT_BUS)
+	void handleMsgReceivedEvent(ReceivedMessage receivedMessage){
+		log.info("Received an event that a module has a new message: {}", receivedMessage);
 
 		//TODO:: act on it
 

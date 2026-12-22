@@ -1,5 +1,6 @@
 package tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.serial;
 
+import io.vertx.mutiny.core.eventbus.EventBus;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,8 @@ import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialPor
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.response.CommandResponse;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.command.response.CommandResponseType;
 import tech.ebp.oqm.plugin.mssController.model.moduleComm.message.report.InventoryEventReport;
+import tech.ebp.oqm.plugin.mssController.model.utils.ReceivedMessage;
+import tech.ebp.oqm.plugin.mssController.service.mssConn.MssConnectionService;
 import tech.ebp.oqm.plugin.mssController.testResources.serial.SocatProcess;
 
 import java.io.IOException;
@@ -17,20 +20,25 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 import static tech.ebp.oqm.plugin.mssController.model.utils.JacksonUtils.OBJECT_MAPPER;
 
 @Slf4j
 class SerialPortWrapperTest {
 
 	private SocatProcess process;
+	private EventBus eventBus;
 
-	private void setupSocatProcess() throws IOException {
+	private void setupTest() throws IOException {
 		this.process = new SocatProcess();
 		this.process.init();
+
+		this.eventBus = mock(EventBus.class);
 	}
 
 	@AfterEach
@@ -43,12 +51,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testCreate() throws IOException, SerialPortSetupFailedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -68,6 +77,7 @@ class SerialPortWrapperTest {
 				new SerialPortWrapper(
 					OBJECT_MAPPER,
 					Path.of("/foo/bar"),
+					this.eventBus,
 					Optional.empty(),
 					Duration.ofSeconds(1),
 					Duration.ofSeconds(1),
@@ -82,12 +92,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testAssertLockNotLocked() throws IOException, SerialPortSetupFailedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -104,12 +115,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testAssertLockLocked() throws IOException, SerialPortSetupFailedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -124,12 +136,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testWrapperCloses() throws IOException, SerialPortSetupFailedException, InterruptedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -147,12 +160,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testCommSpacing() throws IOException, SerialPortSetupFailedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -174,12 +188,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testStartCommWhenClosed() throws IOException, SerialPortSetupFailedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -198,12 +213,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testClosesOnDeadSocat() throws IOException, SerialPortSetupFailedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -227,12 +243,13 @@ class SerialPortWrapperTest {
 
 	@Test
 	public void testReadOneJson() throws IOException, SerialPortSetupFailedException {
-		this.setupSocatProcess();
+		this.setupTest();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -240,6 +257,8 @@ class SerialPortWrapperTest {
 				Duration.ofSeconds(1)
 			)
 		) {
+			serialPortWrapper.setModuleSerialId(UUID.randomUUID().toString());
+
 			CommandResponse commandResponseOg = CommandResponse.builder()
 													.status(CommandResponseType.OK)
 													.build();
@@ -267,14 +286,18 @@ class SerialPortWrapperTest {
 			}
 		}
 	}
+
 	@Test
 	public void testReadMultiJson() throws IOException, SerialPortSetupFailedException, InterruptedException {
-		this.setupSocatProcess();
+		this.setupTest();
+
+		String suid =UUID.randomUUID().toString();
 
 		try (
 			SerialPortWrapper serialPortWrapper = new SerialPortWrapper(
 				OBJECT_MAPPER,
 				this.process.getPortALocation(),
+				this.eventBus,
 				Optional.empty(),
 				Duration.ofSeconds(1),
 				Duration.ofSeconds(1),
@@ -282,6 +305,7 @@ class SerialPortWrapperTest {
 				Duration.ofSeconds(1)
 			)
 		) {
+			serialPortWrapper.setModuleSerialId(suid);
 			int num = 50;
 
 			for(int i = 0; i < num; i++){
@@ -294,16 +318,7 @@ class SerialPortWrapperTest {
 			) {
 				await()
 					.atMost(Duration.ofSeconds(15))
-					.until(()->serialPortWrapper.getReceivedMessages().size() == num);
-
-				for(int i = 0; i < num; i++){
-					InventoryEventReport gotten = (InventoryEventReport) serialPortWrapper.getReceivedMessages().remove();
-
-					assertEquals(
-						new InventoryEventReport(),
-						gotten
-					);
-				}
+					.untilAsserted(()->verify(eventBus, times(num)).send(MssConnectionService.MSS_INCOMING_EVENT_BUS, ReceivedMessage.builder().storageModuleId(suid).message(new InventoryEventReport()).build()));
 			}
 		}
 	}
