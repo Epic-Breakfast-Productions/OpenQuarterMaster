@@ -87,7 +87,7 @@ class SerialPortWrapperTest {
 			}
 		);
 
-		log.info("Error: {}", e.getMessage());
+		log.info("Error: {}", e.getMessage(), e);
 	}
 
 	@Test

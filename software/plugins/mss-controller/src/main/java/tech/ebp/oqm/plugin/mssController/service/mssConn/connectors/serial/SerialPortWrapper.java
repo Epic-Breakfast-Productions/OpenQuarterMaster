@@ -1,6 +1,7 @@
 package tech.ebp.oqm.plugin.mssController.service.mssConn.connectors.serial;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fazecast.jSerialComm.SerialPort;
@@ -13,6 +14,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import tech.ebp.oqm.plugin.mssController.model.exception.module.ModuleDataReceiveFailedException;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialModuleLockRequiredException;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialPortClosedException;
 import tech.ebp.oqm.plugin.mssController.model.exception.module.serial.SerialPortSetupFailedException;
@@ -95,11 +97,11 @@ public class SerialPortWrapper implements AutoCloseable {
 					case SerialPort.LISTENING_EVENT_PORT_DISCONNECTED:
 						newPort.closePort();
 						break;
-					case SerialPort.LISTENING_EVENT_DATA_RECEIVED:
+//					case SerialPort.LISTENING_EVENT_DATA_RECEIVED:
 //						handleDataReceived(serialPortEvent);
-						break;
+//						break;
 					default:
-						log.info("Got unhandling event: {}", serialPortEvent.getEventType());
+						log.info("Got unhandled event: {}", serialPortEvent.getEventType());
 				}
 			}
 		});
@@ -143,6 +145,10 @@ public class SerialPortWrapper implements AutoCloseable {
 		return output;
 	}
 
+	/**
+	 * Gets the last command response received from a sent command.
+	 * @return An optional holding a response
+	 */
 	public Optional<CommandResponse> getCommandResponse() {
 		return this.getSetCommandResponse(Optional.empty());
 	}
@@ -212,17 +218,9 @@ public class SerialPortWrapper implements AutoCloseable {
 		return new CommAction(this);
 	}
 
-	/** Tries to acquire the lock without blocking; returns empty if locked by another thread. */
-	public Optional<CommAction> acquireLockTry() {
-		if (this.lock.tryLock()) {
-			return Optional.of(new CommAction(this));
-		}
-		return Optional.empty();
-	}
-
 	/** Returns true if the underlying port is still open. */
 	public boolean isOpen() {
-		return this.port.isOpen();
+		return this.port.isOpen() && this.readingThread.isAlive();
 	}
 
 	/**
@@ -279,7 +277,7 @@ public class SerialPortWrapper implements AutoCloseable {
 				ObjectNode json;
 				try {
 					json = this.readJson();
-				} catch(JsonProcessingException e) {
+				} catch(ModuleDataReceiveFailedException e) {
 					log.error("Failed to read in json: ", e);
 					continue;
 				}
@@ -331,7 +329,7 @@ public class SerialPortWrapper implements AutoCloseable {
 	 *
 	 * @return the parsed JSON node.
 	 */
-	private ObjectNode readJson() throws SerialModuleLockRequiredException, JsonProcessingException {
+	private ObjectNode readJson() throws SerialModuleLockRequiredException, ModuleDataReceiveFailedException {
 		final StringBuilder sb = new StringBuilder();
 
 		log.debug("Reading JSON from serial port...");
@@ -408,56 +406,19 @@ public class SerialPortWrapper implements AutoCloseable {
 
 		String output = sb.toString().trim();
 		log.debug("Got json: {}", output);
-		return (ObjectNode) this.getObjectMapper().readTree(output);
+		JsonNode outJson = null;
+		try {
+			outJson = this.getObjectMapper().readTree(output);
+		} catch (JsonProcessingException e) {
+			throw new ModuleDataReceiveFailedException("Failed to parse json from data received: " + e.getMessage(), e);
+		}
+
+		if(!outJson.isObject()){
+			throw new ModuleDataReceiveFailedException("Failed to parse json from serial port; parsed json was not an object.");
+		}
+
+		return (ObjectNode) outJson;
 	}
-
-//	@Deprecated
-//	/** Returns true if any bytes are waiting on the port. Requires the lock. */
-//	public boolean bytesAvailable() throws SerialModuleLockRequiredException {
-//		this.assertLockAcquired();
-//		return this.port.bytesAvailable() > 0;
-//	}
-
-//	@Deprecated
-//	/** Returns true if enough bytes are available for a minimal JSON message (>= 7 bytes). Requires the lock. */
-//	public boolean messageAvailable() throws SerialModuleLockRequiredException {
-//		this.assertLockAcquired();
-//		int bytesAvailable = this.getPort().bytesAvailable();
-//		log.debug("Bytes available: {}", bytesAvailable);
-//		return bytesAvailable >= 7;//7 being the smallest size of a populated json document
-//	}
-
-//	@Deprecated
-//	/** Drains all available JSON messages into the queue. Requires the lock. */
-//	public void readAllMessages(Queue<ObjectNode> queue) throws SerialModuleLockRequiredException, JsonProcessingException {
-//		this.assertLockAcquired();
-//		while (this.bytesAvailable()) {
-//			if (this.messageAvailable()) {
-//				queue.add(this.readJson());
-//			}
-//		}
-//	}
-
-//	@Deprecated
-//	/** Blocks until a JSON message arrives or the command-response timeout elapses. Requires the lock. */
-//	public ObjectNode waitForMessage() throws JsonProcessingException, MssCommandTimeoutException {
-//		this.assertLockAcquired();
-//		ZonedDateTime timeoutTime = ZonedDateTime.now().plus(this.getCommandResponseTimeout());
-//		while (!this.messageAvailable()) {
-//			try {
-//				Thread.sleep(100);
-//			} catch(InterruptedException e) {
-//				log.error("Interrupted while waiting for message", e);
-//				throw new RuntimeException("Interrupted while waiting for message.", e);
-//			}
-//			//TODO:: timeout
-//			if (ZonedDateTime.now().isAfter(timeoutTime)) {
-//				log.error("Timed out waiting for message.");
-//				throw new MssCommandTimeoutException();
-//			}
-//		}
-//		return this.readJson();
-//	}
 
 	/** Closes the underlying serial port under the lock. */
 	@Override
