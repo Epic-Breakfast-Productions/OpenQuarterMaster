@@ -1,11 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <title>Welcome!</title>
-</head>
-<body>
+{#include webui/pages/mainTemplate page='home' title='Home'}
 
-<h1>Hello</h1>
+	{#pageContent}
+		<h1>Hello World</h1>
+		<p>
+		here you can update your alerts and preferences
+		this plugin allows you to manage your alert settings in "Alerts"
+		and connections to third party services in "Connections" section.
+		</p>
+	{/pageContent}
 
-</body>
-</html>
+{/include}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<title>{title} - Alert Messenger</title>
+
+	<link rel="stylesheet" href="lib/bootstrap/5.3.8/bootswatch.yeti.min.css">
+	<link rel="stylesheet" href="lib/bootstrap-icons/1.13.1/bootstrap-icons.min.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-sm bg-light mb-2" data-bs-theme="light" style="--bs-navbar-padding-y: 2px">
+	<div class="container-fluid justify-content-start">
+		<a class="navbar-brand p-0" href="index.html">
+			<img src="media/logo.svg" height="42" alt="Open Quarter Master">
+		</a>
+		<ul class="navbar-nav flex-row gap-2 gap-sm-0">
+			<li class="nav-item">
+				<a class="nav-link {#if page is 'home'}active{/if}" href="index.html">
+					<i class="bi bi-house"></i> Alert Messenger
+				</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link {#if page is 'alerts'}active{/if}" href="alerts.html">
+					<i class="bi bi-gear"></i> Alerts
+				</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link {#if page is 'connections'}active{/if}" href="connections.html">
+					<i class="bi bi-chat-left-text"></i> Connections
+				</a>
+			</li>
+		</ul>
+	</div>
+</nav>
+
+<main class="container">
+	{#insert pageContent}{/insert}
+</main>
+<!-- JavaScript -->
+
+</body>
+</html>

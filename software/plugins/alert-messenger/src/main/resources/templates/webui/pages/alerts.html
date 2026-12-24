@@ -1,0 +1,57 @@
+{#include webui/pages/mainTemplate page = 'alerts' title = 'Alerts'}
+
+	{#pageContent}
+		<header>
+			<h1><i class="bi bi-gear"></i> {title}</h1>
+			<hr>
+		</header>
+
+		<div class="row">
+			<div class="col table-responsive">
+				<table class="table table-bordered table-striped table-hover table-sm align-middle">
+
+					<thead>
+					<tr>
+						<th scope="col" class="text-center">Status</th>
+						<th scope="col" >Status</th>
+						<th scope="col">Name</th>
+						<th scope="col">Description</th>
+						<th scope="col">Database</th>
+						<th scope="col" style="width: 125px">Actions</th>
+					</tr>
+					</thead>
+
+					<tbody>
+					{#for alert in alerts}
+						<tr>
+							<td class="text-center">
+								<i class="bi bi-circle-fill {#if alert.enabled}text-success{#else}text-body-secondary{/if}"
+								   role="img" aria-label="{#if alert.enabled}Enabled{#else}Disabled{/if}"></i>
+							</td>
+							<td>{alert.name}</td>
+							<td>{alert.description}</td>
+							<td>{alert.databaseId ?: 'All databases'}</td>
+							<td class="text-nowrap">
+								<button type="button" class="btn btn-sm btn-info" title="View" aria-label="View">
+									<i class="bi bi-eye"></i>
+								</button>
+								<button type="button" class="btn btn-sm btn-warning" title="Edit" aria-label="Edit">
+									<i class="bi bi-pencil-fill"></i>
+								</button>
+								<button type="button" class="btn btn-sm btn-danger" title="Delete" aria-label="Delete">
+									<i class="bi bi-trash-fill"></i>
+								</button>
+							</td>
+						</tr>
+						{#else}
+						<tr>
+							<td colspan="5" class="text-center">No alerts found.</td>
+						</tr>
+					{/for}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	{/pageContent}
+
+{/include}
