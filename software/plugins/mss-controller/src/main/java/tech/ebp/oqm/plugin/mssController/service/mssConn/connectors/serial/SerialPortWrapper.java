@@ -27,6 +27,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -82,6 +83,7 @@ public class SerialPortWrapper implements AutoCloseable {
 	 * The thread to use to read data from the serial device
 	 */
 	private final Thread readingThread;
+	private final AtomicBoolean doRead = new AtomicBoolean(true);
 
 	/**
 	 * A marker used to specify that no comms should take place before the specified time.
@@ -344,7 +346,7 @@ public class SerialPortWrapper implements AutoCloseable {
 	private void readThreadMain() {
 		log.info("Starting port listening thread.");
 		int bytesAvail = 0;
-		while (this.isOpen()) {
+		while (this.isOpen() && this.doRead.get()) {
 			bytesAvail = this.getPort().bytesAvailable();
 
 			if (bytesAvail != 0) {
@@ -393,6 +395,7 @@ public class SerialPortWrapper implements AutoCloseable {
 				break;
 			}
 		}
+		log.info("Serial port {} reading thread STOPPED.", this.portPath);
 	}
 
 
@@ -510,7 +513,10 @@ public class SerialPortWrapper implements AutoCloseable {
 		try (
 			CommAction r = this.acquireLock()
 		) {
-			while (!this.port.closePort()) {
+			while(this.readingThread.isAlive()){
+				this.doRead.compareAndSet(true, false);
+			}
+			while (this.port.isOpen() && !this.port.closePort()) {
 				log.warn("Could not close serial port.");
 			}
 		}

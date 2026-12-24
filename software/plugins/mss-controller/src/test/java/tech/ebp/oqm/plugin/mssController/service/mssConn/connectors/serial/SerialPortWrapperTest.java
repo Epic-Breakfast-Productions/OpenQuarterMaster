@@ -323,5 +323,6 @@ class SerialPortWrapperTest {
 		}
 	}
 
-	//TODO:: more
+	//TODO:: bad json received, single
+	//TODO:: bad json received, in between good
 }
