@@ -15,6 +15,8 @@ dependencies {
     implementation 'io.quarkus:quarkus-rest'
     implementation 'io.quarkus:quarkus-rest-jackson'
     implementation 'io.quarkus:quarkus-rest-qute'
+    implementation 'org.webjars:bootstrap:5.3.8'
+    implementation 'org.webjars:jquery:4.1.0'
     implementation 'io.quarkus:quarkus-messaging-kafka'
     implementation 'io.quarkus:quarkus-scheduler'
     implementation 'io.quarkus:quarkus-smallrye-health'
