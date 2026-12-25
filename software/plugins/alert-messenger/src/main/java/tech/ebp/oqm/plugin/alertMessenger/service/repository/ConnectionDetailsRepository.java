@@ -1,5 +1,7 @@
 package tech.ebp.oqm.plugin.alertMessenger.service.repository;
 
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Updates;
 import io.quarkus.mongodb.panache.PanacheMongoRepository;
 import io.quarkus.mongodb.panache.PanacheQuery;
 import io.quarkus.panache.common.Page;
@@ -46,8 +48,17 @@ public class ConnectionDetailsRepository implements PanacheMongoRepository<Conne
     }
 
     public void updateLastError(ObjectId id, String lastError) {
-        update("lastError = ?1, lastErrorTime = ?2", lastError, Instant.now())
-            .where("_id", id);
+        mongoCollection().updateOne(Filters.eq("_id", id), Updates.combine(
+            Updates.set("lastError", lastError),
+            Updates.set("lastErrorTime", Instant.now())
+        ));
+    }
+
+    public void deleteLastError(ObjectId id) {
+        mongoCollection().updateOne(Filters.eq("_id", id), Updates.combine(
+            Updates.unset("lastError"),
+            Updates.unset("lastErrorTime")
+        ));
     }
 
 	@Override

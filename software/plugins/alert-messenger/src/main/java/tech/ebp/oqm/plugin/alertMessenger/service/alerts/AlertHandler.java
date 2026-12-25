@@ -87,6 +87,7 @@ public class AlertHandler {
         if (sender != null) {
             try {
                 sender.send(connectionDetails, event);
+				connectionDetailsService.deleteLastError(connectionDetails);
             } catch (Exception e) {
                 String error = this.sanitizeError(e);
                 connectionDetailsService.updateLastError(connectionDetails, error);
@@ -103,6 +104,7 @@ public class AlertHandler {
         if (sender != null) {
             try {
                 sender.sendMetrics(connectionDetails, eventmetrics);
+                connectionDetailsService.deleteLastError(connectionDetails);
             } catch (Exception e) {
                 String error = this.sanitizeError(e);
                 connectionDetailsService.updateLastError(connectionDetails, error);

@@ -68,6 +68,10 @@ public class ConnectionDetailsService {
         repository.updateLastError(details.id, lastError);
     }
 
+	public void deleteLastError(ConnectionDetails details) {
+		repository.deleteLastError(details.id);
+	}
+
 	public Set<ObjectId> deleteConnections() {
 		Set<ObjectId> deletedIds = new HashSet<>();
 		Iterator<WebhookConnection> connections = repository.findAllWebhooks();

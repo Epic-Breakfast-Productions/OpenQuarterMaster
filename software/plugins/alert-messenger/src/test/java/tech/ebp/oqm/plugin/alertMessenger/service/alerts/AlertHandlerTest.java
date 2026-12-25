@@ -12,13 +12,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventNotificationWrapper;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventType;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.ObjectType;
-import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
-import tech.ebp.oqm.plugin.alertMessenger.service.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.model.UserAlerts;
-import tech.ebp.oqm.plugin.alertMessenger.service.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.model.EventMetrics;
-import tech.ebp.oqm.plugin.alertMessenger.service.ThrottleService;
+import tech.ebp.oqm.plugin.alertMessenger.model.UserAlerts;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionType;
+import tech.ebp.oqm.plugin.alertMessenger.service.ConnectionDetailsService;
+import tech.ebp.oqm.plugin.alertMessenger.service.ThrottleService;
+import tech.ebp.oqm.plugin.alertMessenger.service.UserAlertsService;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -32,6 +32,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,7 +48,7 @@ class AlertHandlerTest {
 	ThrottleService throttleService;
 
 	@InjectMocks
-    AlertHandler alertHandler;
+	AlertHandler alertHandler;
 
 	private AlertSender<ConnectionDetails> senderFor(ConnectionType type) {
 		AlertSender<ConnectionDetails> sender = mock(AlertSender.class);
@@ -98,8 +99,10 @@ class AlertHandlerTest {
 
 		for (ConnectionDetails connection : connections) {
 			verify(sender).send(connection, event);
+			verify(connectionDetailsService).deleteLastError(connection);
 		}
-		verifyNoInteractions(throttleService, connectionDetailsService);
+		verifyNoInteractions(throttleService);
+		verifyNoMoreInteractions(connectionDetailsService);
 	}
 
 	@ParameterizedTest
@@ -116,6 +119,7 @@ class AlertHandlerTest {
 		alertHandler.sendAlert(event);
 
 		verify(connectionDetailsService).updateLastError(connection, "exception");
+		verify(connectionDetailsService, never()).deleteLastError(any());
 	}
 
 	@ParameterizedTest
@@ -174,7 +178,8 @@ class AlertHandlerTest {
 		verify(throttleService, never()).throttle(normal, event);
 		verify(userAlertsService, never()).getConnectionDetails(throttled);
 		verify(sender).send(connection, event);
-		verifyNoInteractions(connectionDetailsService);
+		verify(connectionDetailsService).deleteLastError(connection);
+		verifyNoMoreInteractions(connectionDetailsService);
 	}
 
 	@ParameterizedTest
@@ -190,12 +195,13 @@ class AlertHandlerTest {
 			)
 			.build();
 
-		for(ConnectionDetails connection : connections) {
+		for (ConnectionDetails connection : connections) {
 			alertHandler.sendMetrics(connection, metrics);
 
 			verify(sender).sendMetrics(connection, metrics);
-			verifyNoInteractions(connectionDetailsService);
+			verify(connectionDetailsService).deleteLastError(connection);
 		}
+		verifyNoMoreInteractions(connectionDetailsService);
 	}
 
 	@Test
@@ -232,10 +238,11 @@ class AlertHandlerTest {
 		doThrow(new RuntimeException("exception")).when(sender).sendMetrics(connections.get(1), metrics);
 		doThrow(new RuntimeException("exception")).when(sender).sendMetrics(connections.get(2), metrics);
 
-		for(ConnectionDetails connection : connections) {
+		for (ConnectionDetails connection : connections) {
 			alertHandler.sendMetrics(connection, metrics);
 
 			verify(connectionDetailsService).updateLastError(connection, "exception");
 		}
+		verify(connectionDetailsService, never()).deleteLastError(any());
 	}
 }
