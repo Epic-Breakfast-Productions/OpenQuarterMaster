@@ -11,12 +11,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
-import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsRepository;
-import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.EncryptionService;
-import tech.ebp.oqm.plugin.alertMessenger.connections.encryption.WebhookConnection;
-import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlertsService;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
+import tech.ebp.oqm.plugin.alertMessenger.service.repository.ConnectionDetailsRepository;
+import tech.ebp.oqm.plugin.alertMessenger.service.ConnectionDetailsService;
+import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
+import tech.ebp.oqm.plugin.alertMessenger.model.WebhookConnection;
+import tech.ebp.oqm.plugin.alertMessenger.service.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.EncryptedResetMode;
 
 import java.util.Optional;

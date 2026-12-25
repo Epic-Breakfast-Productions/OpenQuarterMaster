@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 @Getter
 @ApplicationScoped
 public class EncryptionKeyState {
-	private static final String INVALID_FORMAT_REASON = "service.encrypted-secret is missing or has invalid length (16/24/32 bytes)";
+	private static final String INVALID_FORMAT_REASON = "service.encryption-secret is missing or has invalid length (16/24/32 bytes)";
 	private volatile boolean formatValid;
 	private volatile String formatReason = "Encryption key format not checked yet";
 	private volatile boolean valid;

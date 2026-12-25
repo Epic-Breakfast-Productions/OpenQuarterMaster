@@ -19,10 +19,10 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
-import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetails;
-import tech.ebp.oqm.plugin.alertMessenger.connections.ConnectionDetailsService;
-import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlerts;
-import tech.ebp.oqm.plugin.alertMessenger.useralerts.UserAlertsService;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
+import tech.ebp.oqm.plugin.alertMessenger.service.ConnectionDetailsService;
+import tech.ebp.oqm.plugin.alertMessenger.model.UserAlerts;
+import tech.ebp.oqm.plugin.alertMessenger.service.UserAlertsService;
 
 import java.util.List;
 import java.util.Optional;

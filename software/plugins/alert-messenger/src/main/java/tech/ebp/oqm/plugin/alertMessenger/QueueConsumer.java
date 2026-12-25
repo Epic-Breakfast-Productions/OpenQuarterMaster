@@ -5,7 +5,7 @@ import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.messaging.EventNotificationWrapper;
-import tech.ebp.oqm.plugin.alertMessenger.alerts.AlertHandler;
+import tech.ebp.oqm.plugin.alertMessenger.service.alerts.AlertHandler;
 
 @Slf4j
 @ApplicationScoped
