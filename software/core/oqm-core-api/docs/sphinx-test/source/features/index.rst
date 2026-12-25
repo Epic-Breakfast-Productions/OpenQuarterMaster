@@ -1,5 +1,5 @@
-Requirements
-============
+Features & Requirements
+=======================
 
 This is a comprehensive set of requirements to describe high level capabilities and features of the Core API service.
 
@@ -15,14 +15,14 @@ This means that things like specific data models, implementation details, and si
 	For example, ``OQMCA-1.1``
 
 .. toctree::
-   :numbered:
-   :maxdepth: 2
-   :caption: Requirement Groups:
+	:numbered:
+	:maxdepth: 2
+	:caption: Requirement Groups:
 
-   01_nonfunctional
-   02_database
-   03_entitiesAuthRoles
-   04_interfaces
-   05_general_object
-   06_filesImages
-
+	01_nonfunctional
+	02_database
+	03_entitiesAuthRoles
+	04_interfaces
+	05_general_object
+	06_filesImages
+	07_storageBlocks
