@@ -11,7 +11,7 @@ import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.DiscordConnection;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.SlackConnection;
 import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
-import tech.ebp.oqm.plugin.alertMessenger.model.WebhookConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.WebhookConnection;
 import tech.ebp.oqm.plugin.alertMessenger.service.repository.ConnectionDetailsRepository;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionType;
 
