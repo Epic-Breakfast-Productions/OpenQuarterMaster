@@ -1,0 +1,113 @@
+{#include webui/pages/mainTemplate page = 'connections' title = 'Connections'}
+	{#pageContent}
+		<header>
+			<h1><i class="bi bi-chat-left-text"></i> {title}</h1>
+			<hr>
+		</header>
+
+		<div class="row mb-2">
+			<div class="col d-grid">
+				<button type="button"
+						class="btn btn-success"
+						data-bs-toggle="modal"
+						data-bs-target="#addEditConnectionModal">
+					<i class="bi bi-plus-circle"></i>Add Connection
+				</button>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col table-responsive">
+				<table class="table table-bordered table-striped table-hover table-sm align-middle">
+					<thead>
+					<tr>
+						<th scope="col">Name</th>
+						<th scope="col">Description</th>
+						<th scope="col">Type</th>
+						<th scope="col">Last error</th>
+						<th scope="col">Last error time</th>
+						<th scope="col" style="width: 125px">Actions</th>
+					</tr>
+					</thead>
+
+					<tbody>
+					{#for connection in connectionDetails}
+						<tr>
+							<td>{connection.name}</td>
+							<td>{connection.description}</td>
+							<td>{connection.type}</td>
+							<td>{connection.lastError}</td>
+							<td>{connection.lastErrorTime}</td>
+							<td class="text-nowrap">
+								<button type="button"
+										class="btn btn-sm btn-info"
+										title="View"
+										aria-label="View"
+										data-bs-toggle="modal"
+										data-bs-target="#connectionViewModal"
+										data-id="{connection.id}"
+										data-name="{connection.name}"
+										data-description="{connection.description}"
+										data-type="{connection.type}"
+										data-last-error="{connection.lastError}"
+										data-last-error-time="{connection.lastErrorTime}"
+										onclick="viewConnection(this)">
+									<i class="bi bi-eye"></i>
+								</button>
+
+								<button type="button" class="btn btn-sm btn-warning" title="Edit" aria-label="Edit">
+									<i class="bi bi-pencil-fill"></i>
+								</button>
+								<button type="button" class="btn btn-sm btn-danger" title="Delete" aria-label="Delete">
+									<i class="bi bi-trash-fill"></i>
+								</button>
+							</td>
+						</tr>
+					{#else}
+						<tr>
+							<td colspan="6" class="text-center">No connections found.</td>
+						</tr>
+					{/for}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		{#modal id = 'connectionView' title = 'Connection Details'}
+			{#titleIcon}
+				<i class="bi bi-chat-left-text"></i>
+			{/titleIcon}
+			<p>
+				<strong>Id:</strong>
+				<span id="connectionViewModalId"></span>
+				{#copyTextButton}{/copyTextButton}
+			</p>
+			<p>
+				<strong>Description:</strong>
+				<span id="connectionViewModalDescription"></span>
+			</p>
+			<p>
+				<strong>Type:</strong>
+				<span id="connectionViewModalType"></span>
+			</p>
+			<p>
+				<strong>Last Error:</strong>
+				<span id="connectionViewModalLastError"></span>
+				{#copyTextButton}{/copyTextButton}
+			</p>
+			<p>
+				<strong>Last Error Time:</strong>
+				<span id="connectionViewModalLastErrorTime"></span>
+			</p>
+		{/modal}
+		{#connections/addEditConnectionsModal}{/connections/addEditConnectionsModal}
+		<script>
+			function viewConnection(button) {
+				$("#connectionViewModalId").text(button.dataset.id);
+				$("#connectionViewModalTitle").text(button.dataset.name || "Connection Details");
+				$("#connectionViewModalDescription").text(button.dataset.description);
+				$("#connectionViewModalType").text(button.dataset.type);
+				$("#connectionViewModalLastError").text(button.dataset.lastError);
+				$("#connectionViewModalLastErrorTime").text(button.dataset.lastErrorTime);
+			}
+		</script>
+	{/pageContent}
+{/include}
