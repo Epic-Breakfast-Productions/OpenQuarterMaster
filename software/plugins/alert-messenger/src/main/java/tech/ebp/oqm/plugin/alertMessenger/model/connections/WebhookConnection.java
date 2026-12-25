@@ -1,11 +1,9 @@
-package tech.ebp.oqm.plugin.alertMessenger.model;
+package tech.ebp.oqm.plugin.alertMessenger.model.connections;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
-import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
-import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionType;
 
 @Getter
 @Setter

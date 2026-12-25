@@ -10,7 +10,7 @@ import jakarta.inject.Inject;
 import org.bson.types.ObjectId;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
-import tech.ebp.oqm.plugin.alertMessenger.model.WebhookConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.WebhookConnection;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionType;
 
 import java.net.URI;

@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
-import tech.ebp.oqm.plugin.alertMessenger.model.WebhookConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.WebhookConnection;
 import tech.ebp.oqm.plugin.alertMessenger.service.repository.ConnectionDetailsRepository;
 
 import javax.crypto.SecretKey;

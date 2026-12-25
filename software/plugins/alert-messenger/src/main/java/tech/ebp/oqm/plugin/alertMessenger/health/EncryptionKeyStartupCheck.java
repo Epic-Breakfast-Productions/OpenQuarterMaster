@@ -12,7 +12,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import tech.ebp.oqm.plugin.alertMessenger.service.repository.ConnectionDetailsRepository;
 import tech.ebp.oqm.plugin.alertMessenger.service.ConnectionDetailsService;
 import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
-import tech.ebp.oqm.plugin.alertMessenger.model.WebhookConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.WebhookConnection;
 import tech.ebp.oqm.plugin.alertMessenger.service.UserAlertsService;
 import tech.ebp.oqm.plugin.alertMessenger.utils.EncryptedResetMode;
 

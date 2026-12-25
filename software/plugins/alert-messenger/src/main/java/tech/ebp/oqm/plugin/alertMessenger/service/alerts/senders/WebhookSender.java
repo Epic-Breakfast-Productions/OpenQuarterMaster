@@ -3,7 +3,7 @@ package tech.ebp.oqm.plugin.alertMessenger.service.alerts.senders;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import jakarta.inject.Inject;
 import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
-import tech.ebp.oqm.plugin.alertMessenger.model.WebhookConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.WebhookConnection;
 import tech.ebp.oqm.plugin.alertMessenger.utils.webhooks.WebhookClient;
 
 import java.net.URI;
