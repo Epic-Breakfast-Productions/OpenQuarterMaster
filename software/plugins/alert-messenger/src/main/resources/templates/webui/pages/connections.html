@@ -5,6 +5,16 @@
 			<hr>
 		</header>
 
+		<div class="row mb-2">
+			<div class="col d-grid">
+				<button type="button"
+						class="btn btn-success"
+						data-bs-toggle="modal"
+						data-bs-target="#addEditConnectionModal">
+					<i class="bi bi-plus-circle"></i>Add Connection
+				</button>
+			</div>
+		</div>
 		<div class="row">
 			<div class="col table-responsive">
 				<table class="table table-bordered table-striped table-hover table-sm align-middle">
@@ -87,8 +97,8 @@
 				<strong>Last Error Time:</strong>
 				<span id="connectionViewModalLastErrorTime"></span>
 			</p>
-			{!TODO: dynnamic distanation of connection details. webhook url, email, cc, bcc!}
 		{/modal}
+		{#connections/addEditConnectionsModal}{/connections/addEditConnectionsModal}
 		<script>
 			function viewConnection(button) {
 				$("#connectionViewModalId").text(button.dataset.id);

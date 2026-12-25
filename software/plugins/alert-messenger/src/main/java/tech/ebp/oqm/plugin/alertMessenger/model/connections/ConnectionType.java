@@ -1,5 +1,8 @@
 package tech.ebp.oqm.plugin.alertMessenger.model.connections;
 
+import io.quarkus.qute.TemplateEnum;
+
+@TemplateEnum
 public enum ConnectionType {
     EMAIL,
     SLACK("hooks.slack.com"),
@@ -12,6 +15,10 @@ public enum ConnectionType {
         this.allowedWebhookHosts = allowedWebhookHosts;
     }
 
+    public String getWebhookHosts() {
+        return String.join(",", allowedWebhookHosts);
+    }
+
     public boolean isAllowedWebhookHost(String host) {
         for (String allowedHost : allowedWebhookHosts) {
             if (allowedHost.equalsIgnoreCase(host)) {
@@ -20,4 +27,8 @@ public enum ConnectionType {
         }
         return false;
     }
+
+	public String getDisplayName() {
+		return name().charAt(0) + name().substring(1).toLowerCase();
+	}
 }

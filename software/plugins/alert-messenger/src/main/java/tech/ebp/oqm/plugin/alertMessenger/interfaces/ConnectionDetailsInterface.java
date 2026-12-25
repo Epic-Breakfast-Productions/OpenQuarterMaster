@@ -17,6 +17,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
@@ -32,6 +33,9 @@ public class ConnectionDetailsInterface {
 
     @Inject
 	ConnectionDetailsService service;
+
+    @Inject
+    JsonWebToken accessToken;
 
     @Inject
     @RestClient
@@ -77,7 +81,11 @@ public class ConnectionDetailsInterface {
     }
 
     private String currentUserId(HttpHeaders headers) {
-        return coreApiClient.interactingEntityGetSelf(headers.getHeaderString(HttpHeaders.AUTHORIZATION))
+        String authorization = headers.getHeaderString(HttpHeaders.AUTHORIZATION);
+        if (authorization == null) {
+            authorization = "Bearer " + accessToken.getRawToken();
+        }
+        return coreApiClient.interactingEntityGetSelf(authorization)
             .await().indefinitely().getId();
     }
 }

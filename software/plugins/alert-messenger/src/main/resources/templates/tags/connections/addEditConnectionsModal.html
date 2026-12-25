@@ -1,0 +1,85 @@
+{#modal id = 'addEditConnection' title = 'Add Connection' size = 'lg'}
+	{#titleIcon}
+		<i class="bi bi-plus-circle"></i>
+	{/titleIcon}
+
+	{#footerButtons}
+		<button type="submit" class="btn btn-success" form="addEditConnectionForm">Save</button>
+	{/footerButtons}
+
+	<form id="addEditConnectionForm" method="post" action="api/connection-details">
+		<div class="row mb-3">
+			<label for="connectionType" class="col-sm-4 col-lg-3 col-form-label">
+				Connection Type:
+			</label>
+			<div class="col-sm-8 col-lg-9">
+				<select class="form-select" id="connectionType" name="type" required>
+					{#for type in ConnectionType:values()}
+						<option value="{type.name()}" data-hosts="{type.webhookHosts}">{type.displayName}</option>
+					{/for}
+				</select>
+			</div>
+		</div>
+
+		<div class="row mb-3">
+			<label for="addEditConnectionNameInput" class="col-sm-4 col-lg-3 col-form-label">
+				Name:
+			</label>
+			<div class="col-sm-8 col-lg-9">
+				<input type="text" class="form-control" id="addEditConnectionNameInput"
+					   name="name" placeholder="Name" pattern=".*\S.*" required>
+			</div>
+		</div>
+
+		<div class="row mb-3">
+			<label for="addEditConnectionDescriptionInput" class="col-sm-4 col-lg-3 col-form-label">
+				<i class="bi bi-body-text me-1"></i>Description:
+			</label>
+			<div class="col-sm-8 col-lg-9">
+				<textarea class="form-control" id="addEditConnectionDescriptionInput"
+						  name="description" placeholder="Description" rows="3"></textarea>
+			</div>
+		</div>
+
+		<fieldset id="emailFields">
+			<legend class="fs-5">Email recipients</legend>
+			<p class="form-text" id="recipientHelp">Separate multiple addresses with commas.</p>
+			<div class="row mb-3">
+				<label for="connection-destinations" class="col-sm-4 col-lg-3 col-form-label">To:</label>
+				<div class="col-sm-8 col-lg-9">
+					<input type="email" multiple required class="form-control" id="connection-destinations"
+						   name="destinations" aria-describedby="recipientHelp">
+				</div>
+			</div>
+			<div class="row mb-3">
+				<label for="connection-cc" class="col-sm-4 col-lg-3 col-form-label">CC:</label>
+				<div class="col-sm-8 col-lg-9">
+					<input type="email" multiple class="form-control" id="connection-cc"
+						   name="cc" aria-describedby="recipientHelp">
+				</div>
+			</div>
+			<div class="row mb-3">
+				<label for="connection-bcc" class="col-sm-4 col-lg-3 col-form-label">BCC:</label>
+				<div class="col-sm-8 col-lg-9">
+					<input type="email" multiple class="form-control" id="connection-bcc"
+						   name="bcc" aria-describedby="recipientHelp">
+				</div>
+			</div>
+		</fieldset>
+
+		<fieldset id="webhookFields" hidden disabled>
+			<div class="row mb-3">
+				<label for="connectionWebhook" class="col-sm-4 col-lg-3 col-form-label">Webhook URL:</label>
+				<div class="col-sm-8 col-lg-9">
+					<input type="url" required class="form-control" id="connectionWebhook"
+						   name="webhookUrl" autocomplete="off" aria-describedby="webhookHelp">
+					<div class="form-text">
+						<a id="webhookHelp" target="_blank" rel="noopener noreferrer"></a>
+					</div>
+				</div>
+			</div>
+		</fieldset>
+		<div id="connectionFormError" class="alert alert-danger" role="alert" hidden></div>
+	</form>
+{/modal}
+<script defer src="res/js/ConnectionForm.js"></script>
