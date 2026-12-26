@@ -33,11 +33,11 @@ $(function () {
 	}
 
 	let saving = false;
-	$("#addEditConnectionModal").on("hide.bs.modal", event => {
-		if (saving) event.preventDefault();
-	}).on("hidden.bs.modal", () => {
+	$("#addEditConnectionModal").on("show.bs.modal", () => {
 		form.reset();
 		updateFields();
+	}).on("hide.bs.modal", event => {
+		if (saving) event.preventDefault();
 	});
 
 	$(form).on("submit", async function (event) {
@@ -66,6 +66,7 @@ $(function () {
 				url: form.action, method: "POST", contentType: "application/json", timeout: 20000, dataType: "json", data: JSON.stringify(data)
 			});
 			if (!created.id) throw new Error("Missing connection ID");
+			form.reset();
 			window.location.reload();
 		} catch (error) {
 			const message = [401, 403].includes(error.status) || error.status === 200

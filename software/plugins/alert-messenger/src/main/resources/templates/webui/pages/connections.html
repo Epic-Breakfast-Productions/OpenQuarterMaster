@@ -48,6 +48,11 @@
 										data-name="{connection.name}"
 										data-description="{connection.description}"
 										data-type="{connection.type}"
+										{#if connection.type.name() is 'EMAIL'}
+										data-destinations="{#if connection.destinations}{#for address in connection.destinations}{address}{#if address_hasNext}, {/if}{/for}{/if}"
+										data-cc="{#if connection.cc}{#for address in connection.cc}{address}{#if address_hasNext}, {/if}{/for}{/if}"
+										data-bcc="{#if connection.bcc}{#for address in connection.bcc}{address}{#if address_hasNext}, {/if}{/for}{/if}"
+										{/if}
 										data-last-error="{connection.lastError}"
 										data-last-error-time="{connection.lastErrorTime}"
 										onclick="viewConnection(this)">
@@ -88,6 +93,28 @@
 				<strong>Type:</strong>
 				<span id="connectionViewModalType"></span>
 			</p>
+			<div id="connectionViewEmail" class="text-break" hidden>
+				<p>
+					<strong>To:</strong>
+					<span id="connectionViewTo"></span>
+					{#copyTextButton}{/copyTextButton}
+				</p>
+				<p>
+					<strong>CC:</strong>
+					<span id="connectionViewCc"></span>
+					{#copyTextButton}{/copyTextButton}
+				</p>
+				<p>
+					<strong>BCC:</strong>
+					<span id="connectionViewBcc"></span>
+					{#copyTextButton}{/copyTextButton}
+				</p>
+			</div>
+			<p>
+				<strong>Webhook URL:</strong>
+				<span id="connectionViewWebhook"></span>
+				<a href="index.html#webhooks">Read more about webhooks</a>
+			</p>
 			<p>
 				<strong>Last Error:</strong>
 				<span id="connectionViewModalLastError"></span>
@@ -96,17 +123,34 @@
 			<p>
 				<strong>Last Error Time:</strong>
 				<span id="connectionViewModalLastErrorTime"></span>
+				{#copyTextButton}{/copyTextButton}
 			</p>
 		{/modal}
 		{#connections/addEditConnectionsModal}{/connections/addEditConnectionsModal}
 		<script>
+			function showCopyableText(selector, value) {
+				const field = $(selector);
+				const hasText = Boolean(value?.trim());
+				field.text(hasText ? value : "");
+				field.next(".copyTextButton").toggle(hasText);
+			}
+
 			function viewConnection(button) {
-				$("#connectionViewModalId").text(button.dataset.id);
-				$("#connectionViewModalTitle").text(button.dataset.name || "Connection Details");
-				$("#connectionViewModalDescription").text(button.dataset.description);
-				$("#connectionViewModalType").text(button.dataset.type);
-				$("#connectionViewModalLastError").text(button.dataset.lastError);
-				$("#connectionViewModalLastErrorTime").text(button.dataset.lastErrorTime);
+				const data = button.dataset;
+				$("#connectionViewModalId").text(data.id);
+				$("#connectionViewModalTitle").text(data.name || "Connection Details");
+				$("#connectionViewModalDescription").text(data.description);
+				$("#connectionViewModalType").text(data.type);
+
+				const email = data.type === "EMAIL";
+				$("#connectionViewEmail").prop("hidden", !email);
+				showCopyableText("#connectionViewTo", data.destinations);
+				showCopyableText("#connectionViewCc", data.cc);
+				showCopyableText("#connectionViewBcc", data.bcc);
+				$("#connectionViewWebhook").prop("hidden", email);
+
+				showCopyableText("#connectionViewModalLastError", data.lastError);
+				showCopyableText("#connectionViewModalLastErrorTime", data.lastErrorTime);
 			}
 		</script>
 	{/pageContent}
