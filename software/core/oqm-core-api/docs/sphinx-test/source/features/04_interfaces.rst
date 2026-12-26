@@ -3,14 +3,12 @@ Interfaces
 
 .. admonition:: Definitions
 
-   .. glossary::
-      REST
-         `REST (Representational State Transfer) <https://en.wikipedia.org/wiki/REST>`_ is the most widely used standard
-         for communicating between processes on the open web.
+	.. glossary::
+		REST
+			`REST (Representational State Transfer) <https://en.wikipedia.org/wiki/REST>`_ is the most widely used standard for communicating between processes on the open web.
 
-      Messaging
-         Messaging is another common pattern for asynchronous processing. This enables the
-         `event driven messaging pattern <https://en.wikipedia.org/wiki/Event-driven_messaging>`_
+		Messaging
+			Messaging is another common pattern for asynchronous processing. This enables the `event driven messaging pattern <https://en.wikipedia.org/wiki/Event-driven_messaging>`_
 
 REST
 ----

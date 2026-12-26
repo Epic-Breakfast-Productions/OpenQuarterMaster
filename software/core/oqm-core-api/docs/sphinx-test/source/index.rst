@@ -21,8 +21,29 @@ This project is the server providing the core functionality of Open QuarterMaste
    design_decisions
 
 
-Overview
+Feature Overview
 ==================
+
+This system is designed as a usecase-agnostic system to adapt to any inventory management usecase. It is specifically concerned with keeping track of what is where.
+
+At a high level, these are the features provided by this service:
+
+#. Storage location description and management
+#. Item description and management, with flexible ways to describe items
+#. Image and file attachments
+#. Item categories
+#. Keywords and attributes for custom data points
+#. Identifier (sku, for example) generation
+#. Barcode generation
+#. Multi-user support
+#. History
+#. Transactions for item inventory changes
+#. Flexible and customizable units
+#. Multiple databases
+
+More specific, complete, and technical enumeration of features on the :doc:`features/index` page.
+
+For expanding on this featureset, the larger OQM system leverages `Plugins <https://docs.openquartermaster.com/system.html#plugins>`_.
 
 Indices and tables
 ==================

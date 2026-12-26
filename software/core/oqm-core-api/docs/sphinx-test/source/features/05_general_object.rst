@@ -3,6 +3,12 @@ General Object Requirements
 
 These requirements go over general requirements for all held data objects.
 
+.. admonition:: Definitions
+
+	.. glossary::
+		Relation
+			A `Relationship <https://www.geeksforgeeks.org/dbms/what-is-relationship-in-dbms/>`_ is when one object in the database references another database object. This allows for a more modular and flexible design.
+
 Relations
 --------------
 
