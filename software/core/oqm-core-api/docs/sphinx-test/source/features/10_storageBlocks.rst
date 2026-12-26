@@ -3,8 +3,12 @@ Storage Blocks
 
 Storage blocks are how the system describes where things are stored.
 
+Data
+----
+
+
 Tree Structure
---------------
+..............
 
 Storage blocks are organized in a `Tree Structure <https://en.wikipedia.org/wiki/Tree_structure>`_, where a larger block can encompass smaller ones:
 
@@ -45,20 +49,25 @@ Storage blocks are organized in a `Tree Structure <https://en.wikipedia.org/wiki
 
 		b1r2 --> b1r2sn
 
+This structure is intended to make organization and visualization easier in the system.
+
+Actions
+-------
+
 Add
----
+...
 
 Search
----------
+......
 
 Read Data
----------
+.........
 
 Update
----------
+......
 
 Delete
-------
+......
 
 
 

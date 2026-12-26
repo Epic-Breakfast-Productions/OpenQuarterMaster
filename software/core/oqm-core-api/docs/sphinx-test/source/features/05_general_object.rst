@@ -35,3 +35,9 @@ Messaging
 
 All individual data changes are to be sent out in the form of a message sent via the :ref:`requirement-interfaces-messaging` interface.
 This is not necessarily the whole change, just a notification of the change, along with relevant information.
+
+
+References
+------------
+
+

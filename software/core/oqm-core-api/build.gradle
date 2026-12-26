@@ -95,6 +95,11 @@ compileTestJava {
 	options.encoding = 'UTF-8'
 }
 
+tasks.withType(Test).configureEach {
+	useJUnitPlatform {
+		if (project.hasProperty('tags')) includeTags(project.property('tags').split(','))
+	}
+}
 test {
 	minHeapSize = "128m" // initial heap size
 	maxHeapSize = "2g" // maximum heap size

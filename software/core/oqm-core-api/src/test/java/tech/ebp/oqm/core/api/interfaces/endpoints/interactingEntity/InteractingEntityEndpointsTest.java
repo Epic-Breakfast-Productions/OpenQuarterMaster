@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static tech.ebp.oqm.core.api.testResources.TestRestUtils.setupJwtCall;
 import static tech.ebp.oqm.core.api.testResources.data.TestUserService.TEST_JWT_ATT_KEY;
 
+@Tag("OQMCA-3")
 @Slf4j
 @Tag("integration")
 @QuarkusTest
