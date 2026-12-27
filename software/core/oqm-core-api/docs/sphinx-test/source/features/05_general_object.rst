@@ -37,6 +37,11 @@ History
 
 Generally speaking, all objects are to have an associated history for each individual. This history is intended as additive only, as in immutable as it is created.
 
+Reference Preservation Exception
+................................
+
+Given history records are intended to be immutable once created, it is inevitable that object references from a given history record can break. The need to preserve accurate history outweighs the need for database integrity for these entries. To this end, history events are exempt from calculations determining if an object is referenced before an action breaking this relation is taken.
+
 Messaging
 +++++++++
 

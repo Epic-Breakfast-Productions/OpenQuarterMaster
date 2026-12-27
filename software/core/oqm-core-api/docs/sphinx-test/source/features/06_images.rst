@@ -138,8 +138,8 @@ Delete
 
 Deleting an image.
 
-Delete Behavior
-_______________
+Delete Reference Behavior
+_________________________
 
 Removal of any reference to the image being deleted is a prerequisite to deletion, not performed by deletion. Deletion will fail if references still exist.
 
