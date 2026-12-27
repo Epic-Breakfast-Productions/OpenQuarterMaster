@@ -62,7 +62,13 @@
 								<button type="button" class="btn btn-sm btn-warning" title="Edit" aria-label="Edit">
 									<i class="bi bi-pencil-fill"></i>
 								</button>
-								<button type="button" class="btn btn-sm btn-danger" title="Delete" aria-label="Delete">
+								<button type="button"
+										class="btn btn-sm btn-danger"
+										title="Delete"
+										aria-label="Delete"
+										data-id="{connection.id}"
+										data-name="{connection.name}"
+										onclick="deleteConnection(this)">
 									<i class="bi bi-trash-fill"></i>
 								</button>
 							</td>
@@ -151,6 +157,27 @@
 
 				showCopyableText("#connectionViewModalLastError", data.lastError);
 				showCopyableText("#connectionViewModalLastErrorTime", data.lastErrorTime);
+			}
+
+			function deleteConnection(button) {
+				const connectionId = button.dataset.id;
+				const connectionName = button.dataset.name;
+				if(!confirm("Are you sure you want to delete " + connectionName + "? This cannot be undone.")){
+					return;
+				}
+				console.log("Removing item " + connectionId);
+
+				$.ajax({
+					url: "/api/connections/" + connectionId,
+					type: "DELETE",
+					success: function() {
+						window.location.reload();
+					},
+					error: function() {
+						alert("Failed to delete connection");
+					}
+				});
+
 			}
 		</script>
 	{/pageContent}
