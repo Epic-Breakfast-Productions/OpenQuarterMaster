@@ -1,7 +1,7 @@
 Nonfunctional Features
 ======================
 
-These features talk to features and goals for the app that aren't strictly functional,
+These features talk to features and goals for the app that aren't strictly functional.
 
 Scalability
 -----------

@@ -18,14 +18,15 @@ This means that things like specific data models, implementation details, and si
 	03_entitiesAuthRoles
 	04_interfaces
 	05_general_object
-	06_filesImages
-	07_units
-	08_categories
-	09_idGenerators
-	10_storageBlocks
-	11_inventoryItems
-	12_storedItems
-	13_transactions
+	06_images
+	07_files
+	08_units
+	09_categories
+	10_idGenerators
+	11_storageBlocks
+	12_inventoryItems
+	13_storedItems
+	14_transactions
 
 Referencing these Requirements
 ------------------------------

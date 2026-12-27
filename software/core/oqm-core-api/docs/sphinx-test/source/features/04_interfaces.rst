@@ -20,8 +20,7 @@ REST is the primary route through which the system is interacted with. All funct
 Messaging
 ---------
 
-Messaging is a secondary interface through which the service operates, in order to provide asynchronous functionalities
-to the system as a whole.
+Messaging is a secondary interface through which the service operates, in order to provide asynchronous functionalities to the system as a whole.
 
 Messaging Service
 ^^^^^^^^^^^^^^^^^

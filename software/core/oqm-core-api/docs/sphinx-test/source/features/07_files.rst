@@ -1,8 +1,6 @@
-Files and Images
+Files
 ================
 
-Revisions
----------
 
 Add
 ---
@@ -15,6 +13,9 @@ Read Metadata
 
 Update File
 -----------
+
+Revisions
+---------
 
 Update Metadata
 ---------------
