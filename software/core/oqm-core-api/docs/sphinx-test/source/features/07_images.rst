@@ -3,7 +3,9 @@ Images
 
 Images provide a wealth of extra usability and context for the system.
 
-Images here are considered more "thumbnails" than anything; the intent is for them to be used in a faster, more at-a-glance usecase. You can still upload non-processed image files as a :doc:`07_files`.
+Images here are considered more "thumbnails" than anything; the intent is for them to be used in a faster, more at-a-glance usecase. You can still upload non-processed image files as a :doc:`08_files`.
+
+These are database-specific.
 
 Image Processing
 ----------------

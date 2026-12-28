@@ -18,9 +18,9 @@ This means that things like specific data models, implementation details, and si
 	03_entitiesAuthRoles
 	04_interfaces
 	05_general_object
-	06_images
-	07_files
-	08_units
+	06_units
+	07_images
+	08_files
 	09_categories
 	10_idGenerators
 	11_storageBlocks

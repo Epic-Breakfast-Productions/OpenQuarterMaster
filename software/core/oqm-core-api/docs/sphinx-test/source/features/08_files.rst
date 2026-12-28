@@ -3,7 +3,9 @@ Files
 
 Files provide an easy way to attach extra data to your inventory.
 
-Unlike :doc:`06_images`, files are stored and presented as they are uploaded, with no extra processing.
+Unlike :doc:`07_images`, files are stored and presented as they are uploaded, with no extra processing.
+
+These are database-specific.
 
 Data
 ----

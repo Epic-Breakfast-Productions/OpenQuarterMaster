@@ -3,6 +3,8 @@ Item Categories
 
 Item categories are a way to categorize the different items in your inventory.
 
+These are database-specific.
+
 Data
 ----
 
@@ -15,70 +17,111 @@ Categories are organized in a `Tree Structure <https://en.wikipedia.org/wiki/Tre
 
 	flowchart TD
 
-		addr[42 Wallaby Way]
-		b1[Building 1]
-		b2[Building 2]
-		bn[...]
+		media[Media]
+		tools[Tools]
 
-		b1r1[Room 1]
-		b1r2[Room 2]
-		b1rn[...]
+		albums[Albums]
+		movies[Movies]
+		woodworking[Wood Working]
+		mechanical[Mechanical]
 
-		b2rn[...]
 
-		b1r1s1[Shelf 1]
-		b1r1s2[Shelf 2]
-		b1r1sn[...]
-
-		b1r2sn[...]
-
-		addr --> b1
-		addr --> b2
-		addr --> bn
-
-		b1 --> b1r1
-		b1 --> b1r2
-		b1 --> b1rn
-
-		b2 --> b2rn
-
-		b1r1 --> b1r1s1
-		b1r1 --> b1r1s2
-		b1r1 --> b1r1sn
-
-		b1r2 --> b1r2sn
+		media --> albums
+		media --> movies
+		tools --> woodworking
+		tools --> mechanical
 
 This structure is intended to make organization and visualization easier in the system.
 
 Coloring
 ........
 
+Categories are to optionally be given a custom color to help differentiate between other categories.
+
 Name
 ....
+
+The name of the category
 
 Description
 ...........
 
-Image
-.....
+A quick description of the category
+
+Images
+......
+
+Images that represent the category
 
 Actions
 -------
 
+These are actions you can do with categories.
+
 Add
 ...
+
+Users can add categories.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryEdit``
 
 Search
 ......
 
+Users can search for categories.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryView``
+
 Read Data
 ..........
+
+Users can get category information.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryView``
 
 Update
 ......
 
+Users can update categories.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryEdit``
+
 Delete
 ......
+
+Users can delete categories.
+
+Delete Reference Behavior
+_________________________
+
+Removal of any reference to the category being deleted is a prerequisite to deletion, not performed by deletion. Deletion will fail if references still exist.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryEdit``
 
 
 

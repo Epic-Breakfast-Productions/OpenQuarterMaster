@@ -5,6 +5,8 @@ There are many ways to count and measure physical stuffs.
 
 The system strives to support as many useful units as possible.
 
+All units, provided or custom, are system-wide, and are available to all databases.
+
 Provided Units
 --------------
 
