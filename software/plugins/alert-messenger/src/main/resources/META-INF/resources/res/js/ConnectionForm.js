@@ -3,6 +3,8 @@ $(function () {
 	const type = form.elements.type;
 	const $save = $('button[form="addEditConnectionForm"]');
 	const $error = $("#connectionFormError");
+	const $title = $("#addEditConnectionModalTitle");
+	const $icon = $("#addEditConnectionModalIcon");
 	const webhookDocs = {
 		DISCORD: "https://docs.discord.com/developers/resources/webhook",
 		SLACK: "https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/"
@@ -33,16 +35,62 @@ $(function () {
 	}
 
 	let saving = false;
-	$("#addEditConnectionModal").on("show.bs.modal", () => {
+	let connectionId = null;
+	let loadRequest = null;
+	$("#addEditConnectionModal").on("show.bs.modal", async event => {
 		form.reset();
+		connectionId = event.relatedTarget?.dataset.id ?? null;
+		$("#webhookEditHelp").prop("hidden", !connectionId);
+		$title.text(connectionId ? "Edit Connection" : "Add Connection");
+		$icon.attr("class", connectionId ? "bi bi-pencil-fill" : "bi bi-plus-circle");
 		updateFields();
+
+		if (connectionId) {
+			$save.prop("disabled", true);
+			$(form.elements).prop("disabled", true);
+			const request = $.ajax({
+				url: form.action + "/" + connectionId,
+				method: "GET",
+				dataType: "json",
+				timeout: 20000
+			});
+			loadRequest = request;
+			let connection;
+			try {
+				connection = await request;
+			} catch {
+				if (loadRequest !== request) return;
+				$error.text("Could not load the connection. Close and try again.").prop("hidden", false);
+				return;
+			}
+			if (loadRequest !== request) return;
+			loadRequest = null;
+			$(form.elements).prop("disabled", false);
+			const name = connection.name?.trim() || "";
+			if (name) $title.text("Edit " + name);
+			form.elements.name.value = name;
+			form.elements.description.value = connection.description ?? "";
+			form.elements.type.value = connection.type;
+
+			if (connection.type === "EMAIL") {
+				form.elements.destinations.value = (connection.destinations ?? []).join(", ");
+				form.elements.cc.value = (connection.cc ?? []).join(", ");
+				form.elements.bcc.value = (connection.bcc ?? []).join(", ");
+			}
+			updateFields();
+		}
 	}).on("hide.bs.modal", event => {
 		if (saving) event.preventDefault();
+		if (loadRequest) {
+			loadRequest.abort();
+			loadRequest = null;
+			$(form.elements).prop("disabled", false);
+		}
 	});
 
 	$(form).on("submit", async function (event) {
 		event.preventDefault();
-		if (saving) return;
+		if (saving || loadRequest) return;
 
 		const data = Object.fromEntries(new FormData(form));
 		data.name = data.name.trim();
@@ -62,10 +110,15 @@ $(function () {
 		$save.prop("disabled", true).text("Saving…");
 		$error.prop("hidden", true);
 		try {
-			const created = await $.ajax({
-				url: form.action, method: "POST", contentType: "application/json", timeout: 20000, dataType: "json", data: JSON.stringify(data)
+			const saved = await $.ajax({
+				url: connectionId ? form.action + "/" + connectionId : form.action,
+				method: connectionId ? "PUT" : "POST",
+				contentType: "application/json",
+				timeout: 20000,
+				dataType: "json",
+				data: JSON.stringify(data)
 			});
-			if (!created.id) throw new Error("Missing connection ID");
+			if (!saved.id) throw new Error("Missing connection ID");
 			form.reset();
 			window.location.reload();
 		} catch (error) {

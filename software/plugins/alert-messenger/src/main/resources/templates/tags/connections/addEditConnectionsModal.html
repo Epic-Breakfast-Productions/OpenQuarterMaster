@@ -1,6 +1,6 @@
 {#modal id = 'addEditConnection' title = 'Add Connection' size = 'lg'}
 	{#titleIcon}
-		<i class="bi bi-plus-circle"></i>
+		<i id="addEditConnectionModalIcon" class="bi bi-plus-circle" aria-hidden="true"></i>
 	{/titleIcon}
 
 	{#footerButtons}
@@ -72,9 +72,13 @@
 				<label for="connectionWebhook" class="col-sm-4 col-lg-3 col-form-label">Webhook URL:</label>
 				<div class="col-sm-8 col-lg-9">
 					<input type="url" required class="form-control" id="connectionWebhook"
-						   name="webhookUrl" autocomplete="off" aria-describedby="webhookHelp">
-					<div class="form-text">
+						   name="webhookUrl" autocomplete="off" aria-describedby="webhookHints">
+					<div class="form-text" id="webhookHints">
 						<a id="webhookHelp" target="_blank" rel="noopener noreferrer"></a>
+						<div id="webhookEditHelp" hidden>
+							The saved URL is hidden.
+							<a href="index.html#webhooks" target="_blank" rel="noopener noreferrer">Read more about webhooks</a>
+						</div>
 					</div>
 				</div>
 			</div>

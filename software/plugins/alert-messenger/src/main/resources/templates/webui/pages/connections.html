@@ -11,7 +11,7 @@
 						class="btn btn-success"
 						data-bs-toggle="modal"
 						data-bs-target="#addEditConnectionModal">
-					<i class="bi bi-plus-circle"></i>Add Connection
+					<i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add Connection
 				</button>
 			</div>
 		</div>
@@ -59,7 +59,13 @@
 									<i class="bi bi-eye"></i>
 								</button>
 
-								<button type="button" class="btn btn-sm btn-warning" title="Edit" aria-label="Edit">
+								<button type="button"
+										class="btn btn-sm btn-warning"
+										title="Edit"
+										aria-label="Edit"
+										data-bs-toggle="modal"
+										data-bs-target="#addEditConnectionModal"
+										data-id="{connection.id}">
 									<i class="bi bi-pencil-fill"></i>
 								</button>
 								<button type="button"
@@ -84,7 +90,7 @@
 		</div>
 		{#modal id = 'connectionView' title = 'Connection Details'}
 			{#titleIcon}
-				<i class="bi bi-chat-left-text"></i>
+				<i class="bi bi-chat-left-text" aria-hidden="true"></i>
 			{/titleIcon}
 			<p>
 				<strong>Id:</strong>
@@ -116,9 +122,8 @@
 					{#copyTextButton}{/copyTextButton}
 				</p>
 			</div>
-			<p>
+			<p id="connectionViewWebhook" hidden>
 				<strong>Webhook URL:</strong>
-				<span id="connectionViewWebhook"></span>
 				<a href="index.html#webhooks">Read more about webhooks</a>
 			</p>
 			<p>
@@ -131,6 +136,12 @@
 				<span id="connectionViewModalLastErrorTime"></span>
 				{#copyTextButton}{/copyTextButton}
 			</p>
+			{#footerButtons}
+				<button type="button" class="btn btn-warning" id="connectionViewEdit"
+						data-bs-toggle="modal" data-bs-target="#addEditConnectionModal">
+					<i class="bi bi-pencil-fill me-1" aria-hidden="true"></i>Edit
+				</button>
+			{/footerButtons}
 		{/modal}
 		{#connections/addEditConnectionsModal}{/connections/addEditConnectionsModal}
 		<script>
@@ -143,8 +154,9 @@
 
 			function viewConnection(button) {
 				const data = button.dataset;
+				$("#connectionViewEdit").attr("data-id", data.id);
 				$("#connectionViewModalId").text(data.id);
-				$("#connectionViewModalTitle").text(data.name || "Connection Details");
+				$("#connectionViewModalTitle").text(data.name?.trim() || "Connection Details");
 				$("#connectionViewModalDescription").text(data.description);
 				$("#connectionViewModalType").text(data.type);
 
@@ -161,14 +173,14 @@
 
 			function deleteConnection(button) {
 				const connectionId = button.dataset.id;
-				const connectionName = button.dataset.name;
+				const connectionName = button.dataset.name?.trim() || "this connection";
 				if(!confirm("Are you sure you want to delete " + connectionName + "? This cannot be undone.")){
 					return;
 				}
 				console.log("Removing item " + connectionId);
 
 				$.ajax({
-					url: "/api/connections/" + connectionId,
+					url: "/api/connection-details/" + connectionId,
 					type: "DELETE",
 					success: function() {
 						window.location.reload();
