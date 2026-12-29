@@ -4,10 +4,10 @@
 	{/titleIcon}
 
 	{#footerButtons}
-		<button type="submit" class="btn btn-success" form="editConnectionForm">Save</button>
+		<button type="submit" class="btn btn-success" form="editConnectionForm" disabled>Save</button>
 	{/footerButtons}
 
-	<form id="editConnectionForm" method="post" action="api/connection-details">
+	<form id="editConnectionForm" action="api/connection-details">
 		<div class="row mb-3">
 			<label for="edit-connection-name" class="col-sm-4 col-lg-3 col-form-label">
 				Name:

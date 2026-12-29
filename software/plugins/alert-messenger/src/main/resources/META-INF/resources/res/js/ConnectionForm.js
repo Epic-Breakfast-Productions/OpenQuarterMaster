@@ -75,6 +75,7 @@ $(function () {
 		editForm.elements.cc.value = connection.cc ?? "";
 		editForm.elements.bcc.value = connection.bcc ?? "";
 		$editError.prop("hidden", true);
+		$('button[form="editConnectionForm"]').prop("disabled", false);
 	});
 
 	$(editForm).on("submit", event => {
@@ -119,7 +120,6 @@ $(function () {
 				data: JSON.stringify(data)
 			});
 			if (!saved.id) throw new Error("Missing connection ID");
-			form.reset();
 			window.location.reload();
 		} catch (error) {
 			const message = [401, 403].includes(error.status) || error.status === 200

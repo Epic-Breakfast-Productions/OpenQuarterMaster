@@ -72,8 +72,6 @@
 										class="btn btn-sm btn-danger"
 										title="Delete"
 										aria-label="Delete"
-										data-id="{connection.id}"
-										data-name="{connection.name}"
 										onclick="deleteConnection(this)">
 									<i class="bi bi-trash-fill"></i>
 								</button>
@@ -145,6 +143,8 @@
 		{/modal}
 		{#connections/addConnectionModal /}
 		{#connections/editConnectionModal /}
+		<script defer src="webjars/jquery/4.1.0/jquery.min.js"></script>
+		<script defer src="res/js/TextCopyUtils.js"></script>
 		<script defer src="res/js/ConnectionForm.js"></script>
 		<script>
 			function showCopyableText(selector, value) {
@@ -174,16 +174,15 @@
 			}
 
 			function deleteConnection(button) {
-				const connectionId = button.dataset.id;
-				const connectionName = button.dataset.name?.trim() || "this connection";
-				if(!confirm("Are you sure you want to delete " + connectionName + "? This cannot be undone.")){
+				const connection = button.closest("tr").dataset;
+				const connectionName = connection.name.trim() || "this connection";
+				if (!confirm("Are you sure you want to delete " + connectionName + "? This cannot be undone.")) {
 					return;
 				}
-				console.log("Removing item " + connectionId);
 
 				$.ajax({
-					url: "/api/connection-details/" + connectionId,
-					type: "DELETE",
+					url: "api/connection-details/" + connection.id,
+					method: "DELETE",
 					success: function() {
 						window.location.reload();
 					},
@@ -191,7 +190,6 @@
 						alert("Failed to delete connection");
 					}
 				});
-
 			}
 		</script>
 	{/pageContent}
