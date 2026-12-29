@@ -6,7 +6,6 @@ Storage blocks are how the system describes where things are stored.
 Data
 ----
 
-
 Tree Structure
 ..............
 
@@ -57,17 +56,64 @@ Actions
 Add
 ...
 
+Storage blocks can be added.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryEdit``
+
 Search
 ......
+
+Storage blocks can be searched for.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryView``
 
 Read Data
 .........
 
+Storage block info can be retrieved.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryView``
+
 Update
 ......
+
+Storage blocks can be updated.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryEdit``
 
 Delete
 ......
 
+Storage blocks can be deleted
 
+Delete Reference Behavior
+_________________________
 
+Removal of any reference to the block being deleted is a prerequisite to deletion, not performed by deletion. Deletion will fail if references still exist.
+
+Required Roles
+______________
+
+This requires one of the following roles to do:
+
+* ``inventoryEdit``
