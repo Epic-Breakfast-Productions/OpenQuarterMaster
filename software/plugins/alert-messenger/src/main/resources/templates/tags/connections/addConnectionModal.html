@@ -1,13 +1,13 @@
-{#modal id = 'addEditConnection' title = 'Add Connection' size = 'lg'}
+{#modal id = 'addConnection' title = 'Add Connection' size = 'lg'}
 	{#titleIcon}
-		<i id="addEditConnectionModalIcon" class="bi bi-plus-circle" aria-hidden="true"></i>
+		<i class="bi bi-plus-circle" aria-hidden="true"></i>
 	{/titleIcon}
 
 	{#footerButtons}
-		<button type="submit" class="btn btn-success" form="addEditConnectionForm">Save</button>
+		<button type="submit" class="btn btn-success" form="addConnectionForm">Save</button>
 	{/footerButtons}
 
-	<form id="addEditConnectionForm" method="post" action="api/connection-details">
+	<form id="addConnectionForm" method="post" action="api/connection-details">
 		<div class="row mb-3">
 			<label for="connectionType" class="col-sm-4 col-lg-3 col-form-label">
 				Connection Type:
@@ -22,21 +22,21 @@
 		</div>
 
 		<div class="row mb-3">
-			<label for="addEditConnectionNameInput" class="col-sm-4 col-lg-3 col-form-label">
+			<label for="addConnectionNameInput" class="col-sm-4 col-lg-3 col-form-label">
 				Name:
 			</label>
 			<div class="col-sm-8 col-lg-9">
-				<input type="text" class="form-control" id="addEditConnectionNameInput"
+				<input type="text" class="form-control" id="addConnectionNameInput"
 					   name="name" placeholder="Name" pattern=".*\S.*">
 			</div>
 		</div>
 
 		<div class="row mb-3">
-			<label for="addEditConnectionDescriptionInput" class="col-sm-4 col-lg-3 col-form-label">
+			<label for="addConnectionDescriptionInput" class="col-sm-4 col-lg-3 col-form-label">
 				<i class="bi bi-body-text me-1"></i>Description:
 			</label>
 			<div class="col-sm-8 col-lg-9">
-				<textarea class="form-control" id="addEditConnectionDescriptionInput"
+				<textarea class="form-control" id="addConnectionDescriptionInput"
 						  name="description" placeholder="Description" rows="3"></textarea>
 			</div>
 		</div>
@@ -75,15 +75,10 @@
 						   name="webhookUrl" autocomplete="off" aria-describedby="webhookHints">
 					<div class="form-text" id="webhookHints">
 						<a id="webhookHelp" target="_blank" rel="noopener noreferrer"></a>
-						<div id="webhookEditHelp" hidden>
-							The saved URL is hidden.
-							<a href="index.html#webhooks" target="_blank" rel="noopener noreferrer">Read more about webhooks</a>
-						</div>
 					</div>
 				</div>
 			</div>
 		</fieldset>
-		<div id="connectionFormError" class="alert alert-danger" role="alert" hidden></div>
+		<div id="addConnectionError" class="alert alert-danger" role="alert" hidden></div>
 	</form>
 {/modal}
-<script defer src="res/js/ConnectionForm.js"></script>

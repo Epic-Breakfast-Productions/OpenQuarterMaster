@@ -8,8 +8,8 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
-import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -21,6 +21,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import tech.ebp.oqm.lib.core.api.quarkus.runtime.restClient.OqmCoreApiClientService;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.UpdateConnectionRequest;
 import tech.ebp.oqm.plugin.alertMessenger.service.ConnectionDetailsService;
 
 import java.util.List;
@@ -68,10 +69,10 @@ public class ConnectionDetailsInterface {
         return service.create(details, currentUserId(headers));
     }
 
-    @PUT
+    @PATCH
     @Path("/{id}")
-    public ConnectionDetails update(@PathParam("id") String id, @Valid ConnectionDetails details, @Context HttpHeaders headers) {
-        return service.update(id, details, currentUserId(headers));
+    public ConnectionDetails update(@PathParam("id") String id, @Valid UpdateConnectionRequest request, @Context HttpHeaders headers) {
+        return service.update(id, request, currentUserId(headers));
     }
 
     @DELETE

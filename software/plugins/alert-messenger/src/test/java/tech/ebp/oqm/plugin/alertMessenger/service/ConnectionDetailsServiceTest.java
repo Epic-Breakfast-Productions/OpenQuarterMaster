@@ -1,5 +1,6 @@
 package tech.ebp.oqm.plugin.alertMessenger.service;
 
+import jakarta.ws.rs.BadRequestException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -9,6 +10,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.DiscordConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.EmailConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.UpdateConnectionRequest;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.SlackConnection;
 import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.WebhookConnection;
@@ -21,8 +24,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -55,6 +61,34 @@ public class ConnectionDetailsServiceTest {
 			case SLACK -> new SlackConnection(url);
 			default -> throw new IllegalArgumentException("Not a supported webhook type: " + type);
 		};
+	}
+
+	@Test
+	void patchEmailRecipientsIndependently() {
+		EmailConnection email = new EmailConnection(Set.of("old@example.org"));
+		email.setUserId("owner");
+		email.setCc(Set.of("copy@example.org"));
+		email.setBcc(Set.of("hidden@example.org"));
+		when(repository.findByObjectId("id")).thenReturn(Optional.of(email));
+
+		connectionDetailsService.update("id", new UpdateConnectionRequest(
+			null, null, Set.of("new@example.org"), Set.of(), null), "owner");
+
+		assertEquals(Set.of("new@example.org"), email.getDestinations());
+		assertEquals(Set.of(), email.getCc());
+		assertEquals(Set.of("hidden@example.org"), email.getBcc());
+		verify(repository).update(email);
+	}
+
+	@Test
+	void rejectRecipientsForWebhook() {
+		DiscordConnection discord = new DiscordConnection("stored");
+		discord.setUserId("owner");
+		when(repository.findByObjectId("id")).thenReturn(Optional.of(discord));
+
+		UpdateConnectionRequest request = new UpdateConnectionRequest(null, null, null, null, Set.of());
+		assertThrows(BadRequestException.class, () -> connectionDetailsService.update("id", request, "owner"));
+		verify(repository, never()).update(discord);
 	}
 
 	@ParameterizedTest

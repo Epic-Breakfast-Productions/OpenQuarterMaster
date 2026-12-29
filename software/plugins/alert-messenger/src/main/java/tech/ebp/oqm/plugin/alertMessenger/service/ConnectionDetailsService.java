@@ -2,10 +2,13 @@ package tech.ebp.oqm.plugin.alertMessenger.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.ConnectionDetails;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.EmailConnection;
+import tech.ebp.oqm.plugin.alertMessenger.model.connections.UpdateConnectionRequest;
 import tech.ebp.oqm.plugin.alertMessenger.service.encryption.EncryptionService;
 import tech.ebp.oqm.plugin.alertMessenger.model.connections.WebhookConnection;
 import tech.ebp.oqm.plugin.alertMessenger.service.repository.ConnectionDetailsRepository;
@@ -52,12 +55,30 @@ public class ConnectionDetailsService {
         return details;
     }
 
-    public ConnectionDetails update(String id, ConnectionDetails details, String userId) {
+    public ConnectionDetails update(String id, UpdateConnectionRequest request, String userId) {
         ConnectionDetails existing = get(id, userId);
-        details.id = existing.id;
-        details.setUserId(existing.getUserId());
-        repository.update(details);
-        return details;
+        if (existing instanceof EmailConnection email) {
+            if (request.destinations() != null) {
+                email.setDestinations(request.destinations());
+            }
+            if (request.cc() != null) {
+                email.setCc(request.cc());
+            }
+            if (request.bcc() != null) {
+                email.setBcc(request.bcc());
+            }
+        } else if (request.destinations() != null || request.cc() != null || request.bcc() != null) {
+            throw new BadRequestException("Recipients can only be updated for email connections");
+        }
+
+        if (request.name() != null) {
+            existing.setName(request.name());
+        }
+        if (request.description() != null) {
+            existing.setDescription(request.description());
+        }
+        repository.update(existing);
+        return existing;
     }
 
     public void delete(String id, String userId) {

@@ -1,0 +1,65 @@
+{#modal id = 'editConnection' title = 'Edit Connection' size = 'lg'}
+	{#titleIcon}
+		<i class="bi bi-pencil-fill" aria-hidden="true"></i>
+	{/titleIcon}
+
+	{#footerButtons}
+		<button type="submit" class="btn btn-success" form="editConnectionForm">Save</button>
+	{/footerButtons}
+
+	<form id="editConnectionForm" method="post" action="api/connection-details">
+		<div class="row mb-3">
+			<label for="edit-connection-name" class="col-sm-4 col-lg-3 col-form-label">
+				Name:
+			</label>
+			<div class="col-sm-8 col-lg-9">
+				<input type="text" class="form-control" id="edit-connection-name"
+					   name="name" placeholder="Name" pattern=".*\S.*">
+			</div>
+		</div>
+
+		<div class="row mb-3">
+			<label for="editConnectionDescriptionInput" class="col-sm-4 col-lg-3 col-form-label">
+				<i class="bi bi-body-text me-1"></i>Description:
+			</label>
+			<div class="col-sm-8 col-lg-9">
+				<textarea class="form-control" id="editConnectionDescriptionInput"
+						  name="description" placeholder="Description" rows="3"></textarea>
+			</div>
+		</div>
+
+		<fieldset id="editEmailFields" hidden disabled>
+			<legend class="fs-5">Email recipients</legend>
+			<p class="form-text" id="editRecipientHelp">Separate multiple addresses with commas.</p>
+			<div class="row mb-3">
+				<label for="edit-connection-destinations" class="col-sm-4 col-lg-3 col-form-label">To:</label>
+				<div class="col-sm-8 col-lg-9">
+					<input type="email" multiple required class="form-control" id="edit-connection-destinations"
+						   name="destinations" aria-describedby="editRecipientHelp">
+				</div>
+			</div>
+			<div class="row mb-3">
+				<label for="edit-connection-cc" class="col-sm-4 col-lg-3 col-form-label">CC:</label>
+				<div class="col-sm-8 col-lg-9">
+					<input type="email" multiple class="form-control" id="edit-connection-cc"
+						   name="cc" aria-describedby="editRecipientHelp">
+				</div>
+			</div>
+			<div class="row mb-3">
+				<label for="edit-connection-bcc" class="col-sm-4 col-lg-3 col-form-label">BCC:</label>
+				<div class="col-sm-8 col-lg-9">
+					<input type="email" multiple class="form-control" id="edit-connection-bcc"
+						   name="bcc" aria-describedby="editRecipientHelp">
+				</div>
+			</div>
+		</fieldset>
+
+		<div class="row mb-3" id="webhookEditHelp" hidden>
+			<div class="col-sm-4 col-lg-3">Webhook URL:</div>
+			<div class="col-sm-8 col-lg-9">
+				<a href="index.html#webhook-update" target="_blank" rel="noopener noreferrer">Why can't I change the webhook URL?</a>
+			</div>
+		</div>
+		<div id="editConnectionError" class="alert alert-danger" role="alert" hidden></div>
+	</form>
+{/modal}

@@ -50,9 +50,9 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 		as(owner)
 			.contentType(ContentType.JSON)
 			.pathParam("id", id)
-			.body(setConnectionType(type, "Updated alerts"))
+			.body(Map.of("name", "Updated alerts"))
 		.when()
-			.put("/{id}")
+			.patch("/{id}")
 		.then()
 			.statusCode(200)
 			.body("id", equalTo(id))
@@ -91,9 +91,9 @@ class ConnectionDetailsInterfaceTest extends RunningServerTest {
 		asOtherUser()
 			.contentType(ContentType.JSON)
 			.pathParam("id", id)
-			.body(setConnectionType(type, "Changed by another user"))
+			.body(Map.of("name", "Changed by another user"))
 		.when()
-			.put("/{id}")
+			.patch("/{id}")
 		.then()
 			.statusCode(404);
 
