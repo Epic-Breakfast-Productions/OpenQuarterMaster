@@ -19,6 +19,11 @@ on:
             - ".github/workflows/deployment-snh-stationCaptain.yml"
     workflow_call:
         # Allows you to run this workflow manually from the Actions tab
+
+concurrency:
+    group: deployment-snh-stationCaptain-${{ github.ref }}
+    cancel-in-progress: true
+
 defaults:
     run:
         working-directory: "deployment/Single Host/Station-Captain/"
