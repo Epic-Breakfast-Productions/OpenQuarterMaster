@@ -14,7 +14,10 @@ author = 'Greg Stewart, EBP'
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
-extensions = []
+extensions = [
+	'sphinxcontrib.mermaid', # https://github.com/mgaitan/sphinxcontrib-mermaid
+	"sphinx_design" # https://sphinx-design.readthedocs.io/en/latest/get_started.html
+]
 
 templates_path = ['_templates']
 exclude_patterns = []
@@ -53,3 +56,5 @@ html_sidebars = {
 		'searchbox.html',
 	]
 }
+
+mermaid_dark_theme="forest"

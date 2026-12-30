@@ -74,6 +74,7 @@ quarkus:
         title: ${quarkus.smallrye-openapi.info-title} v${service.apiVersion}
         theme: flattop
         footer: With ❤️, EBP
+        show-extensions: true
         urls:
             "Single Node Host Deployed": /core/api/q/openapi/
             dev: /q/openapi/

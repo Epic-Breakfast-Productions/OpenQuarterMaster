@@ -3,16 +3,15 @@ Entities, Auth, and Roles
 
 .. admonition:: Definitions
 
-   .. glossary::
-      Auth
-         The process of authenticating users and verifying credentials and permissions.
+	.. glossary::
+		Auth
+			The process of authenticating users and verifying credentials and permissions.
 
-      Interacting Entity
-         Any entity (user, service, plugin, etc) that is interacting with the system.
+		Interacting Entity
+			Any entity (user, service, plugin, etc) that is interacting with the system.
 
-      JWT
-         A `Json Web Token (JWT) <https://www.jwt.io/introduction>`_ is a method for conveying information securely between entities, often
-         used to convey authorization after authentication with an external provider.
+		JWT
+			A `Json Web Token (JWT) <https://www.jwt.io/introduction>`_ is a method for conveying information securely between entities, often used to convey authorization after authentication with an external provider.
 
 JWT Based Auth
 --------------
@@ -26,10 +25,16 @@ JWT provider.
 Roles
 -----
 
-The service uses roles in order to gatekeep if a particular interacting entity is allowed to access a given
-resource.
+The service uses roles in order to gatekeep if a particular interacting entity is allowed to access a given resource.
 
-.. TODO list roles
+Role listing:
+
+#. ``user`` - Role for a human user. Used to determine that an entity is a user.
+#. ``extService`` - Role for non-human entities.
+#. ``inventoryAdmin`` - Role to enable inventory administrative tasks
+#. ``inventoryView`` - Role to enable general inventory viewing
+#. ``inventoryEdit`` - Role to enable general inventory editing
+#. ``itemCheckout`` - Role to allow checking out and back in items
 
 Keep track of entities interacting with the system
 --------------------------------------------------
@@ -46,7 +51,7 @@ The following data is to be gathered by the system:
 - ID from auth provider
 - Roles assigned
 - The auth provider used to interact
-- Type (User, or Service)
+- Type (User, or Service, based on ``user`` or ``extService`` role)
 - OQM ID (generated on registration)
 
 Registration
@@ -57,8 +62,7 @@ The first time an interacting entity interacts with the system, it is registered
 Updates
 ^^^^^^^
 
-When an entity interacts in subsequent requests, the information in the given JWT is checked against
-the current values stored in the database. If information differs, it is updated.
+When an entity interacts in subsequent requests, the information in the given JWT is checked against the current values stored in the database. If information differs, it is updated.
 
 Allow entities to retrieve their own information
 ------------------------------------------------
@@ -68,8 +72,7 @@ Entities are allowed to retrieve their own data held on them.
 Allow information to be retrieved on other entities
 ---------------------------------------------------
 
-Generally speaking, an instance of OQM is not considered public. The intent is for an instance to be used within an organization or group who would
-already be cognizant of one another. Additionally, for transparency, one would want to know who is doing what to their inventory.
+Generally speaking, an instance of OQM is not considered public. The intent is for an instance to be used within an organization or group who would already be cognizant of one another. Additionally, for transparency, one would want to know who is doing what to their inventory.
 
 Search Interacting Entities
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
