@@ -1,0 +1,196 @@
+{#include webui/pages/mainTemplate page = 'connections' title = 'Connections'}
+	{#pageContent}
+		<header>
+			<h1><i class="bi bi-chat-left-text"></i> {title}</h1>
+			<hr>
+		</header>
+
+		<div class="row mb-2">
+			<div class="col d-grid">
+				<button type="button"
+						class="btn btn-success"
+						data-bs-toggle="modal"
+						data-bs-target="#addConnectionModal">
+					<i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add Connection
+				</button>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col table-responsive">
+				<table class="table table-bordered table-striped table-hover table-sm align-middle">
+					<thead>
+					<tr>
+						<th scope="col">Name</th>
+						<th scope="col">Description</th>
+						<th scope="col">Type</th>
+						<th scope="col">Last error</th>
+						<th scope="col">Last error time</th>
+						<th scope="col" style="width: 125px">Actions</th>
+					</tr>
+					</thead>
+
+					<tbody>
+					{#for connection in connectionDetails}
+						<tr id="connection-{connection.id}"
+							data-id="{connection.id}"
+							data-name="{connection.name}"
+							data-description="{connection.description}"
+							data-type="{connection.type}"
+							{#if connection.type.name() is 'EMAIL'}
+							data-destinations="{#if connection.destinations}{#for address in connection.destinations}{address}{#if address_hasNext}, {/if}{/for}{/if}"
+							data-cc="{#if connection.cc}{#for address in connection.cc}{address}{#if address_hasNext}, {/if}{/for}{/if}"
+							data-bcc="{#if connection.bcc}{#for address in connection.bcc}{address}{#if address_hasNext}, {/if}{/for}{/if}"
+							{/if}
+							data-last-error="{connection.lastError}"
+							data-last-error-time="{connection.lastErrorTime}">
+							<td>{connection.name}</td>
+							<td>{connection.description}</td>
+							<td>{connection.type}</td>
+							<td>{connection.lastError}</td>
+							<td>{connection.lastErrorTime}</td>
+							<td class="text-nowrap">
+								<button type="button"
+										class="btn btn-sm btn-info"
+										title="View"
+										aria-label="View"
+										data-bs-toggle="modal"
+										data-bs-target="#connectionViewModal"
+										onclick="viewConnection(this)">
+									<i class="bi bi-eye"></i>
+								</button>
+
+								<button type="button"
+										class="btn btn-sm btn-warning"
+										title="Edit"
+										aria-label="Edit"
+										data-bs-toggle="modal"
+										data-bs-target="#editConnectionModal"
+										data-id="{connection.id}">
+									<i class="bi bi-pencil-fill"></i>
+								</button>
+								<button type="button"
+										class="btn btn-sm btn-danger"
+										title="Delete"
+										aria-label="Delete"
+										onclick="deleteConnection(this)">
+									<i class="bi bi-trash-fill"></i>
+								</button>
+							</td>
+						</tr>
+					{#else}
+						<tr>
+							<td colspan="6" class="text-center">No connections found.</td>
+						</tr>
+					{/for}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		{#modal id = 'connectionView' title = 'Connection Details'}
+			{#titleIcon}
+				<i class="bi bi-chat-left-text" aria-hidden="true"></i>
+			{/titleIcon}
+			<p>
+				<strong>Id:</strong>
+				<span id="connectionViewModalId"></span>
+				{#copyTextButton}{/copyTextButton}
+			</p>
+			<p>
+				<strong>Description:</strong>
+				<span id="connectionViewModalDescription"></span>
+			</p>
+			<p>
+				<strong>Type:</strong>
+				<span id="connectionViewModalType"></span>
+			</p>
+			<div id="connectionViewEmail" class="text-break" hidden>
+				<p>
+					<strong>To:</strong>
+					<span id="connectionViewTo"></span>
+					{#copyTextButton}{/copyTextButton}
+				</p>
+				<p>
+					<strong>CC:</strong>
+					<span id="connectionViewCc"></span>
+					{#copyTextButton}{/copyTextButton}
+				</p>
+				<p>
+					<strong>BCC:</strong>
+					<span id="connectionViewBcc"></span>
+					{#copyTextButton}{/copyTextButton}
+				</p>
+			</div>
+			<p id="connectionViewWebhook" hidden>
+				<strong>Webhook URL:</strong>
+				<a href="index.html#webhooks">Read more about webhooks</a>
+			</p>
+			<p>
+				<strong>Last Error:</strong>
+				<span id="connectionViewModalLastError"></span>
+				{#copyTextButton}{/copyTextButton}
+			</p>
+			<p>
+				<strong>Last Error Time:</strong>
+				<span id="connectionViewModalLastErrorTime"></span>
+				{#copyTextButton}{/copyTextButton}
+			</p>
+			{#footerButtons}
+				<button type="button" class="btn btn-warning" id="connectionViewEdit"
+						data-bs-toggle="modal" data-bs-target="#editConnectionModal">
+					<i class="bi bi-pencil-fill me-1" aria-hidden="true"></i>Edit
+				</button>
+			{/footerButtons}
+		{/modal}
+		{#connections/addConnectionModal /}
+		{#connections/editConnectionModal /}
+		<script defer src="webjars/jquery/4.1.0/jquery.min.js"></script>
+		<script defer src="res/js/TextCopyUtils.js"></script>
+		<script defer src="res/js/ConnectionForm.js"></script>
+		<script>
+			function showCopyableText(selector, value) {
+				const field = $(selector);
+				const hasText = Boolean(value?.trim());
+				field.text(hasText ? value : "");
+				field.next(".copyTextButton").toggle(hasText);
+			}
+
+			function viewConnection(button) {
+				const data = button.closest("tr").dataset;
+				$("#connectionViewEdit").attr("data-id", data.id);
+				$("#connectionViewModalId").text(data.id);
+				$("#connectionViewModalTitle").text(data.name?.trim() || "Connection Details");
+				$("#connectionViewModalDescription").text(data.description);
+				$("#connectionViewModalType").text(data.type);
+
+				const email = data.type === "EMAIL";
+				$("#connectionViewEmail").prop("hidden", !email);
+				showCopyableText("#connectionViewTo", data.destinations);
+				showCopyableText("#connectionViewCc", data.cc);
+				showCopyableText("#connectionViewBcc", data.bcc);
+				$("#connectionViewWebhook").prop("hidden", email);
+
+				showCopyableText("#connectionViewModalLastError", data.lastError);
+				showCopyableText("#connectionViewModalLastErrorTime", data.lastErrorTime);
+			}
+
+			function deleteConnection(button) {
+				const connection = button.closest("tr").dataset;
+				const connectionName = connection.name.trim() || "this connection";
+				if (!confirm("Are you sure you want to delete " + connectionName + "? This cannot be undone.")) {
+					return;
+				}
+
+				$.ajax({
+					url: "api/connection-details/" + connection.id,
+					method: "DELETE",
+					success: function() {
+						window.location.reload();
+					},
+					error: function() {
+						alert("Failed to delete connection");
+					}
+				});
+			}
+		</script>
+	{/pageContent}
+{/include}

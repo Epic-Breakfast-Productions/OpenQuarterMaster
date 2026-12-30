@@ -1,0 +1,23 @@
+<div class="modal fade" id="{id}Modal" tabindex="-1">
+	<div class="modal-dialog {#if size??}modal-{size}{/if}">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h5 class="modal-title">
+					{#insert titleIcon}{/insert}
+					<span id="{id}ModalTitle">{title}</span>
+				</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+
+			<div class="modal-body">
+				{nested-content}
+			</div>
+
+			<div class="modal-footer">
+				{#insert footerButtons}{/insert}
+			</div>
+
+		</div>
+	</div>
+</div>
