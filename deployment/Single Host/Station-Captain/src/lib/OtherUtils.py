@@ -1,5 +1,6 @@
 import os
 import shutil
+from enum import Enum
 import psutil
 import docker
 from LogUtils import *
