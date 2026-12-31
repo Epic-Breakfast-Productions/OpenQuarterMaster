@@ -30,12 +30,13 @@ defaults:
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs: # This workflow contains a single job called "build"
     runPythonUnitTests:
+        name: Run Unit Tests
         runs-on: ubuntu-latest
         defaults:
             run:
                 working-directory: "deployment/Single Host/Station-Captain/unitTests/"
         env:
-            NO_SET_MAINCM: "true"
+#            NO_SET_MAINCM: "true"
         steps:
             -   uses: actions/checkout@v7
             -   name: Install & Cache apt packages
