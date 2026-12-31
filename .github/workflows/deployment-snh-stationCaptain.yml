@@ -31,9 +31,6 @@ defaults:
 jobs: # This workflow contains a single job called "build"
     runPythonUnitTests:
         runs-on: ubuntu-latest
-        strategy:
-            matrix:
-                python-version: [ "3.14" ]
         defaults:
             run:
                 working-directory: "deployment/Single Host/Station-Captain/unitTests/"
@@ -41,10 +38,6 @@ jobs: # This workflow contains a single job called "build"
             NO_SET_MAINCM: "true"
         steps:
             -   uses: actions/checkout@v7
-#            -   name: Set up Python ${{ matrix.python-version }}
-#                uses: actions/setup-python@v7
-#                with:
-#                    python-version: ${{ matrix.python-version }}
             -   name: Install & Cache apt packages
                 uses: awalsh128/cache-apt-pkgs-action@latest
                 with:
