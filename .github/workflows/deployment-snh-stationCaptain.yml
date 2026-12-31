@@ -41,10 +41,10 @@ jobs: # This workflow contains a single job called "build"
             NO_SET_MAINCM: "true"
         steps:
             -   uses: actions/checkout@v7
-            -   name: Set up Python ${{ matrix.python-version }}
-                uses: actions/setup-python@v7
-                with:
-                    python-version: ${{ matrix.python-version }}
+#            -   name: Set up Python ${{ matrix.python-version }}
+#                uses: actions/setup-python@v7
+#                with:
+#                    python-version: ${{ matrix.python-version }}
             -   name: Install & Cache apt packages
                 uses: awalsh128/cache-apt-pkgs-action@latest
                 with:
