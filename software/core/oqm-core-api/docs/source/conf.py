@@ -96,22 +96,42 @@ def build_feature_json(app, exception):
 			sections = curSectionNumber.split(".")
 			curFeature = "OQMCA-" + curSectionNumber
 
-			featuresData["list"].append({
+			thisData = {
 				"feature": curFeature,
 				"name": curTitleText,
-				"combined": curFeature + " " + curTitleText
-			})
+				"combined": curFeature + " - " + curTitleText
+			}
+			featuresData["list"].append(thisData.copy())
+			thisData["sub"] = {}
 
 			# TODO:: make the tree
-			# curSelector = "OQMCA-"
-			# curFeaturesData = featuresData
-			# for curSection in sections:
-			# 	curSelector = curSelector + "curSection"
-			#
-			# 	if curSelector in curFeaturesData:
+			curSelector = "OQMCA-"
+			curFeaturesData = featuresData["tree"]
+			while len(sections) > 1:
+				curSection = sections.pop(0)
+
+				if curSelector.endswith("-"):
+					curSelector = curSelector + curSection
+				else:
+					curSelector = curSelector + "." + curSection
+
+				if curFeaturesData is featuresData["tree"]:
+					curFeaturesData = curFeaturesData[curSelector]["sub"]
+				else:
+					if curSelector not in curFeaturesData:
+						curFeaturesData[curSelector] = {
+							"sub": {}
+						}
+					curFeaturesData = curFeaturesData[curSelector]["sub"]
+
+			curFeaturesData[curFeature] = thisData
+
+
+
+
 
 	with open(app.outdir / "_static/features.json", "w") as f:
-		json.dump(featuresData, f, indent=4)
+		json.dump(featuresData, f, indent=4, sort_keys=True)
 
 
 
