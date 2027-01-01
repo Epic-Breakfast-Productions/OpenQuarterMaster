@@ -18,67 +18,185 @@ package controller
 
 import (
 	"context"
+	"fmt"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	"k8s.io/apimachinery/pkg/api/errors"
-	"k8s.io/apimachinery/pkg/types"
-	"sigs.k8s.io/controller-runtime/pkg/reconcile"
-
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/kubernetes/scheme"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	quartermasterv1alpha1 "github.com/Epic-Breakfast-Productions/OpenQuarterMaster/deployment/Kubernetes/operator-go/api/v1alpha1"
 )
 
-var _ = Describe("QuarterMaster Controller", func() {
-	Context("When reconciling a resource", func() {
-		const resourceName = "test-resource"
+var _ = Describe("QuarterMaster controller — declarative plugin sync", func() {
+	const instanceName = "declarative-instance"
+	var (
+		ctx context.Context
+		qmR *QuarterMasterReconciler
+		qm  *quartermasterv1alpha1.QuarterMaster
+	)
 
-		ctx := context.Background()
-
-		typeNamespacedName := types.NamespacedName{
-			Name:      resourceName,
-			Namespace: "default", // TODO(user):Modify as needed
-		}
-		quartermaster := &quartermasterv1alpha1.QuarterMaster{}
-
-		BeforeEach(func() {
-			By("creating the custom resource for the Kind QuarterMaster")
-			err := k8sClient.Get(ctx, typeNamespacedName, quartermaster)
-			if err != nil && errors.IsNotFound(err) {
-				resource := &quartermasterv1alpha1.QuarterMaster{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      resourceName,
-						Namespace: "default",
+	newQM := func(name string, plugins ...quartermasterv1alpha1.PluginSpec) *quartermasterv1alpha1.QuarterMaster {
+		instance := &quartermasterv1alpha1.QuarterMaster{
+			ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: "default"},
+			Spec: quartermasterv1alpha1.QuarterMasterSpec{
+				Version: "1.0.0",
+				Dependencies: quartermasterv1alpha1.DependenciesSpec{
+					Keycloak: quartermasterv1alpha1.KeycloakDependency{
+						BaseURL:  "https://keycloak.example.com",
+						ClientID: "oqm",
 					},
-					// TODO(user): Specify other spec details if needed.
+				},
+				Plugins: plugins,
+			},
+		}
+		Expect(k8sClient.Create(ctx, instance)).To(Succeed())
+		return instance
+	}
+
+	BeforeEach(func() {
+		ctx = context.Background()
+		qmR = &QuarterMasterReconciler{Client: k8sClient, Scheme: scheme.Scheme}
+		qm = newQM(instanceName,
+			quartermasterv1alpha1.PluginSpec{Name: "storagotchi", Enabled: true},
+			quartermasterv1alpha1.PluginSpec{Name: "disabled-one", Enabled: false},
+		)
+	})
+
+	AfterEach(func() {
+		pluginList := &quartermasterv1alpha1.OQMPluginList{}
+		if err := k8sClient.List(ctx, pluginList, client.InNamespace("default")); err == nil {
+			for i := range pluginList.Items {
+				cr := pluginList.Items[i].DeepCopy()
+				if len(cr.Finalizers) > 0 {
+					cr.Finalizers = nil
+					_ = k8sClient.Update(ctx, cr)
 				}
-				Expect(k8sClient.Create(ctx, resource)).To(Succeed())
+				_ = k8sClient.Delete(ctx, cr)
 			}
-		})
+		}
+		// Capture the cleanup error so an ineffective DeleteAllOf is visible
+		// instead of causing a confusing "already exists" in the next spec.
+		// InNamespace is required: cluster-wide collection DELETE is not
+		// supported for namespaced resources.
+		if err := k8sClient.DeleteAllOf(ctx, &quartermasterv1alpha1.QuarterMaster{}, client.InNamespace("default")); err != nil {
+			Fail(fmt.Sprintf("cleanup DeleteAllOf(QuarterMaster) failed: %v", err))
+		}
+	})
 
-		AfterEach(func() {
-			// TODO(user): Cleanup logic after each test, like removing the resource instance.
-			resource := &quartermasterv1alpha1.QuarterMaster{}
-			err := k8sClient.Get(ctx, typeNamespacedName, resource)
-			Expect(err).NotTo(HaveOccurred())
+	It("creates OQMPlugin CRs for enabled plugins, with ownerRefs, and skips disabled ones", func() {
+		reconcileQuarterMaster(ctx, qmR, qm.Name)
 
-			By("Cleanup the specific resource instance QuarterMaster")
-			Expect(k8sClient.Delete(ctx, resource)).To(Succeed())
-		})
-		It("should successfully reconcile the resource", func() {
-			By("Reconciling the created resource")
-			controllerReconciler := &QuarterMasterReconciler{
-				Client: k8sClient,
-				Scheme: k8sClient.Scheme(),
-			}
+		created := &quartermasterv1alpha1.OQMPlugin{}
+		key := types.NamespacedName{Name: "storagotchi", Namespace: "default"}
+		Expect(k8sClient.Get(ctx, key, created)).To(Succeed())
+		Expect(created.Spec.Plugin).To(Equal("storagotchi"))
+		Expect(created.Spec.InstanceRef.Name).To(Equal(instanceName))
+		Expect(created.OwnerReferences).To(HaveLen(1))
+		Expect(created.OwnerReferences[0].UID).To(Equal(qm.UID))
+		Expect(*created.OwnerReferences[0].Controller).To(BeTrue())
 
-			_, err := controllerReconciler.Reconcile(ctx, reconcile.Request{
-				NamespacedName: typeNamespacedName,
-			})
-			Expect(err).NotTo(HaveOccurred())
-			// TODO(user): Add more specific assertions depending on your controller's reconciliation logic.
-			// Example: If you expect a certain status condition after reconciliation, verify it here.
-		})
+		// Disabled plugin gets no CR.
+		disabled := &quartermasterv1alpha1.OQMPlugin{}
+		err := k8sClient.Get(ctx, types.NamespacedName{Name: "disabled-one", Namespace: "default"}, disabled)
+		Expect(err).NotTo(BeNil())
+
+		// Reconciling again is idempotent: still exactly one CR.
+		reconcileQuarterMaster(ctx, qmR, qm.Name)
+		list := &quartermasterv1alpha1.OQMPluginList{}
+		Expect(k8sClient.List(ctx, list, client.InNamespace("default"))).To(Succeed())
+		Expect(list.Items).To(HaveLen(1))
+	})
+
+	It("adopts an imperatively-created CR so both styles work (§4.2)", func() {
+		// User creates the plugin CR by hand first (no ownerRefs yet).
+		manual := &quartermasterv1alpha1.OQMPlugin{
+			ObjectMeta: metav1.ObjectMeta{Name: "manual-plugin", Namespace: "default"},
+			Spec: quartermasterv1alpha1.OQMPluginSpec{
+				InstanceRef: quartermasterv1alpha1.PluginInstanceRef{Name: instanceName},
+				Plugin:      "manual-plugin",
+				Version:     "2.0.0",
+			},
+		}
+		Expect(k8sClient.Create(ctx, manual)).To(Succeed())
+
+		// Then list it declaratively on the instance.
+		current := &quartermasterv1alpha1.QuarterMaster{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(qm), current)).To(Succeed())
+		current.Spec.Plugins = append(current.Spec.Plugins,
+			quartermasterv1alpha1.PluginSpec{Name: "manual-plugin", Enabled: true})
+		Expect(k8sClient.Update(ctx, current)).To(Succeed())
+		reconcileQuarterMaster(ctx, qmR, qm.Name)
+
+		adopted := &quartermasterv1alpha1.OQMPlugin{}
+		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: "manual-plugin", Namespace: "default"}, adopted)).To(Succeed())
+		Expect(adopted.OwnerReferences).To(HaveLen(1))
+		Expect(adopted.OwnerReferences[0].UID).To(Equal(current.UID))
+		// Spec left untouched by adoption.
+		Expect(adopted.Spec.Version).To(Equal("2.0.0"))
+	})
+
+	It("never hijacks a CR attached to a different instance", func() {
+		other := newQM("other-instance")
+		conflict := &quartermasterv1alpha1.OQMPlugin{
+			ObjectMeta: metav1.ObjectMeta{Name: "conflict-plugin", Namespace: "default"},
+			Spec: quartermasterv1alpha1.OQMPluginSpec{
+				InstanceRef: quartermasterv1alpha1.PluginInstanceRef{Name: "other-instance"},
+				Plugin:      "conflict-plugin",
+				Version:     "1.0.0",
+			},
+		}
+		Expect(k8sClient.Create(ctx, conflict)).To(Succeed())
+
+		// List it on both instances.
+		current := &quartermasterv1alpha1.QuarterMaster{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(qm), current)).To(Succeed())
+		current.Spec.Plugins = append(current.Spec.Plugins,
+			quartermasterv1alpha1.PluginSpec{Name: "conflict-plugin", Enabled: true})
+		Expect(k8sClient.Update(ctx, current)).To(Succeed())
+		reconcileQuarterMaster(ctx, qmR, qm.Name)
+
+		// The CR keeps pointing at its original instance.
+		unchanged := &quartermasterv1alpha1.OQMPlugin{}
+		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: "conflict-plugin", Namespace: "default"}, unchanged)).To(Succeed())
+		Expect(unchanged.Spec.InstanceRef.Name).To(Equal("other-instance"))
+
+		// The owning instance adopts it instead.
+		reconcileQuarterMaster(ctx, qmR, other.Name)
+		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: "conflict-plugin", Namespace: "default"}, unchanged)).To(Succeed())
+		Expect(unchanged.OwnerReferences).To(HaveLen(1))
+		Expect(unchanged.OwnerReferences[0].UID).To(Equal(other.UID))
+	})
+
+	It("deletes CRs removed from spec.plugins but keeps user-owned ones", func() {
+		reconcileQuarterMaster(ctx, qmR, qm.Name)
+
+		// Remove storagotchi from the declarative list.
+		current := &quartermasterv1alpha1.QuarterMaster{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(qm), current)).To(Succeed())
+		current.Spec.Plugins = []quartermasterv1alpha1.PluginSpec{
+			{Name: "disabled-one", Enabled: false},
+		}
+		Expect(k8sClient.Update(ctx, current)).To(Succeed())
+		reconcileQuarterMaster(ctx, qmR, qm.Name)
+
+		gone := &quartermasterv1alpha1.OQMPlugin{}
+		err := k8sClient.Get(ctx, types.NamespacedName{Name: "storagotchi", Namespace: "default"}, gone)
+		Expect(err).NotTo(BeNil(), "operator-owned CR should be deleted with the list entry")
+
+		// A user-owned CR (no ownerRefs) not in the list is left alone.
+		userOwned := &quartermasterv1alpha1.OQMPlugin{
+			ObjectMeta: metav1.ObjectMeta{Name: "user-owned", Namespace: "default"},
+			Spec: quartermasterv1alpha1.OQMPluginSpec{
+				InstanceRef: quartermasterv1alpha1.PluginInstanceRef{Name: instanceName},
+				Plugin:      "user-owned",
+				Version:     "1.0.0",
+			},
+		}
+		Expect(k8sClient.Create(ctx, userOwned)).To(Succeed())
+		reconcileQuarterMaster(ctx, qmR, qm.Name)
+		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: "user-owned", Namespace: "default"}, &quartermasterv1alpha1.OQMPlugin{})).To(Succeed())
 	})
 })

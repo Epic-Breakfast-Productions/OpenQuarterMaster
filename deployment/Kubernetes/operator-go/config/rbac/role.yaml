@@ -5,8 +5,53 @@ metadata:
   name: manager-role
 rules:
 - apiGroups:
+  - ""
+  resources:
+  - configmaps
+  - services
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - networking.k8s.io
+  resources:
+  - ingresses
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
   - quartermaster.oqm.ebp.tech
   resources:
+  - oqmplugins
   - quartermasters
   verbs:
   - create
@@ -19,12 +64,14 @@ rules:
 - apiGroups:
   - quartermaster.oqm.ebp.tech
   resources:
+  - oqmplugins/finalizers
   - quartermasters/finalizers
   verbs:
   - update
 - apiGroups:
   - quartermaster.oqm.ebp.tech
   resources:
+  - oqmplugins/status
   - quartermasters/status
   verbs:
   - get

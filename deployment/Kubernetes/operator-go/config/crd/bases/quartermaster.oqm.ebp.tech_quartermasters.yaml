@@ -14,7 +14,20 @@ spec:
     singular: quartermaster
   scope: Namespaced
   versions:
-  - name: v1alpha1
+  - additionalPrinterColumns:
+    - jsonPath: .spec.version
+      name: Version
+      type: string
+    - jsonPath: .status.observedVersion
+      name: Observed
+      type: string
+    - jsonPath: .status.conditions[?(@.type=="Available")].status
+      name: Available
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
     schema:
       openAPIV3Schema:
         description: QuarterMaster is the Schema for the quartermasters API.
@@ -37,15 +50,614 @@ spec:
           metadata:
             type: object
           spec:
-            description: QuarterMasterSpec defines the desired state of QuarterMaster.
+            description: |-
+              QuarterMasterSpec defines the desired state of QuarterMaster.
+
+              One QuarterMaster CR describes one OQM deployment in one namespace
+              (namespace-scoped; many instances per cluster are supported).
             properties:
-              foo:
-                description: Foo is an example field of QuarterMaster. Edit quartermaster_types.go
-                  to remove/update
+              core:
+                description: |-
+                  Core is the baseline OQM component set: core-api, core-base_station,
+                  core-characteristics, and the optional homepage splash/nav page.
+                properties:
+                  api:
+                    description: API is the oqm-core-api component (Core API service).
+                    properties:
+                      enabled:
+                        default: true
+                        description: Enabled toggles the component. Disabled components
+                          are not reconciled.
+                        type: boolean
+                      replicas:
+                        default: 1
+                        description: Replicas is the desired number of pod replicas
+                          for the component.
+                        format: int32
+                        maximum: 100
+                        minimum: 0
+                        type: integer
+                      resources:
+                        description: Resources are the compute resource requirements
+                          for the component pods.
+                        properties:
+                          claims:
+                            description: |-
+                              Claims lists the names of resources, defined in spec.resourceClaims,
+                              that are used by this container.
+
+                              This is an alpha field and requires enabling the
+                              DynamicResourceAllocation feature gate.
+
+                              This field is immutable. It can only be set for containers.
+                            items:
+                              description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                              properties:
+                                name:
+                                  description: |-
+                                    Name must match the name of one entry in pod.spec.resourceClaims of
+                                    the Pod where this field is used. It makes that resource available
+                                    inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
+                                  type: string
+                              required:
+                              - name
+                              type: object
+                            type: array
+                            x-kubernetes-list-map-keys:
+                            - name
+                            x-kubernetes-list-type: map
+                          limits:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Limits describes the maximum amount of compute resources allowed.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                          requests:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Requests describes the minimum amount of compute resources required.
+                              If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                              otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                        type: object
+                    type: object
+                  baseStation:
+                    description: BaseStation is the oqm-core-base_station component.
+                    properties:
+                      enabled:
+                        default: true
+                        description: Enabled toggles the component. Disabled components
+                          are not reconciled.
+                        type: boolean
+                      replicas:
+                        default: 1
+                        description: Replicas is the desired number of pod replicas
+                          for the component.
+                        format: int32
+                        maximum: 100
+                        minimum: 0
+                        type: integer
+                      resources:
+                        description: Resources are the compute resource requirements
+                          for the component pods.
+                        properties:
+                          claims:
+                            description: |-
+                              Claims lists the names of resources, defined in spec.resourceClaims,
+                              that are used by this container.
+
+                              This is an alpha field and requires enabling the
+                              DynamicResourceAllocation feature gate.
+
+                              This field is immutable. It can only be set for containers.
+                            items:
+                              description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                              properties:
+                                name:
+                                  description: |-
+                                    Name must match the name of one entry in pod.spec.resourceClaims of
+                                    the Pod where this field is used. It makes that resource available
+                                    inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
+                                  type: string
+                              required:
+                              - name
+                              type: object
+                            type: array
+                            x-kubernetes-list-map-keys:
+                            - name
+                            x-kubernetes-list-type: map
+                          limits:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Limits describes the maximum amount of compute resources allowed.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                          requests:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Requests describes the minimum amount of compute resources required.
+                              If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                              otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                        type: object
+                    type: object
+                  characteristics:
+                    description: |-
+                      Characteristics is the oqm-core-characteristics component
+                      (system identification/navigation data service).
+                    properties:
+                      enabled:
+                        default: true
+                        description: Enabled toggles the component. Disabled components
+                          are not reconciled.
+                        type: boolean
+                      replicas:
+                        default: 1
+                        description: Replicas is the desired number of pod replicas
+                          for the component.
+                        format: int32
+                        maximum: 100
+                        minimum: 0
+                        type: integer
+                      resources:
+                        description: Resources are the compute resource requirements
+                          for the component pods.
+                        properties:
+                          claims:
+                            description: |-
+                              Claims lists the names of resources, defined in spec.resourceClaims,
+                              that are used by this container.
+
+                              This is an alpha field and requires enabling the
+                              DynamicResourceAllocation feature gate.
+
+                              This field is immutable. It can only be set for containers.
+                            items:
+                              description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                              properties:
+                                name:
+                                  description: |-
+                                    Name must match the name of one entry in pod.spec.resourceClaims of
+                                    the Pod where this field is used. It makes that resource available
+                                    inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
+                                  type: string
+                              required:
+                              - name
+                              type: object
+                            type: array
+                            x-kubernetes-list-map-keys:
+                            - name
+                            x-kubernetes-list-type: map
+                          limits:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Limits describes the maximum amount of compute resources allowed.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                          requests:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Requests describes the minimum amount of compute resources required.
+                              If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                              otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                        type: object
+                    type: object
+                  homepage:
+                    description: Homepage is the optional gethomepage.dev splash/nav
+                      page.
+                    properties:
+                      enabled:
+                        default: true
+                        description: Enabled toggles the component. Disabled components
+                          are not reconciled.
+                        type: boolean
+                      replicas:
+                        default: 1
+                        description: Replicas is the desired number of pod replicas
+                          for the component.
+                        format: int32
+                        maximum: 100
+                        minimum: 0
+                        type: integer
+                      resources:
+                        description: Resources are the compute resource requirements
+                          for the component pods.
+                        properties:
+                          claims:
+                            description: |-
+                              Claims lists the names of resources, defined in spec.resourceClaims,
+                              that are used by this container.
+
+                              This is an alpha field and requires enabling the
+                              DynamicResourceAllocation feature gate.
+
+                              This field is immutable. It can only be set for containers.
+                            items:
+                              description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                              properties:
+                                name:
+                                  description: |-
+                                    Name must match the name of one entry in pod.spec.resourceClaims of
+                                    the Pod where this field is used. It makes that resource available
+                                    inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
+                                  type: string
+                              required:
+                              - name
+                              type: object
+                            type: array
+                            x-kubernetes-list-map-keys:
+                            - name
+                            x-kubernetes-list-type: map
+                          limits:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Limits describes the maximum amount of compute resources allowed.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                          requests:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Requests describes the minimum amount of compute resources required.
+                              If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                              otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                        type: object
+                    type: object
+                type: object
+              dependencies:
+                description: |-
+                  Dependencies are external infrastructure references (MongoDB, Keycloak,
+                  Kafka). The operator references them but never owns data-plane objects.
+                  Only namespaced (same-namespace) references are allowed.
+                properties:
+                  kafka:
+                    description: |-
+                      Kafka is the optional message bus reference; only plugins that need it
+                      require Kafka. Core components run without it.
+                    properties:
+                      bootstrapSecretRef:
+                        description: |-
+                          BootstrapSecretRef names a Secret in this namespace holding the Kafka
+                          bootstrap/connection information. Required when enabled is true.
+                        properties:
+                          name:
+                            default: ""
+                            description: |-
+                              Name of the referent.
+                              This field is effectively required, but due to backwards compatibility is
+                              allowed to be empty. Instances of this type with an empty value here are
+                              almost certainly wrong.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                        type: object
+                        x-kubernetes-map-type: atomic
+                      enabled:
+                        default: false
+                        description: |-
+                          Enabled toggles use of the message bus. Defaults to false; only plugins
+                          that need Kafka require it.
+                        type: boolean
+                    type: object
+                  keycloak:
+                    description: |-
+                      Keycloak is the Keycloak realm/client reference. Keycloak is the auth
+                      backbone for every component.
+                    properties:
+                      baseUrl:
+                        description: BaseURL is the Keycloak base URL (e.g. "https://keycloak.example.com").
+                        pattern: ^https?://[a-zA-Z0-9.\-]+(:[0-9]+)?(/[a-zA-Z0-9._\-/]*)?$
+                        type: string
+                      clientId:
+                        description: ClientID is the OIDC client id registered for
+                          this instance.
+                        maxLength: 255
+                        minLength: 1
+                        type: string
+                      realmSecretRef:
+                        description: |-
+                          RealmSecretRef names a Secret in this namespace holding the realm
+                          configuration/credentials for the OQM realm.
+                        properties:
+                          name:
+                            default: ""
+                            description: |-
+                              Name of the referent.
+                              This field is effectively required, but due to backwards compatibility is
+                              allowed to be empty. Instances of this type with an empty value here are
+                              almost certainly wrong.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                        type: object
+                        x-kubernetes-map-type: atomic
+                    required:
+                    - baseUrl
+                    - clientId
+                    - realmSecretRef
+                    type: object
+                  mongo:
+                    description: Mongo is the MongoDB connection reference.
+                    properties:
+                      connectionSecretRef:
+                        description: |-
+                          ConnectionSecretRef names a Secret in this namespace holding the
+                          MongoDB connection information (URI/credentials).
+                        properties:
+                          name:
+                            default: ""
+                            description: |-
+                              Name of the referent.
+                              This field is effectively required, but due to backwards compatibility is
+                              allowed to be empty. Instances of this type with an empty value here are
+                              almost certainly wrong.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                        type: object
+                        x-kubernetes-map-type: atomic
+                    required:
+                    - connectionSecretRef
+                    type: object
+                type: object
+              imagePullSecrets:
+                description: |-
+                  ImagePullSecrets is the list of Secret names in this namespace used to
+                  pull the oqm-* images.
+                items:
+                  type: string
+                maxItems: 20
+                type: array
+              imageRegistry:
+                description: |-
+                  ImageRegistry is the default registry for oqm-* images
+                  (e.g. "docker.io/ebprod"). Images are resolved as
+                  <imageRegistry>/<component>:<version>.
+                pattern: ^[a-zA-Z0-9.\-]+(:[0-9]+)?(/[a-zA-Z0-9._\-/]+)?$
                 type: string
+              ingress:
+                description: |-
+                  Ingress configures external access to the stack (Ingress path in
+                  v1alpha1; Gateway API may be added later).
+                properties:
+                  className:
+                    description: |-
+                      ClassName is the Ingress class name (e.g. "traefik"). Required when
+                      enabled is true.
+                    maxLength: 253
+                    type: string
+                  enabled:
+                    default: false
+                    description: Enabled toggles creation of the Ingress resource.
+                    type: boolean
+                  host:
+                    description: |-
+                      Host is the primary hostname for the stack (e.g. "oqm.example.com").
+                      Required when enabled is true.
+                    maxLength: 253
+                    type: string
+                  tlsSecretRef:
+                    description: |-
+                      TLSSecretRef names a Secret in this namespace holding the TLS
+                      certificate/key for the host. Optional; TLS is configured when set.
+                    properties:
+                      name:
+                        default: ""
+                        description: |-
+                          Name of the referent.
+                          This field is effectively required, but due to backwards compatibility is
+                          allowed to be empty. Instances of this type with an empty value here are
+                          almost certainly wrong.
+                          More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                        type: string
+                    type: object
+                    x-kubernetes-map-type: atomic
+                type: object
+                x-kubernetes-validations:
+                - message: ingress.className and ingress.host are required when ingress
+                    is enabled
+                  rule: '!self.enabled || (has(self.className) && size(self.className)
+                    > 0 && has(self.host) && size(self.host) > 0)'
+              plugins:
+                description: |-
+                  Plugins is the declarative list of plugins attached to this instance.
+                  The operator creates/adopts the corresponding OQMPlugin CRs so both
+                  declarative and per-CR styles work.
+                items:
+                  description: |-
+                    PluginSpec is a declarative plugin attachment on a QuarterMaster instance.
+                    Full plugin lifecycle (version, config) lives on the corresponding OQMPlugin
+                    CR; entries here name which plugins belong to the instance.
+                  properties:
+                    enabled:
+                      description: Enabled toggles the plugin.
+                      type: boolean
+                    name:
+                      description: Name is the plugin catalog id (DNS-1123 subdomain,
+                        e.g. "storagotchi").
+                      maxLength: 63
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                      type: string
+                  required:
+                  - enabled
+                  - name
+                  type: object
+                maxItems: 50
+                type: array
+              version:
+                description: |-
+                  Version is the desired QuarterMaster stack version. Changes to this
+                  field drive rolling upgrades of the core components.
+                pattern: ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.\-]+)?$
+                type: string
+            required:
+            - version
             type: object
           status:
             description: QuarterMasterStatus defines the observed state of QuarterMaster.
+            properties:
+              components:
+                description: Components reports per-component readiness and image.
+                items:
+                  description: ComponentStatus reports the observed state of a single
+                    OQM component.
+                  properties:
+                    image:
+                      description: Image is the fully-qualified image currently running
+                        for the component.
+                      maxLength: 512
+                      type: string
+                    name:
+                      description: Name is the component identifier.
+                      enum:
+                      - core-api
+                      - core-base_station
+                      - core-characteristics
+                      - homepage
+                      type: string
+                    ready:
+                      description: Ready is the ready replica count as "ready/total"
+                        (e.g. "1/1").
+                      maxLength: 15
+                      type: string
+                  required:
+                  - name
+                  - ready
+                  type: object
+                maxItems: 16
+                type: array
+              conditions:
+                description: |-
+                  Conditions is the set of condition types observed for the instance.
+                  Standard types: "Available", "Progressing", "Degraded", "Upgrading".
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 8
+                type: array
+              observedVersion:
+                description: |-
+                  ObservedVersion is the stack version currently reconciled. It lags
+                  spec.version during an upgrade and matches it when healthy.
+                maxLength: 64
+                type: string
             type: object
         type: object
     served: true

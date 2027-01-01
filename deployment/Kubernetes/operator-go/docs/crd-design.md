@@ -1,6 +1,6 @@
 # CRD Design — OQM Kubernetes Operator
 
-Status: draft v0.2 (2026-12-15) — reflects design decisions from maintainer review.
+Status: draft v0.3 (2027-01-01) — §4.1 implemented in `operator-go` (`api/v1alpha1/quartermaster_types.go`, CRD `config/crd/bases/`). Schema matches the draft; implementation adds: single homogeneous `ComponentSpec` (enabled/replicas/resources) for all four core components, required `version` with semver pattern, CEL rule requiring `ingress.className`+`host` when ingress is enabled, enum on `status.components[].name` (core-api, core-base_station, core-characteristics, homepage), and kubectl print columns. Condition types (Available/Progressing/Degraded/Upgrading) are documented, not enum-constrained (metav1.Condition is upstream).
 API group: `quartermaster.oqm.ebp.tech`, version `v1alpha1`.
 
 ## 1. Background: existing deployment surfaces

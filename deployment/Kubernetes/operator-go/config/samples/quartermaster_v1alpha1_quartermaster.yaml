@@ -5,5 +5,48 @@ metadata:
     app.kubernetes.io/name: oqm-k8s-operator
     app.kubernetes.io/managed-by: kustomize
   name: quartermaster-sample
+  namespace: oqm-a
 spec:
-  # TODO(user): Add fields here
+  # Desired stack version; changes drive rolling upgrades of core components.
+  version: "1.1.4"
+  # Default registry for oqm-* images: <imageRegistry>/<component>:<version>
+  imageRegistry: docker.io/ebprod
+  imagePullSecrets: []
+  core:
+    api:
+      enabled: true
+      replicas: 1
+      resources: {}
+    baseStation:
+      enabled: true
+      replicas: 1
+      resources: {}
+    characteristics:
+      enabled: true
+      replicas: 1
+    homepage:
+      enabled: false # optional splash/nav page
+  # External references only — the operator never owns these objects.
+  dependencies:
+    mongo:
+      connectionSecretRef:
+        name: oqm-mongo-creds
+    keycloak:
+      baseUrl: https://keycloak.example.com
+      clientId: oqm
+      realmSecretRef:
+        name: oqm-keycloak-realm
+    kafka:
+      enabled: false # only plugins that need the message bus require it
+      bootstrapSecretRef:
+        name: oqm-kafka-creds
+  ingress:
+    enabled: true
+    className: traefik # Ingress path in v1alpha1; Gateway API later
+    host: oqm.example.com
+    tlsSecretRef:
+      name: oqm-tls
+  # Declarative plugin list; the operator creates/adopts OQMPlugin CRs.
+  plugins:
+    - name: storagotchi
+      enabled: true

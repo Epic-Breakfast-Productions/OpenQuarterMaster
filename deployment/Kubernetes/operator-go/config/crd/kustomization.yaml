@@ -3,6 +3,7 @@
 # It should be run by config/default
 resources:
 - bases/quartermaster.oqm.ebp.tech_quartermasters.yaml
+- bases/quartermaster.oqm.ebp.tech_oqmplugins.yaml
 # +kubebuilder:scaffold:crdkustomizeresource
 
 patches:
