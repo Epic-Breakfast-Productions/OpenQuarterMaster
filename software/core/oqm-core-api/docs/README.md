@@ -1,11 +1,17 @@
-# Open QuarterMaster Core API Documentation
+# Docs Building
 
-[Back](../README.md)
+## Python Virtual env
 
- - [Admin Guide](AdminGuide.md)
- - [CustomUnits](customUnits.md)
- - [Databases](database.md)
- - [Data Model](DataModel.md)
- - [Messaging](messaging.md)
- - [Metrics and Observability](metricsAndObservability.md)
- - [Users And Auth](UsersAndAuth.md)
+```
+$ python3 -m venv ./.venv
+$ source .venv/bin/activate
+$ pip install -r requirements.txt
+```
+
+## Building Docs
+
+(in virtual environment)
+
+```
+make clean html
+```
