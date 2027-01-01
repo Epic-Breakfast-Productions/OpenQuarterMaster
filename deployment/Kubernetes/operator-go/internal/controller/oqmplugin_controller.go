@@ -309,7 +309,7 @@ func (r *OQMPluginReconciler) ensureService(ctx context.Context, plugin *quarter
 			Spec: corev1.ServiceSpec{
 				Selector: pluginSelector(plugin),
 				Ports: []corev1.ServicePort{{
-					Name:       "http",
+					Name:       httpPortName,
 					Port:       pluginServicePort,
 					TargetPort: intOrString(pluginServicePort),
 				}},
@@ -332,17 +332,17 @@ func (r *OQMPluginReconciler) ensureService(ctx context.Context, plugin *quarter
 // ConfigMap); podTemplateLabels adds the version on top for the pods.
 func workloadLabels(plugin *quartermasterv1alpha1.OQMPlugin) map[string]string {
 	return map[string]string{
-		"app.kubernetes.io/managed-by": "oqm-operator",
-		"app.kubernetes.io/name":       plugin.Spec.Plugin,
-		"app.kubernetes.io/part-of":    plugin.Spec.InstanceRef.Name,
+		labelManagedBy: managedByLabel,
+		labelName:      plugin.Spec.Plugin,
+		labelPartOf:    plugin.Spec.InstanceRef.Name,
 	}
 }
 
 func pluginSelector(plugin *quartermasterv1alpha1.OQMPlugin) map[string]string {
 	return map[string]string{
-		"app.kubernetes.io/managed-by": "oqm-operator",
-		"app.kubernetes.io/name":       plugin.Spec.Plugin,
-		"app.kubernetes.io/part-of":    plugin.Spec.InstanceRef.Name,
+		labelManagedBy: managedByLabel,
+		labelName:      plugin.Spec.Plugin,
+		labelPartOf:    plugin.Spec.InstanceRef.Name,
 	}
 }
 
@@ -353,7 +353,7 @@ func workloadSelector(plugin *quartermasterv1alpha1.OQMPlugin, _ *quartermasterv
 func podTemplateLabels(plugin *quartermasterv1alpha1.OQMPlugin, instance *quartermasterv1alpha1.QuarterMaster) map[string]string {
 	labels := pluginSelector(plugin)
 	if plugin.Spec.Version != "" {
-		labels["app.kubernetes.io/version"] = plugin.Spec.Version
+		labels[labelVersion] = plugin.Spec.Version
 	}
 	_ = instance // instance kept for future instance-scoped labels
 	return labels

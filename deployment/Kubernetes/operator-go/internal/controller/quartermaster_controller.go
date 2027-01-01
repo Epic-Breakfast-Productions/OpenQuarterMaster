@@ -44,6 +44,15 @@ const (
 	managedByLabel = "oqm-operator"
 	// defaultRegistry is used when spec.imageRegistry is empty.
 	defaultRegistry = "docker.io/ebprod"
+
+	// Standard label keys applied to owned resources (design §4.1).
+	labelName      = "app.kubernetes.io/name"
+	labelPartOf    = "app.kubernetes.io/part-of"
+	labelManagedBy = "app.kubernetes.io/managed-by"
+	labelVersion   = "app.kubernetes.io/version"
+
+	// httpPortName is the conventional name of an HTTP workload port.
+	httpPortName = "http"
 )
 
 // componentDef describes one core workload the operator owns. Names match the
@@ -204,7 +213,7 @@ func (r *QuarterMasterReconciler) reconcileService(ctx context.Context, qm *v1al
 		Spec: corev1.ServiceSpec{
 			Selector: componentSelector(qm.Name, c.name),
 			Ports: []corev1.ServicePort{{
-				Name:       "http",
+				Name:       httpPortName,
 				Port:       80,
 				TargetPort: intstr.FromInt32(c.port),
 			}},
@@ -252,8 +261,8 @@ func (r *QuarterMasterReconciler) reconcileIngress(ctx context.Context, qm *v1al
 			Name:      qm.Name,
 			Namespace: qm.Namespace,
 			Labels: map[string]string{
-				"app.kubernetes.io/part-of":    qm.Name,
-				"app.kubernetes.io/managed-by": managedByLabel,
+				labelPartOf:    qm.Name,
+				labelManagedBy: managedByLabel,
 			},
 		},
 		Spec: networkingv1.IngressSpec{
@@ -376,8 +385,8 @@ func (r *QuarterMasterReconciler) reconcilePlugins(ctx context.Context, qm *v1al
 					Name:      p.Name,
 					Namespace: qm.Namespace,
 					Labels: map[string]string{
-						"app.kubernetes.io/part-of":    qm.Name,
-						"app.kubernetes.io/managed-by": managedByLabel,
+						labelPartOf:    qm.Name,
+						labelManagedBy: managedByLabel,
 					},
 					Annotations: map[string]string{pluginSourceAnnotation: "declarative"},
 				},
@@ -484,8 +493,8 @@ func buildDeployment(qm *v1alpha1.QuarterMaster, c componentDef, image string) *
 						Name:      sanitizeName(c.name),
 						Image:     image,
 						Resources: cs.Resources,
-						Ports:     []corev1.ContainerPort{{Name: "http", ContainerPort: c.port}},
-						Env:       componentEnv(qm.Spec, c),
+						Ports:     []corev1.ContainerPort{{Name: httpPortName, ContainerPort: c.port}},
+						Env:       componentEnv(c),
 						EnvFrom:   kafkaEnvFrom(qm.Spec),
 					}},
 				},
@@ -496,7 +505,7 @@ func buildDeployment(qm *v1alpha1.QuarterMaster, c componentDef, image string) *
 
 // componentEnv carries per-component container env. base_station reads its
 // listen port from QUARKUS_HTTP_PORT (see deployment/Compose).
-func componentEnv(spec v1alpha1.QuarterMasterSpec, c componentDef) []corev1.EnvVar {
+func componentEnv(c componentDef) []corev1.EnvVar {
 	if c.name != "core-base_station" {
 		return nil
 	}
@@ -550,16 +559,16 @@ func sanitizeName(name string) string {
 
 func componentLabels(qmName, component string) map[string]string {
 	return map[string]string{
-		"app.kubernetes.io/name":       component,
-		"app.kubernetes.io/part-of":    qmName,
-		"app.kubernetes.io/managed-by": managedByLabel,
+		labelName:      component,
+		labelPartOf:    qmName,
+		labelManagedBy: managedByLabel,
 	}
 }
 
 func componentSelector(qmName, component string) map[string]string {
 	return map[string]string{
-		"app.kubernetes.io/name":    component,
-		"app.kubernetes.io/part-of": qmName,
+		labelName:   component,
+		labelPartOf: qmName,
 	}
 }
 

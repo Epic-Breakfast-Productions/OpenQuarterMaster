@@ -47,6 +47,23 @@ var (
 	k8sClient client.Client
 )
 
+// Shared fixture constants for the controller suites.
+const (
+	testNamespace = "default"
+	version100    = "1.0.0"
+	version120    = "1.2.0"
+
+	pluginStoragotchi = "storagotchi"
+	pluginManual      = "manual-plugin"
+	pluginConflict    = "conflict-plugin"
+	pluginUserOwned   = "user-owned"
+	pluginDisabled    = "disabled-one"
+	pluginCustom      = "custom-plugin"
+	pluginBare        = "bare-plugin"
+
+	instanceOther = "other-instance"
+)
+
 func TestControllers(t *testing.T) {
 	RegisterFailHandler(Fail)
 
