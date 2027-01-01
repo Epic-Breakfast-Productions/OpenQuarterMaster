@@ -34,6 +34,10 @@ export class ItemSearchSelect extends PageUtility {
 		}
 	}
 
+	static resetInput(inputJq, trigger = true){
+		ItemSearchSelect.clearSearchInput(inputJq.find("button.clearButton"), trigger);
+	}
+
 	static {
 		window.ItemSearchSelect = this;
 

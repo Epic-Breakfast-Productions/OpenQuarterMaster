@@ -10,14 +10,13 @@
 			<button class="accordion-button {#if !showSearch}collapsed{/if}" type="button" data-bs-toggle="collapse"
 				data-bs-target="#searchCollapse" aria-expanded="{#if showSearch}true{#else}false{/if}"
 				aria-controls="searchCollapse">
-				{#icons/search}{/icons/search} Search Fields
+				{#icons/search /} Search Fields
 			</button>
 			</h2>
 			<div id="searchCollapse" class="accordion-collapse collapse {#if showSearch}show{/if}"
 						 aria-labelledby="searchHeader" data-bs-parent="#searchAccordion">
 				<div class="accordion-body">
-					{#search/itemCheckout/searchForm id='mainPageSearch' rootPrefix=rootPrefix}
-					{/search/itemCheckout/searchForm}
+					{#search/itemCheckout/searchForm id='mainPageSearch' rootPrefix=rootPrefix /}
 				</div>
 			</div>
 		</div>
@@ -26,8 +25,7 @@
 <div class="row">
 	<div class="col table-responsive">
 		<table class=" table table-bordered table-striped table-hover table-sm">
-			{#search/itemCheckout/searchResults searchResults=searchResults actionType='full' searchFormId='mainPageSearch' showItem=true rootPrefix=rootPrefix}
-			{/search/itemCheckout/searchResults}
+			{#search/itemCheckout/searchResults searchResults=searchResults actionType='full' searchFormId='mainPageSearch' showItem=true rootPrefix=rootPrefix /}
 		</table>
 	</div>
 </div>
