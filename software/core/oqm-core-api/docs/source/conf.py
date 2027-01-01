@@ -126,17 +126,8 @@ def build_feature_json(app, exception):
 
 			curFeaturesData[curFeature] = thisData
 
-
-
-
-
-	with open(app.outdir / "_static/features.json", "w") as f:
+	with open(app.outdir / "_static/OQMCA_features.json", "w") as f:
 		json.dump(featuresData, f, indent=4, sort_keys=True)
-
-
-
-
-
 
 def post_process(app, exception):
 	if exception is not None or app.builder.name != "html":
