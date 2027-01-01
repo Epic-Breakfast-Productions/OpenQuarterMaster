@@ -38,6 +38,7 @@ public abstract class RunningServerTest extends WebServerTest {
 	@BeforeEach
 	public void beforeEach(TestInfo testInfo) {
 		log.info("Running before method for test {}", testInfo.getDisplayName());
+		log.info("Test Tags: {}", testInfo.getTags());
 
 		StopWatch sw = StopWatch.createStarted();
 
