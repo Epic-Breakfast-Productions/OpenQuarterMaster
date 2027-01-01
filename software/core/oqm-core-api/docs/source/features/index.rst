@@ -75,3 +75,5 @@ In general, the obvious usage is in the tying of requirements in this documentat
 * In tests: ``./gradlew clean test -Ptags=OQMCA-3``. Also tags are output at the beginning of test logs.
 * In openapi schema / swagger
 * In javadocs
+
+An easily machine parsed itemization of these features can be found :download:`here </_static/features.json>`.

@@ -6,6 +6,10 @@
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
+from pathlib import Path
+from bs4 import BeautifulSoup
+import json
+import re
 
 project = 'Core API'
 copyright = '2026, <a href="https://epic-breakfast-productions.tech/">EBP</a>'
@@ -58,3 +62,65 @@ html_sidebars = {
 }
 
 mermaid_dark_theme="forest"
+
+def setup(app):
+	app.connect("build-finished", post_process)
+
+def build_feature_json(app, exception):
+	print("Building feature json...")
+	featuresDir = Path(app.outdir) / "features/"
+
+	featuresData = {
+		"list": [],
+		"tree": {}
+	}
+
+	for html_file in featuresDir.rglob("*.html"):
+		if html_file.name == "index.html":
+			continue
+		# print("Processing: " + str(html_file))
+		with open(html_file, "r", encoding="utf-8") as f:
+			content = BeautifulSoup(f, "html.parser")
+
+		body = content.select_one("div.body")
+		allHtags = body.find_all(re.compile(r"^h[1-6]$"))
+
+		for curHtag in allHtags:
+			curTitleText = curHtag.get_text().removesuffix("¶")
+			curTitleText = curTitleText.split(" ", 1)
+
+			curSectionNumber = curTitleText[0]
+			curTitleText = curTitleText[1]
+
+			curSectionNumber = curSectionNumber.removesuffix(".")
+			sections = curSectionNumber.split(".")
+			curFeature = "OQMCA-" + curSectionNumber
+
+			featuresData["list"].append({
+				"feature": curFeature,
+				"name": curTitleText,
+				"combined": curFeature + " " + curTitleText
+			})
+
+			# TODO:: make the tree
+			# curSelector = "OQMCA-"
+			# curFeaturesData = featuresData
+			# for curSection in sections:
+			# 	curSelector = curSelector + "curSection"
+			#
+			# 	if curSelector in curFeaturesData:
+
+	with open(app.outdir / "_static/features.json", "w") as f:
+		json.dump(featuresData, f, indent=4)
+
+
+
+
+
+
+def post_process(app, exception):
+	if exception is not None or app.builder.name != "html":
+		return
+	print("Post processing.")
+
+	build_feature_json(app, exception)

@@ -2,3 +2,5 @@ sphinx
 sphinx-toolbox
 sphinxcontrib-mermaid
 sphinx_design
+beautifulsoup4
+lxml
