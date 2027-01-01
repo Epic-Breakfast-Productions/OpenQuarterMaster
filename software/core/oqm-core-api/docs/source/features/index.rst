@@ -76,4 +76,4 @@ In general, the obvious usage is in the tying of requirements in this documentat
 * In openapi schema / swagger
 * In javadocs
 
-An easily machine parsed itemization of these features can be found :download:`here </_static/OQMCA_features.json>`.
+An easily machine parsed itemization of these features can be found `here </_static/OQMCA_features.json>`_.
