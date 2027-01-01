@@ -40,6 +40,9 @@ At a high level, these are the features provided by this service:
 #. Transactions for item inventory changes
 #. Flexible and customizable units
 #. Multiple databases
+#. Low Stock tracking
+#. Expirations
+#. Conditions
 
 More specific, complete, and technical enumeration of features on the :doc:`features/index` page.
 
