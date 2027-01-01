@@ -1,0 +1,91 @@
+# CI for the Go operator (deployment/Kubernetes/operator-go).
+#
+# GitHub only reads workflows from the repo root .github/workflows/, so the
+# operator's lint/test/e2e definitions live here instead of next to the code.
+#
+# Jobs:
+#   lint      - golangci-lint via `make lint` (version pinned in the Makefile)
+#   test      - envtest-based unit tests via `make test` (excludes ./test/e2e)
+#   test-e2e  - kind-based e2e via `make test-e2e`; informational only
+#               (continue-on-error) until the suite is hardened. Promote to
+#               blocking once it is reliably green.
+name: Operator CI
+
+on:
+  push:
+    paths:
+      - "deployment/Kubernetes/operator-go/**"
+      - ".github/workflows/operator-ci.yml"
+  pull_request:
+    paths:
+      - "deployment/Kubernetes/operator-go/**"
+      - ".github/workflows/operator-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: deployment/Kubernetes/operator-go
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: deployment/Kubernetes/operator-go/go.mod
+
+      - name: Run golangci-lint
+        run: make lint
+
+  test:
+    name: Unit tests (envtest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: deployment/Kubernetes/operator-go/go.mod
+
+      - name: Run tests
+        # `make test` depends on manifests/generate/fmt/vet/setup-envtest, so
+        # KUBEBUILDER_ASSETS and the envtest binaries are handled automatically.
+        run: make test
+
+  test-e2e:
+    name: E2E tests (kind)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: deployment/Kubernetes/operator-go/go.mod
+
+      - name: Install kind
+        run: |
+          curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.26.0/kind-linux-amd64
+          chmod +x ./kind
+          sudo mv ./kind /usr/local/bin/kind
+          kind version
+
+      - name: Run e2e tests
+        # Builds the manager image with docker and loads it into a kind
+        # cluster (see test/e2e/e2e_suite_test.go).
+        run: make test-e2e
