@@ -37,7 +37,7 @@ public class InteractingEntityEndpoints extends EndpointProvider {
 	@GET
 	@Operation(
 		summary = "Searches the interacting entities.",
-		extensions = @Extension(name = "x-oqm-requirement", value = "OQMCA-3.5.1")
+		extensions = @Extension(name = "x-oqm-requirements", value = "[\"OQMCA-3.5.1\", \"OQMCA-3.5.2\"]", parseValue = true)
 	)
 	@APIResponse(
 		responseCode = "200",

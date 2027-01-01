@@ -39,12 +39,13 @@ import java.util.stream.Collectors;
 @Slf4j
 @ApplicationScoped
 public class TempFileService {
-	
+
 	private static final String TEMP_DIR_FORMAT = "%s_%s_%s";
 	private static final String TEMP_FILE_FORMAT = TEMP_DIR_FORMAT + ".%s";
-	private static final DateTimeFormatter FILENAME_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy_kk-mm");
+	private static final DateTimeFormatter FILENAME_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy_kk-mm-SSS");
 	private static final Random RANDOM = new SecureRandom();
-	
+	private static final int NUM_RAND_INTS = 6;
+
 	/**
 	 * Validates that a directory exists, is actually a directory, and is writable.
 	 * Creates the directory if it doesn't exist.
@@ -61,35 +62,35 @@ public class TempFileService {
 				throw new InvalidConfigException("Temp directory could not be created. Dir: " + dir, e);
 			}
 		}
-		
+
 		if(!Files.isDirectory(dir)){
 			throw new InvalidConfigException("Temp directory must be directory. Dir: " + dir);
 		}
-		
+
 		if(!Files.isWritable(dir)){
 			throw new InvalidConfigException("Temp directory cannot be written to. Dir: " + dir);
 		}
 	}
-	
+
 	private static String getRandFileInts(){
-		return RANDOM.ints(3, 0, 10)
+		return RANDOM.ints(NUM_RAND_INTS, 0, 10)
 			.mapToObj(String::valueOf)
 			.collect(Collectors.joining());
 	}
-	
+
 	@Getter
 	@ConfigProperty(name = "service.tempDir")
 	Path tempDir;
-	
+
 	@PostConstruct
 	public void setup() {
 		log.info("Setting up temp directory: {}", this.tempDir);
-		
+
 		checkDir(this.tempDir);
-		
+
 		log.info("Done setting up temp directory.");
 	}
-	
+
 	private Path getDir(String tempFolder){
 		Path directory = this.tempDir;
 		if (tempFolder != null && !tempFolder.isBlank()) {
@@ -98,7 +99,7 @@ public class TempFileService {
 		}
 		return directory;
 	}
-	
+
 	/**
 	 * Gets a temporary file with the specified filename in the given folder.
 	 * The file is scheduled for deletion on JVM exit.
@@ -109,7 +110,7 @@ public class TempFileService {
 	 */
 	public File getTempFile(String filename, String tempFolder){
 		Path directory = this.getDir(tempFolder);
-		
+
 		File output = new File(
 			directory.toFile(),
 			filename
@@ -117,8 +118,8 @@ public class TempFileService {
 		output.deleteOnExit();
 		return output;
 	}
-	
-	
+
+
 	/**
 	 * Gets a uniquely named temporary file with the given prefix and extension.
 	 * The filename format is: {@code prefix_MM-dd-yyyy_kk-mm_rrr.extension}
@@ -142,8 +143,8 @@ public class TempFileService {
 			tempFolder
 		);
 	}
-	
-	
+
+
 	/**
 	 * Creates a uniquely named temporary directory with the given prefix.
 	 * The directory name format is: {@code prefix_MM-dd-yyyy_kk-mm_rrr}
@@ -156,7 +157,7 @@ public class TempFileService {
 	 */
 	public File getTempDir(String prefix, String tempFolder) {
 		Path directory = this.getDir(tempFolder);
-		
+
 		directory = directory.resolve(
 			String.format(
 				TEMP_DIR_FORMAT,
@@ -165,11 +166,11 @@ public class TempFileService {
 				getRandFileInts()
 			)
 		);
-		
+
 		checkDir(directory);
 		File output = directory.toFile();
 		output.deleteOnExit();
-		
+
 		return output;
 	}
 }

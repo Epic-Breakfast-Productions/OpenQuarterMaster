@@ -36,4 +36,4 @@ Administrators will be allowed to delete databases as needed.
 Initial Database
 ----------------
 
-At startup, if no databases yet exist, a database named ``default`` will be created.
+At startup, if no databases yet exist, a database named ``default`` will be created. This is to provide a ready to use database and simplify the logic for consuming services.
