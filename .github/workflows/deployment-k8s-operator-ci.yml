@@ -9,17 +9,17 @@
 #   test-e2e  - kind-based e2e via `make test-e2e`; informational only
 #               (continue-on-error) until the suite is hardened. Promote to
 #               blocking once it is reliably green.
-name: Operator CI
+name: CI - Deployment - Kubernetes - Operator
 
 on:
   push:
     paths:
-      - "deployment/Kubernetes/operator-go/**"
-      - ".github/workflows/operator-ci.yml"
+      - "deployment/Kubernetes/**"
+      - ".github/workflows/deployment-k8s-operator-ci.yml"
   pull_request:
     paths:
-      - "deployment/Kubernetes/operator-go/**"
-      - ".github/workflows/operator-ci.yml"
+      - "deployment/Kubernetes/**"
+      - ".github/workflows/deployment-k8s-operator-ci.yml"
 
 permissions:
   contents: read
