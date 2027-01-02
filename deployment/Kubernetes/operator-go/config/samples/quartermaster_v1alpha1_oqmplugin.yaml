@@ -1,0 +1,21 @@
+apiVersion: quartermaster.oqm.ebp.tech/v1alpha1
+kind: OQMPlugin
+metadata:
+  labels:
+    app.kubernetes.io/name: oqm-k8s-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: storagotchi
+  namespace: oqm-a
+spec:
+  # The QuarterMaster CR to attach to; must live in the same namespace.
+  instanceRef:
+    name: quartermaster-sample
+  # Plugin catalog id (design §4.2). The catalog itself does not exist yet
+  # (§7), so exactly one of version/image must be set.
+  plugin: storagotchi
+  # Derived image: <instance imageRegistry>/oqm-plugin-<plugin>:<version>.
+  version: "1.0.0"
+  # Optional full-image override; wins over the derived image.
+  image: ""
+  # Plugin-specific configuration map; schema-validated by a webhook at v1beta1.
+  # Omit until the plugin defines its schema.

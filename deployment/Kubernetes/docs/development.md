@@ -8,9 +8,11 @@ Prerequisites:
 ## MiniKube Setup
 
  1. Download minikube from latest docs, install
- 2. Start cluster with "minikube start"
+ 2. Start cluster with `minikube start`
 
 You now have an operational kube cluster.
+
+Use `minikube dashboard` to start the web dashboard.
 
 
 ## Resources

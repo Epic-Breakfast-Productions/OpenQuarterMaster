@@ -1,0 +1,9 @@
+apiVersion: v2
+name: oqm-operator
+description: Installs the Open QuarterMaster Kubernetes operator and its custom resource definitions.
+type: application
+version: 0.1.0
+appVersion: "0.0.1"
+maintainers:
+  - email: greg@epic-breakfast-productions.tech
+    name: Greg Stewart

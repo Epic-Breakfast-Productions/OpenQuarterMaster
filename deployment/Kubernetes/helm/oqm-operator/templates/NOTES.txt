@@ -1,0 +1,11 @@
+OQM operator {{ .Chart.AppVersion }} installed in namespace {{ .Release.Namespace }}.
+
+CRD installed: quartermasters.quartermaster.oqm.ebp.tech{{- if .Values.crds.keep }} (kept on uninstall){{- end }}.
+
+Create your first QuarterMaster instance in its own namespace:
+  kubectl create namespace my-oqm
+  kubectl apply -f my-quartermaster.yaml
+See deployment/Kubernetes/operator-go/docs/crd-design.md for the CR spec.
+
+Watch the operator:
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "oqm-operator.fullname" . }} -f

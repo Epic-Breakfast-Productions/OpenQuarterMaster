@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- quartermaster_v1alpha1_quartermaster.yaml
+- quartermaster_v1alpha1_oqmplugin.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

@@ -1,0 +1,19 @@
+{{- if .Values.metrics.service.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "oqm-operator.fullname" . }}-metrics
+  labels:
+    {{- include "oqm-operator.labels" . | nindent 4 }}
+    control-plane: controller-manager
+spec:
+  type: ClusterIP
+  ports:
+  - name: https
+    port: {{ .Values.metrics.service.port }}
+    protocol: TCP
+    targetPort: {{ .Values.metrics.service.port }}
+  selector:
+    {{- include "oqm-operator.selectorLabels" . | nindent 4 }}
+    control-plane: controller-manager
+{{- end }}
