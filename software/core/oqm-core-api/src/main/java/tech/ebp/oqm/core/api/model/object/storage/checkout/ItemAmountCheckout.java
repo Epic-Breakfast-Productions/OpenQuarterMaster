@@ -23,7 +23,7 @@ import javax.measure.Quantity;
 @SuperBuilder(toBuilder = true)
 @Schema(title = "ItemAmountCheckout", description = "A checkout for a specific amount of a stored item.")
 public class ItemAmountCheckout extends ItemCheckout<Quantity> {
-	public static final int CUR_SCHEMA_VERSION = 2;
+	public static final int CUR_SCHEMA_VERSION = 3;
 
 	private ObjectId fromStored;
 	private ObjectId fromBlock;

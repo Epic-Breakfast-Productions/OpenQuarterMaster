@@ -40,7 +40,7 @@ import java.time.ZonedDateTime;
 @Schema(oneOf = {ItemAmountCheckout.class, ItemWholeCheckout.class})
 public abstract class ItemCheckout<T> extends AttKeywordMainObject {
 
-	public static final int CUR_SCHEMA_VERSION = 2;
+	public static final int CUR_SCHEMA_VERSION = 3;
 
 	@ToString.Include
 	public abstract CheckoutType getType();

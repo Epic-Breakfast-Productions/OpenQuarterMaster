@@ -65,7 +65,7 @@ public class IdentifierBarcodeService {
 
 	private static String toImageData(Symbol code){
 		ByteArrayOutputStream os = new ByteArrayOutputStream();
-		SvgRenderer renderer = new SvgRenderer(os, 1, Color.WHITE, Color.BLACK, true);
+		SvgRenderer renderer = new SvgRenderer(os, 1, Color.WHITE, Color.BLACK, true, 0);
 		try {
 			renderer.render(code);
 		} catch(IOException e) {

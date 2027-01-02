@@ -1,4 +1,4 @@
-import socket
+from unittest.mock import patch
 import sys
 import unittest
 from utils import *
@@ -6,7 +6,8 @@ import os
 import shutil
 
 sys.path.append("../src/lib")
-from ConfigManager import *
+with patch.dict(os.environ, NO_SET_MAINCM="true"):
+    from ConfigManager import ConfigManager, SecretManager
 
 
 class MyTestCase(unittest.TestCase):
@@ -98,7 +99,8 @@ class MyTestCase(unittest.TestCase):
         )
 
     def test_getFilledData(self):
-        filledOutData = self.configManager.getFilledOutData()
+        with patch("socket.gethostname", return_value="oqm-dev"):
+            filledOutData = self.configManager.getFilledOutData()
         self.assertEqual(
             {
                 "newVal": "new2",
@@ -152,9 +154,10 @@ class MyTestCase(unittest.TestCase):
         self.assertNotEqual("<secret>", data)
 
     def test_getPlaceholder(self):
-        data = self.configManager.getConfigVal("testReplacement")
+        with patch("socket.gethostname", return_value="oqm-dev.local"):
+            data = self.configManager.getConfigVal("testReplacement")
         self.assertEqual(type(data), str)
-        self.assertEqual("config file - 1 - 1.1 - test - " + socket.gethostname() + ".local", data)
+        self.assertEqual("config file - 1 - 1.1 - test - oqm-dev.local", data)
 
     def test_configSetSimple(self):
         data = {}

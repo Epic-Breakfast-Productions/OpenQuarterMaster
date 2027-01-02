@@ -1,0 +1,71 @@
+name: CI - Deployment / Single Node Host - Station Captain
+
+# Controls when the workflow will run
+on:
+    push:
+        branches:
+            - main
+            - development
+        paths:
+            - "deployment/Single Host/Station-Captain/**"
+            - ".github/workflows/deployment-snh-stationCaptain.yml"
+    pull_request:
+        paths:
+            - "deployment/Single Host/Station-Captain/**"
+            - ".github/workflows/deployment-snh-stationCaptain.yml"
+    workflow_call:
+    workflow_dispatch:
+
+concurrency:
+    group: ci-deployment-snh-stationCaptain-${{ github.ref }}
+    cancel-in-progress: true
+
+defaults:
+    run:
+        working-directory: "deployment/Single Host/Station-Captain/"
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs: # This workflow contains a single job called "build"
+    runPythonUnitTests:
+        name: Run Unit Tests
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: "deployment/Single Host/Station-Captain/unitTests/"
+        steps:
+            -   uses: actions/checkout@v7
+            -   name: Install & Cache apt packages
+                uses: awalsh128/cache-apt-pkgs-action@latest
+                with:
+                    packages: python3-cryptography
+                    empty_packages_behavior: ignore
+                    version: 1.0
+                    debug: true
+            -   name: Run Unittest
+                run: python3 -m unittest -v
+
+    buildInstallers:
+        # The type of runner that the job will run on
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: "deployment/Single Host/Station-Captain/"
+        steps:
+            # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+            -   uses: actions/checkout@v7
+            -   name: Install & Cache apt packages
+                uses: awalsh128/cache-apt-pkgs-action@latest
+                with:
+                    packages: dpkg-dev rpm rpmlint jq asciidoctor
+                    empty_packages_behavior: ignore
+                    version: 1.0
+                    debug: true
+                # Runs a single command using the runners shell
+            -   name: Make Installers
+                run: ./makeInstallers.sh
+            -   name: Archive Installers
+                uses: actions/upload-artifact@v7
+                with:
+                    name: Installers Produced
+                    path: "deployment/Single Host/Station-Captain/bin"
+                    retention-days: 7
+                    if-no-files-found: error

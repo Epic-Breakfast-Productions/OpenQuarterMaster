@@ -132,29 +132,25 @@ public class ImageService extends MongoHistoriedFileService<Image, FileUploadBod
 	}
 
 	private File resizeImage(String fileName, File origImage) throws IOException {
-		File endImage;
-		if(this.imageResizeConfig.enabled()) {
-			String origFileNameNoExt = FilenameUtils.removeExtension(fileName);
+		String origFileNameNoExt = FilenameUtils.removeExtension(fileName);
+		File endImage = this.getTempFileService().getTempFile(
+			origFileNameNoExt + "-resized",
+			this.imageResizeConfig.savedType(),
+			"imageUploads"
+		);
 
-			endImage = this.getTempFileService().getTempFile(
-				origFileNameNoExt + "-resized",
-				this.imageResizeConfig.savedType(),
-				"imageUploads"
-			);
-			log.info("Image needs resized: {}", origImage);
-			{
-				BufferedImage bufferedImage = ImageIO.read(origImage);
-
-				if(bufferedImage == null){
-					throw new IllegalArgumentException("Image data given was invalid or unsupported.");
-				}
-
-				bufferedImage = resizeImage(bufferedImage);
-				this.writeImage(bufferedImage, endImage);
+		{
+			BufferedImage bufferedImage = ImageIO.read(origImage);
+			if(bufferedImage == null){
+				throw new IllegalArgumentException("Image data given was invalid or unsupported.");
 			}
-		} else {
-			endImage = origImage;
+			if(this.imageResizeConfig.enabled()) {
+				log.info("Image needs resized: {}", origImage);
+				bufferedImage = resizeImage(bufferedImage);
+			}
+			this.writeImage(bufferedImage, endImage);
 		}
+
 		return endImage;
 	}
 

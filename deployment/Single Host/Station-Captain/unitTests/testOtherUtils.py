@@ -2,34 +2,16 @@ import sys
 import types
 import importlib
 import unittest
-
-# Provide dummy modules for optional dependencies so OtherUtils can be imported
-sys.modules.setdefault("ConfigManager", types.ModuleType("ConfigManager"))
-sys.modules.setdefault("ServiceUtils", types.ModuleType("ServiceUtils"))
-
-dummy_logutils = types.ModuleType("LogUtils")
-
-class _DummyLogger:
-    def info(self, *args, **kwargs):
-        pass
-    def error(self, *args, **kwargs):
-        pass
-    def warning(self, *args, **kwargs):
-        pass
-
-class LogUtils:
-    @staticmethod
-    def setupLogger(name):
-        return _DummyLogger()
-
-dummy_logutils.LogUtils = LogUtils
-dummy_logutils.setupLogger = LogUtils.setupLogger
-
-sys.modules.setdefault("LogUtils", dummy_logutils)
-sys.modules.setdefault("docker", types.ModuleType("docker"))
+from unittest.mock import patch
 
 sys.path.append("../src/lib")
-other_utils_module = importlib.import_module("OtherUtils")
+
+# Keep the utility tests independent of installed services and system configuration.
+with patch.dict(sys.modules, {
+    name: types.ModuleType(name)
+    for name in ("ConfigManager", "ServiceUtils", "docker", "psutil")
+}):
+    other_utils_module = importlib.import_module("OtherUtils")
 
 
 class TestOtherUtils(unittest.TestCase):

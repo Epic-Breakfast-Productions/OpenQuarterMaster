@@ -78,15 +78,25 @@ import static com.mongodb.client.model.Filters.lt;
 @Slf4j
 public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 
-	/** Map of upgraders to provide easy access to which upgraders for which object class. */
+	/**
+	 * Map of upgraders to provide easy access to which upgraders for which object class.
+	 */
 	private Map<Class<? extends MainObject>, ObjectSchemaUpgrader<?>> upgraderMap;
-	/** The main oqm database service. */
+	/**
+	 * The main oqm database service.
+	 */
 	private OqmDatabaseService oqmDatabaseService;
-	/** Map of classes to their corresponding oqm mongo db service, for easy access. */
+	/**
+	 * Map of classes to their corresponding oqm mongo db service, for easy access.
+	 */
 	private Map<Class<? extends MainObject>, TopLevelMongoService<? extends MainObject, ?, ?>> topLevelServices;
-	/** Map of classes to their corresponding oqm mongo db service, for easy access. */
+	/**
+	 * Map of classes to their corresponding oqm mongo db service, for easy access.
+	 */
 	private Map<Class<? extends MainObject>, MongoDbAwareService<? extends MainObject, ?, ?>> oqmDbServices;
-	/** Data structure for easy grouping of services that can/ should have their schema updated at the same time, and those groups in order. */
+	/**
+	 * Data structure for easy grouping of services that can/ should have their schema updated at the same time, and those groups in order.
+	 */
 	private List<List<MongoDbAwareService<? extends MainObject, ?, ?>>> dbAwareUpgradeGroups;
 	private TotalUpgradeResult startupUpgradeResult = null;
 
@@ -96,8 +106,8 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 	@ConfigProperty(name = "quarkus.uuid")
 	String instanceUuid;
 
-    @Getter
-    private final HealthStatus readinessStatus = new HealthStatus("Object Schema Upgrade Service");
+	@Getter
+	private final HealthStatus readinessStatus = new HealthStatus("Object Schema Upgrade Service");
 
 	@Inject
 	public ObjectSchemaUpgradeService(
@@ -119,7 +129,7 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 		this.topLevelServices = new LinkedHashMap<>();
 		Stream.of(
 			interactingEntityService
-		).forEachOrdered((service)->{
+		).forEachOrdered((service) -> {
 			this.topLevelServices.put(service.getClazz(), service);
 		});
 
@@ -138,19 +148,19 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 			)
 		);
 		this.oqmDbServices = this.dbAwareUpgradeGroups
-								 .stream()
-								 .flatMap(List::stream)
-								 .reduce(
-									 new HashMap<>(),
-									 (map, element)->{
-										 map.put(element.getClazz(), element);
-										 return map;
-									 },
-									 (map1, map2)->{
-										 map1.putAll(map2);
-										 return map1;
-									 }
-								 );
+			.stream()
+			.flatMap(List::stream)
+			.reduce(
+				new HashMap<>(),
+				(map, element) -> {
+					map.put(element.getClazz(), element);
+					return map;
+				},
+				(map1, map2) -> {
+					map1.putAll(map2);
+					return map1;
+				}
+			);
 
 		this.upgraderMap = Stream.of(
 			new HistoryEventSchemaUpgrader(),
@@ -162,11 +172,11 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 			new AppliedTransactionSchemaUpgrader()
 		).reduce(
 			new HashMap<>(),
-			(map, element)->{
+			(map, element) -> {
 				map.put(element.getObjClass(), element);
 				return map;
 			},
-			(map1, map2)->{
+			(map1, map2) -> {
 				map1.putAll(map2);
 				return map1;
 			}
@@ -211,15 +221,15 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 		}
 
 		List<T> createdObjs = newObjects.stream()
-								  .map((no)->upgrader.upgrade(no).getUpgradedObject())
-								  .filter(Optional::isPresent)
-								  .map(Optional::get)
-								  .toList();
+			.map((no) -> upgrader.upgrade(no).getUpgradedObject())
+			.filter(Optional::isPresent)
+			.map(Optional::get)
+			.toList();
 
 		createdObjs.stream()
-			.forEach((curCreated)->{
+			.forEach((curCreated) -> {
 					ObjectId newId = service.getTypedCollection(oqmDbId)
-										 .insertOne(cs, curCreated).getInsertedId().asObjectId().getValue();
+						.insertOne(cs, curCreated).getInsertedId().asObjectId().getValue();
 
 					if (service instanceof MongoHistoriedObjectService) {
 						((MongoHistoriedObjectService<T, ?, ?>) service).getHistoryService()
@@ -254,7 +264,7 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 			schemaUpgradeEventId
 		);
 		createdObjectsResults
-			.forEach((newObjClass, newObjects)->{
+			.forEach((newObjClass, newObjects) -> {
 				this.processCreatedObjects(
 					cs,
 					oqmDbId,
@@ -273,7 +283,6 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 	 * @param typedCollection
 	 * @param objectClass
 	 * @param <T>
-	 *
 	 * @return
 	 * @throws ClassUpgraderNotFoundException
 	 */
@@ -302,28 +311,29 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 		if (objectVersionBumper.upgradesAvailable()) {
 			try (
 				MongoCursor<Document> it = documentCollection
-											   .find(lt("schemaVersion", curSchemaVersion)
-											   )
-											   .cursor()
+					.find(lt("schemaVersion", curSchemaVersion)
+					)
+					.cursor()
 			) {
 				while (it.hasNext()) {
 					Document doc = it.next();
 					ObjectUpgradeResult<T> result = objectVersionBumper.upgrade(doc);
 					Optional<T> upgradedObject = result.getUpgradedObject();
 					SchemaUpgradeEvent schemaUpgradeEvent = SchemaUpgradeEvent.builder()
-																.upgradeId(upgradeId)
-																.id(new ObjectId())
-																.fromVersion(result.getOldVersion())
-																.toVersion(
-																	upgradedObject.map(Versionable::getSchemaVersion).orElse(-1)
-																)
-																.build();
+						.upgradeId(upgradeId)
+						.id(new ObjectId())
+						.fromVersion(result.getOldVersion())
+						.toVersion(
+							upgradedObject.map(Versionable::getSchemaVersion).orElse(-1)
+						)
+						.build();
 
 					if (result.isDelObj()) {
 						log.info("Deleting object with id {} in collection {}", doc.getObjectId("_id"), documentCollection.getNamespace().getCollectionName());
 						typedCollection.deleteOne(cs, eq("_id", result.getObjectId()));
 						numDeleted++;
 					} else if (!result.wasUpgraded()) {
+						log.debug("Object {} was NOT upgraded in collection {}", doc.getObjectId("_id"), documentCollection.getNamespace().getCollectionName());
 						numNotUpgraded++;
 					} else {
 						numUpdated++;
@@ -333,7 +343,7 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 						T previous = typedCollection.findOneAndReplace(
 							cs,
 							eq("_id", result.getObjectId()),
-							upgradedObject.orElseThrow(()->new IllegalStateException("Upgraded object was null, and not set to delete!")),
+							upgradedObject.orElseThrow(() -> new IllegalStateException("Upgraded object was null, and not set to delete!")),
 							new FindOneAndReplaceOptions()
 								//get version of object after we update, otherwise it fails to map to our object.
 								.returnDocument(ReturnDocument.AFTER)
@@ -375,7 +385,7 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 						}
 					}
 				}
-			} catch(JsonProcessingException e) {
+			} catch (JsonProcessingException e) {
 				throw new RuntimeException(e);
 			}
 		}
@@ -396,7 +406,6 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 	 * @param oqmDb
 	 * @param service
 	 * @param <T>
-	 *
 	 * @return
 	 * @throws ClassUpgraderNotFoundException
 	 */
@@ -407,7 +416,7 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 		String oqmDbId = oqmDb.getId().toHexString();
 		//TODO:: hande upgrading history
 		CollectionUpgradeResult.CollectionUpgradeResultBuilder<?, ?> outputBuilder = historiedService ? HistoriedCollectionUpgradeResult.builder() : CollectionUpgradeResult.builder();
-		CompletableFuture<CollectionUpgradeResult> collectionFuture = CompletableFuture.supplyAsync(()->{
+		CompletableFuture<CollectionUpgradeResult> collectionFuture = CompletableFuture.supplyAsync(() -> {
 			return this.upgradeOqmCollection(
 				upgradeId,
 				dbCs,
@@ -424,7 +433,7 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 		if (historiedService) {
 			log.info("Service is historied, processing history events.");
 			histCollOp = Optional.of(
-				CompletableFuture.supplyAsync(()->{
+				CompletableFuture.supplyAsync(() -> {
 					MongoHistoryService<T> histService = ((MongoHistoriedObjectService<T, ?, ?>) service).getHistoryService();
 					return this.upgradeOqmCollection(
 						upgradeId,
@@ -474,13 +483,12 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 	 * This will iterate over each db aware mongo service/ collection.
 	 *
 	 * @param oqmDb The database to update the schema of.
-	 *
 	 * @return The result of the upgrades.
 	 */
 	private OqmDbUpgradeResult upgradeOqmDb(String upgradeId, OqmMongoDatabase oqmDb) {
 		log.info("Updating schema of oqm database: {}", oqmDb);
 		OqmDbUpgradeResult.OqmDbUpgradeResultBuilder outputBuilder = OqmDbUpgradeResult.builder()
-													   .dbName(oqmDb.getName());
+			.dbName(oqmDb.getName());
 		List<CollectionUpgradeResult> upgradeResults = new ArrayList<>();
 		outputBuilder.collectionUpgradeResults(upgradeResults);
 
@@ -495,10 +503,10 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 					}
 					ClientSession finalCs = cs;
 					futures.add(
-						CompletableFuture.supplyAsync(()->{
+						CompletableFuture.supplyAsync(() -> {
 							try {
 								return upgradeOqmCollection(upgradeId, finalCs, oqmDb, curService);
-							} catch(ExecutionException | InterruptedException e) {
+							} catch (ExecutionException | InterruptedException e) {
 								throw new UpgradeFailedException(e);
 							}
 						})
@@ -545,10 +553,10 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 
 		AtomicReference<TotalUpgradeResult> result = new AtomicReference<>();
 		try (MongoSessionWrapper csw = new MongoSessionWrapper(this.oqmDatabaseService)) {
-			csw.runTransaction(true, (ClientSession cs)->{
+			csw.runTransaction(true, (ClientSession cs) -> {
 				TotalUpgradeResult.TotalUpgradeResultBuilder totalResultBuilder = TotalUpgradeResult.builder()
-																	.id(upgradeId)
-																	.instanceId(this.instanceUuid);
+					.id(upgradeId)
+					.instanceId(this.instanceUuid);
 				StopWatch totalTime = StopWatch.createStarted();
 				{//top level migration
 					log.info("Upgrading top level collections.");
@@ -566,16 +574,16 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 
 				List<CompletableFuture<OqmDbUpgradeResult>> resultMap = new ArrayList<>();
 				for (OqmMongoDatabase curDb : this.oqmDatabaseService.listIterator()) {
-					resultMap.add(CompletableFuture.supplyAsync(()->{
+					resultMap.add(CompletableFuture.supplyAsync(() -> {
 							return upgradeOqmDb(upgradeId, curDb);
 						})
 					);
 				}
 				totalResultBuilder.dbUpgradeResults(
-					resultMap.stream().map((CompletableFuture<OqmDbUpgradeResult> future)->{
+					resultMap.stream().map((CompletableFuture<OqmDbUpgradeResult> future) -> {
 							try {
 								return future.get();
-							} catch(Throwable e) {
+							} catch (Throwable e) {
 								throw new UpgradeFailedException("Failed to upgrade data in database.", e);
 							}
 						})
@@ -596,17 +604,17 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 				if (innerResult.wasUpgraded()) {
 					innerResult.getTopLevelUpgradeResults().stream()
 						.filter(CollectionUpgradeResult::wasUpgraded)
-						.forEach((CollectionUpgradeResult curResult)->{
+						.forEach((CollectionUpgradeResult curResult) -> {
 							log.info("Running post upgrade tasks for top level collection: {}", curResult.getCollectionName());
 							topLevelServices.get(curResult.getCollectionClass()).runPostUpgrade(cs, curResult);
 						});
 					innerResult.getDbUpgradeResults().stream()
 						.filter(OqmDbUpgradeResult::wasUpgraded)
-						.forEach((OqmDbUpgradeResult curDbResult)->{
+						.forEach((OqmDbUpgradeResult curDbResult) -> {
 							curDbResult.getCollectionUpgradeResults()
 								.stream()
 								.filter(CollectionUpgradeResult::wasUpgraded)
-								.forEach((CollectionUpgradeResult curResult)->{
+								.forEach((CollectionUpgradeResult curResult) -> {
 									log.info("Running post upgrade tasks for collection: {} / {}", curResult.getCollectionName(), curResult.getCollectionClass());
 									MongoDbAwareService<?, ?, ?> service = this.oqmDbServices.get(curResult.getCollectionClass());
 									service.runPostUpgrade(curDbResult.getDbName(), cs, curResult);
@@ -623,14 +631,14 @@ public class ObjectSchemaUpgradeService implements HasReadinessCheck {
 
 				log.info("DONE running post-upgrade tasks.");
 			});
-		} catch(Exception e) {
-            readinessStatus.markDown("Schema upgrade failed with id: " + upgradeId + ". Error: " + e.getMessage());
-            log.error("Failed to upgrade schema with id: " + upgradeId, e);
-            throw new UpgradeFailedException("Failed to upgrade schema with id: " + upgradeId, e);
-        }
+		} catch (Exception e) {
+			readinessStatus.markDown("Schema upgrade failed with upgrade id: " + upgradeId + ". Error: " + e.getMessage());
+			log.error("Failed to upgrade schema with upgrade id: {}", upgradeId, e);
+			throw new UpgradeFailedException("Failed to upgrade schema with upgrade id: " + upgradeId, e);
+		}
 
 		this.startupUpgradeResult = result.get();
-        readinessStatus.markUp("Schema upgrade completed with id: " + upgradeId);
+		readinessStatus.markUp("Schema upgrade completed with id: " + upgradeId);
 
 		log.info("DONE running post-upgrade tasks.");
 		return this.getStartupUpgradeResult();

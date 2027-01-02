@@ -29,3 +29,7 @@ This component runs an instance of MongoDb for the OQM system.
  - Dump collection data to json:
 
    `sudo docker exec oqm-infra-mongo mongoexport --jsonArray --username=$(sudo oqm-config g 'infra.mongodb.adminUser') --password=$(sudo oqm-config g 'infra.mongodb.adminPass') --authenticationDatabase admin --db=oqmCoreApiMain-default --collection=ItemCheckout 2> /dev/null`
+
+ - Unsetting collection data:
+
+   `sudo docker exec oqm-infra-mongo mongosh -u "$(sudo oqm-config g 'infra.mongodb.adminUser')" -p "$(sudo oqm-config g 'infra.mongodb.adminPass')" --eval "use oqmCoreApiMain-default" --eval 'db.ItemCheckout.updateMany({}, { $unset: {"checkedOut.state": ""} })'`

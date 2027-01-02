@@ -23,8 +23,8 @@ import tech.ebp.oqm.core.api.model.object.storage.items.stored.state.StoredState
 @SuperBuilder(toBuilder = true)
 @Schema(title = "ItemWholeCheckout", description = "A Checkout for a whole stored item.")
 public class ItemWholeCheckout extends ItemCheckout<Stored> {
-	public static final int CUR_SCHEMA_VERSION = 2;
-	
+	public static final int CUR_SCHEMA_VERSION = 3;
+
 	public ObjectId getFromBlock() {
 		return ((StoredInBlock)(this.getCheckedOut().getState())).getStorageBlock();
 	}

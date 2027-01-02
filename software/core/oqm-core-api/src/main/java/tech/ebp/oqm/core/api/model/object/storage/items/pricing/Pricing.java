@@ -51,7 +51,7 @@ import java.util.Locale;
 @SuperBuilder(toBuilder = true)
 public class Pricing implements Labeled {
 	public static final MonetaryAmountFormat FORMATTER;
-	
+
 	static {
 		//TODO:: more flexible, based on config?
 		AmountFormatQuery formatQuery = AmountFormatQueryBuilder.of(Locale.US)
@@ -62,14 +62,14 @@ public class Pricing implements Labeled {
 
 		FORMATTER = MonetaryFormats.getAmountFormat(formatQuery);
 	}
-	
+
 	public static String format(MonetaryAmount amount){
 		if(amount == null){
 			return null;
 		}
 		return FORMATTER.format(amount);
 	}
-	
+
 	/**
 	 * The label for this pricing. Example, Purchase price, sale price, etc
 	 */
@@ -77,7 +77,7 @@ public class Pricing implements Labeled {
 	@NotNull
 	@NotBlank
 	private String label;
-	
+
 	/**
 	 * When this pricing is valid as of
 	 */
