@@ -190,7 +190,7 @@ Until this exists, `OQMPlugin` accepts explicit `image` + `version` and treats
   Repurposing the chart to install the operator was rejected — the separate
   `oqm-operator` chart already covers operator + QuarterMaster CRD + RBAC, so
   a repurposed `oqm-core` would duplicate it. Indexes updated in
-  `helm/README.md` and `argocd/README.md`.
+  `helm/README.md` and `../../docs/argocd`.
 
 **Remaining open items:**
 1. Plugin catalog shape (§7) — proposal above; needs maintainer sign-off and per-plugin metadata adoption.

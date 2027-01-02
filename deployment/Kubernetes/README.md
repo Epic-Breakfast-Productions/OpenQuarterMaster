@@ -12,7 +12,7 @@ running on Kubernetes.
 | [`helm/`](helm/) | Source for the official OQM Helm charts (see [helm/README.md](helm/README.md)). |
 | [`docs/development.md`](docs/development.md) | Local development guide (minikube setup, etc.). |
 | [`yaml/`](yaml/) | OpenShift / service-mesh flavored YAML (legacy flavor; not the recommended path). |
-| [`argocd/`](argocd/) | ArgoCD application manifests. |
+| [`docs/argocd`](docs/argocd/) | ArgoCD application manifests. |
 
 ## Quick start
 
